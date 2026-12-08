@@ -1246,9 +1246,15 @@
             <!-- Upload Progress Bar (Hidden until submitting) -->
             <div id="upload-progress-container"
               class="hidden p-4 bg-ink text-paper border border-ink rounded-sm space-y-2">
-              <div class="flex items-center justify-between font-mono text-xs">
-                <span id="upload-progress-label" class="font-bold text-lime">UPLOADING AUDIO FILES...</span>
-                <span id="upload-progress-percent" class="font-bold">0%</span>
+              <div class="flex items-center justify-between gap-2 font-mono text-xs">
+                <span id="upload-progress-label" class="font-bold text-lime truncate">UPLOADING AUDIO FILES...</span>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span id="upload-progress-percent" class="font-bold">0%</span>
+                  <button type="button" id="cancel-order-upload-btn" onclick="cancelDirectOrderUpload()"
+                    class="px-2 py-0.5 border border-paper/40 text-paper hover:bg-lime hover:text-ink hover:border-lime font-mono text-[10px] font-bold uppercase rounded-sm transition-colors">
+                    CANCEL [✕]
+                  </button>
+                </div>
               </div>
               <div class="w-full h-3 bg-white/15 border border-paper/30 rounded-sm overflow-hidden">
                 <div id="upload-progress-bar" class="h-full bg-lime transition-all duration-150" style="width: 0%">
@@ -2139,12 +2145,20 @@
       return (c ^ 0xffffffff) >>> 0;
     }
 
-    async function computeBlobCrc32(blob, onChunk) {
+    function throwIfAborted(signal) {
+      if (signal && signal.aborted) {
+        throw new DOMException('Upload cancelled by user', 'AbortError');
+      }
+    }
+
+    async function computeBlobCrc32(blob, onChunk, signal) {
       const CHUNK_SIZE = 4 * 1024 * 1024; // 4 MB chunks to keep memory low
       let crc = 0;
       for (let offset = 0; offset < blob.size; offset += CHUNK_SIZE) {
+        throwIfAborted(signal);
         const slice = blob.slice(offset, offset + CHUNK_SIZE);
         const buf = await slice.arrayBuffer();
+        throwIfAborted(signal);
         const bytes = new Uint8Array(buf);
         crc = updateCrc32(crc, bytes);
         if (typeof onChunk === 'function') onChunk(bytes.length);
@@ -2168,7 +2182,7 @@
 
     const PRECOMPRESSED_EXTENSIONS = new Set(['mp3', 'flac', 'zip']);
 
-    async function compressBlobDeflateRaw(blob, onChunk) {
+    async function compressBlobDeflateRaw(blob, onChunk, signal) {
       const cs = new CompressionStream('deflate-raw');
       const writer = cs.writable.getWriter();
       const reader = cs.readable.getReader();
@@ -2186,15 +2200,23 @@
 
       const CHUNK_SIZE = 2 * 1024 * 1024;
       let crc = 0;
-      for (let offset = 0; offset < blob.size; offset += CHUNK_SIZE) {
-        const buf = await blob.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
-        const bytes = new Uint8Array(buf);
-        crc = updateCrc32(crc, bytes);
-        await writer.write(bytes);
-        if (typeof onChunk === 'function') onChunk(bytes.length);
+      try {
+        for (let offset = 0; offset < blob.size; offset += CHUNK_SIZE) {
+          throwIfAborted(signal);
+          const buf = await blob.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
+          throwIfAborted(signal);
+          const bytes = new Uint8Array(buf);
+          crc = updateCrc32(crc, bytes);
+          await writer.write(bytes);
+          if (typeof onChunk === 'function') onChunk(bytes.length);
+        }
+        await writer.close();
+        await readLoop;
+      } catch (err) {
+        try { await writer.abort(err); } catch {}
+        try { await reader.cancel(err); } catch {}
+        throw err;
       }
-      await writer.close();
-      await readLoop;
 
       return {
         crc: crc >>> 0,
@@ -2203,7 +2225,7 @@
       };
     }
 
-    async function createCompressedZipBlob(files, onProgress) {
+    async function createCompressedZipBlob(files, onProgress, signal) {
       const textEncoder = new TextEncoder();
       const totalInputBytes = files.reduce((acc, f) => acc + f.size, 0) || 1;
       let processedBytes = 0;
@@ -2215,6 +2237,7 @@
       const usedNames = new Set();
 
       for (const file of files) {
+        throwIfAborted(signal);
         let entryName = String(file.name || 'audio.wav').replace(/[/\\]/g, '_');
         if (usedNames.has(entryName)) {
           const dotIdx = entryName.lastIndexOf('.');
@@ -2242,16 +2265,17 @@
               if (typeof onProgress === 'function') {
                 onProgress(Math.min(100, Math.round((processedBytes / totalInputBytes) * 100)));
               }
-            });
+            }, signal);
             crc = res.crc;
             if (res.compressedSize > 0 && res.compressedSize < file.size) {
               method = 8;
               entryBlob = res.compressedBlob;
               compressedSize = res.compressedSize;
             }
-          } catch {
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
             // Fallback to STORE if deflate-raw is unsupported by this browser
-            crc = await computeBlobCrc32(file);
+            crc = await computeBlobCrc32(file, null, signal);
           }
         } else {
           crc = await computeBlobCrc32(file, (chunkBytes) => {
@@ -2259,7 +2283,7 @@
             if (typeof onProgress === 'function') {
               onProgress(Math.min(100, Math.round((processedBytes / totalInputBytes) * 100)));
             }
-          });
+          }, signal);
         }
 
         const d = new Date(file.lastModified || Date.now());
@@ -2335,9 +2359,29 @@
       return new Blob(bodyParts, { type: 'application/zip' });
     }
 
-    function uploadFileToPresignedUrl(file, uploadUrl, onProgress) {
+    let activeUploadAbortController = null;
+
+    function cancelDirectOrderUpload() {
+      if (activeUploadAbortController) {
+        activeUploadAbortController.abort();
+      }
+    }
+
+    function uploadFileToPresignedUrl(file, uploadUrl, onProgress, signal) {
       return new Promise((resolve, reject) => {
+        if (signal && signal.aborted) {
+          reject(new DOMException('Upload cancelled by user', 'AbortError'));
+          return;
+        }
         const xhr = new XMLHttpRequest();
+        const onAbort = () => xhr.abort();
+        if (signal) {
+          signal.addEventListener('abort', onAbort, { once: true });
+        }
+        const cleanup = () => {
+          if (signal) signal.removeEventListener('abort', onAbort);
+        };
+
         xhr.open('PUT', uploadUrl, true);
         xhr.upload.onprogress = (e) => {
           if (e.lengthComputable && typeof onProgress === 'function') {
@@ -2345,6 +2389,7 @@
           }
         };
         xhr.onload = () => {
+          cleanup();
           if (xhr.status >= 200 && xhr.status < 300) {
             if (typeof onProgress === 'function') onProgress(file.size);
             resolve();
@@ -2352,15 +2397,25 @@
             reject(new Error(`R2 upload failed (HTTP ${xhr.status})`));
           }
         };
-        xhr.onerror = () => reject(new Error('Network error during R2 upload'));
-        xhr.onabort = () => reject(new Error('Upload aborted'));
+        xhr.onerror = () => {
+          cleanup();
+          reject(new Error('Network error during R2 upload'));
+        };
+        xhr.onabort = () => {
+          cleanup();
+          reject(new DOMException('Upload cancelled by user', 'AbortError'));
+        };
         xhr.send(file);
       });
     }
 
-    async function runDemoUploadSimulation(progressBar, progressPct, progressLabel) {
+    async function runDemoUploadSimulation(progressBar, progressPct, progressLabel, signal) {
       progressLabel.textContent = 'UPLOADING AUDIO TRACKS (DEMO MODE)...';
-      await new Promise((resolve) => {
+      await new Promise((resolve, reject) => {
+        if (signal && signal.aborted) {
+          reject(new DOMException('Upload cancelled by user', 'AbortError'));
+          return;
+        }
         let pct = 0;
         const timer = setInterval(() => {
           pct += Math.floor(14 + Math.random() * 18);
@@ -2369,12 +2424,20 @@
             progressBar.style.width = '100%';
             progressPct.textContent = '100%';
             clearInterval(timer);
+            if (signal) signal.removeEventListener('abort', onAbort);
             setTimeout(resolve, 250);
           } else {
             progressBar.style.width = `${pct}%`;
             progressPct.textContent = `${pct}%`;
           }
         }, 140);
+        const onAbort = () => {
+          clearInterval(timer);
+          reject(new DOMException('Upload cancelled by user', 'AbortError'));
+        };
+        if (signal) {
+          signal.addEventListener('abort', onAbort, { once: true });
+        }
       });
     }
 
@@ -2442,32 +2505,27 @@
       submitBtn.classList.add('opacity-50', 'pointer-events-none');
       progressContainer.classList.remove('hidden');
 
+      activeUploadAbortController = new AbortController();
+      const signal = activeUploadAbortController.signal;
+
       try {
         const apiBase = UPLOAD_API_BASE.replace(/\/$/, '');
         const isFileProtocol = window.location.protocol === 'file:';
 
         if (isFileProtocol) {
-          await runDemoUploadSimulation(progressBar, progressPct, progressLabel);
+          await runDemoUploadSimulation(progressBar, progressPct, progressLabel, signal);
         } else {
-          const isAlreadySingleZip =
-            attachedAudioFiles.length === 1 &&
-            attachedAudioFiles[0].name.toLowerCase().endsWith('.zip');
           const zipFileName = buildOrderZipFileName(name);
 
-          let uploadBlob;
-          if (isAlreadySingleZip) {
-            uploadBlob = attachedAudioFiles[0];
-          } else {
-            progressLabel.textContent = 'COMPRESSING AUDIO FILES INTO ZIP...';
-            progressBar.style.width = '2%';
-            progressPct.textContent = '2%';
-            uploadBlob = await createCompressedZipBlob(attachedAudioFiles, (zipPct) => {
-              const uiPct = Math.max(2, Math.min(28, Math.round(zipPct * 0.26) + 2));
-              progressLabel.textContent = `COMPRESSING ZIP... (${zipPct}%)`;
-              progressBar.style.width = `${uiPct}%`;
-              progressPct.textContent = `${uiPct}%`;
-            });
-          }
+          progressLabel.textContent = 'COMPRESSING AUDIO FILES INTO ZIP...';
+          progressBar.style.width = '2%';
+          progressPct.textContent = '2%';
+          const uploadBlob = await createCompressedZipBlob(attachedAudioFiles, (zipPct) => {
+            const uiPct = Math.max(2, Math.min(28, Math.round(zipPct * 0.26) + 2));
+            progressLabel.textContent = `COMPRESSING ZIP... (${zipPct}%)`;
+            progressBar.style.width = `${uiPct}%`;
+            progressPct.textContent = `${uiPct}%`;
+          }, signal);
 
           if (uploadBlob.size > MAX_TOTAL_UPLOAD_BYTES) {
             throw new Error('ZIPファイルサイズが 1 GB 上限を超えています');
@@ -2480,6 +2538,7 @@
           const initRes = await fetch(`${apiBase}/api/upload/init`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal,
             body: JSON.stringify({
               orderId,
               files: [{ name: zipFileName, size: uploadBlob.size }],
@@ -2488,7 +2547,7 @@
 
           if (initRes.status === 404 || initRes.status === 405 || initRes.status === 501) {
             showToast('API未接続環境のためデモモードで動作確認します');
-            await runDemoUploadSimulation(progressBar, progressPct, progressLabel);
+            await runDemoUploadSimulation(progressBar, progressPct, progressLabel, signal);
           } else {
             if (!initRes.ok) {
               const errData = await initRes.json().catch(() => ({}));
@@ -2509,7 +2568,7 @@
               progressLabel.textContent = `UPLOADING ZIP (${loadedMB} / ${zipTotalMB} MB)...`;
               progressBar.style.width = `${pct}%`;
               progressPct.textContent = `${pct}%`;
-            });
+            }, signal);
 
             progressLabel.textContent = 'NOTIFYING DISCORD...';
             progressBar.style.width = '97%';
@@ -2518,6 +2577,7 @@
             const completeRes = await fetch(`${apiBase}/api/upload/complete`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
+              signal,
               body: JSON.stringify({
                 orderId: resolvedOrderId,
                 name,
@@ -2564,8 +2624,13 @@
         });
         showToast('ORDER & AUDIO FILES SUBMITTED!');
       } catch (err) {
-        showToast('送信エラーが発生しました。時間をおいて再度お試しください');
+        if (err && err.name === 'AbortError') {
+          showToast('送信をキャンセルしました');
+        } else {
+          showToast('送信エラーが発生しました。時間をおいて再度お試しください');
+        }
       } finally {
+        activeUploadAbortController = null;
         submitBtn.disabled = false;
         submitBtn.classList.remove('opacity-50', 'pointer-events-none');
         progressContainer.classList.add('hidden');
