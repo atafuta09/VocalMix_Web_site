@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATAFUTA09 // VOCAL MIX ARCHIVE — 歌ってみたMIX・マスタリング依頼</title>
+
+  <!-- Google Fonts: Syne, Space Grotesk, Noto Sans JP, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F5F5F3',
+            pure: '#FFFFFF',
+            ink: '#0E0E0E',
+            sub: '#555555',
+            lime: '#CCFF00',
+            silver: '#E5E5E2',
+          },
+          fontFamily: {
+            syne: ['"Syne"', 'sans-serif'],
+            grotesk: ['"Space Grotesk"', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-paper: #F5F5F3;
+      --ink-black: #0E0E0E;
+      --accent-lime: #CCFF00;
+      --sub-gray: #555555;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-black);
+      font-family: 'Noto Sans JP', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Editorial Page Transition */
+    .page-view {
+      display: none;
+      animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .page-view.is-active {
+      display: block;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Infinite Marquee */
+    @keyframes marqueeLoop {
+      0% {
+        transform: translateX(0%);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeLoop 32s linear infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #F5F5F3;
+      border-left: 1px solid #0E0E0E;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #0E0E0E;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #CCFF00;
+    }
+
+    /* Editorial Card Hover */
+    .editorial-card {
+      transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+
+    .editorial-card:hover {
+      background-color: #0E0E0E;
+      color: #F5F5F3;
+    }
+
+    .editorial-card:hover .card-sub {
+      color: #B4B4B8;
+    }
+
+    .editorial-card:hover .card-badge {
+      background-color: #CCFF00;
+      color: #0E0E0E;
+    }
+
+    .editorial-card:hover .card-border {
+      border-color: rgba(245, 245, 243, 0.25);
+    }
+
+    /* Custom Range Seekbar */
+    input[type="range"].editorial-seek {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].editorial-seek::-webkit-slider-runnable-track {
+      height: 6px;
+      background: rgba(245, 245, 243, 0.25);
+      border: 1px solid rgba(245, 245, 243, 0.4);
+    }
+
+    input[type="range"].editorial-seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 10px;
+      background: #CCFF00;
+      border: 1px solid #0E0E0E;
+      margin-top: -6px;
+    }
+
+    /* Hero Typewriter Cursor */
+    @keyframes heroCursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .hero-type-cursor {
+      display: inline-block;
+      position: relative;
+      width: 0;
+      height: 0.88em;
+      vertical-align: -0.06em;
+      animation: heroCursorBlink 0.75s steps(1, end) infinite;
+    }
+
+    .hero-type-cursor::after {
+      content: '';
+      position: absolute;
+      left: 0.08em;
+      top: 0;
+      width: 0.12em;
+      min-width: 4px;
+      height: 100%;
+      background-color: #0E0E0E;
+    }
+  </style>
+</head>
+
+<body class="bg-paper text-ink selection:bg-lime selection:text-ink min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION (Replaces alert()) -->
+  <div id="toast-banner"
+    class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div
+      class="bg-ink text-lime border border-ink px-5 py-3.5 shadow-[6px_6px_0px_#CCFF00] flex items-center gap-3 font-mono text-xs sm:text-sm font-bold tracking-wider">
+      <span class="inline-block w-2.5 h-2.5 bg-lime rounded-full animate-pulse"></span>
+      <span id="toast-message">COPIED TO CLIPBOARD!</span>
+    </div>
+  </div>
+
+  <!-- FIXED EDITORIAL NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-ink">
+    <div class="max-w-[1400px] mx-auto flex items-center justify-between gap-2 h-16 px-4 sm:px-8">
+      <!-- Brand Logo -->
+      <button type="button" onclick="navigateTo('top')"
+        class="flex items-center gap-2.5 sm:gap-3 text-left group min-w-0">
+        <span
+          class="w-7 h-7 shrink-0 bg-ink text-lime font-mono text-xs font-extrabold flex items-center justify-center rounded-sm border border-ink group-hover:bg-lime group-hover:text-ink transition-colors">
+          A9
+        </span>
+        <span class="font-grotesk font-bold text-[11px] sm:text-sm md:text-base tracking-tight uppercase truncate">
+          ATAFUTA09 <span class="text-sub font-normal mx-0.5 sm:mx-1">//</span> VOCAL MIX ARCHIVE
+        </span>
+      </button>
+
+      <!-- Desktop 4-Page Navigation -->
+      <nav class="hidden lg:flex items-center gap-1.5" aria-label="Primary Navigation">
+        <button type="button" onclick="navigateTo('top')" data-nav="top"
+          class="nav-btn px-3.5 py-2 font-mono text-xs font-bold uppercase border border-transparent rounded-sm transition-colors">
+          01 / TOP
+        </button>
+        <button type="button" onclick="navigateTo('pricing')" data-nav="pricing"
+          class="nav-btn px-3.5 py-2 font-mono text-xs font-bold uppercase border border-transparent rounded-sm transition-colors">
+          02 / PRICING
+        </button>
+        <button type="button" onclick="navigateTo('compare')" data-nav="compare"
+          class="nav-btn px-3.5 py-2 font-mono text-xs font-bold uppercase border border-transparent rounded-sm transition-colors">
+          03 / COMPARE
+        </button>
+        <button type="button" onclick="navigateTo('estimate')" data-nav="estimate"
+          class="nav-btn px-4 py-2 font-mono text-xs font-bold uppercase border border-ink rounded-sm transition-colors">
+          04 / ESTIMATE &amp; CONTACT
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Trigger -->
+      <button type="button" onclick="toggleMobileMenu(true)"
+        class="lg:hidden shrink-0 px-3 py-2 border border-ink bg-pure font-mono text-xs font-bold uppercase rounded-sm flex items-center gap-2 hover:bg-lime transition-colors">
+        <span>MENU</span>
+        <span id="mobile-active-indicator" class="px-1.5 py-0.5 bg-ink text-lime text-[10px] rounded-sm">01</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE FULLSCREEN MENU OVERLAY -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 bg-ink text-paper hidden flex-col justify-between p-6 sm:p-10">
+    <div class="flex items-center justify-between border-b border-paper/20 pb-5">
+      <span class="font-grotesk font-bold text-sm uppercase tracking-wider text-lime">
+        ATAFUTA09 // NAVIGATION
+      </span>
+      <button type="button" onclick="toggleMobileMenu(false)"
+        class="px-4 py-2 border border-paper text-paper hover:bg-lime hover:text-ink hover:border-lime font-mono text-xs font-bold uppercase rounded-sm transition-colors">
+        CLOSE [✕]
+      </button>
+    </div>
+
+    <div class="my-auto space-y-4">
+      <button type="button" onclick="navigateTo('top'); toggleMobileMenu(false);" data-mobile-nav="top"
+        class="mobile-nav-btn w-full text-left p-5 border border-paper/25 rounded-sm flex items-baseline justify-between transition-colors">
+        <div>
+          <div class="font-mono text-xs text-lime font-bold">01 / OPEN PAGE</div>
+          <div class="font-syne font-extrabold text-2xl sm:text-3xl uppercase mt-1">TOP</div>
+        </div>
+        <span class="font-jp text-xs text-paper/70">オープンページ</span>
+      </button>
+
+      <button type="button" onclick="navigateTo('pricing'); toggleMobileMenu(false);" data-mobile-nav="pricing"
+        class="mobile-nav-btn w-full text-left p-5 border border-paper/25 rounded-sm flex items-baseline justify-between transition-colors">
+        <div>
+          <div class="font-mono text-xs text-lime font-bold">02 / PRICE &amp; GUIDE</div>
+          <div class="font-syne font-extrabold text-2xl sm:text-3xl uppercase mt-1">PRICING</div>
+        </div>
+        <span class="font-jp text-xs text-paper/70">料金表・依頼ガイド</span>
+      </button>
+
+      <button type="button" onclick="navigateTo('compare'); toggleMobileMenu(false);" data-mobile-nav="compare"
+        class="mobile-nav-btn w-full text-left p-5 border border-paper/25 rounded-sm flex items-baseline justify-between transition-colors">
+        <div>
+          <div class="font-mono text-xs text-lime font-bold">03 / SOUND STUDIO</div>
+          <div class="font-syne font-extrabold text-2xl sm:text-3xl uppercase mt-1">COMPARE</div>
+        </div>
+        <span class="font-jp text-xs text-paper/70">音源比較デモ</span>
+      </button>
+
+      <button type="button" onclick="navigateTo('estimate'); toggleMobileMenu(false);" data-mobile-nav="estimate"
+        class="mobile-nav-btn w-full text-left p-5 border border-paper/25 rounded-sm flex items-baseline justify-between transition-colors">
+        <div>
+          <div class="font-mono text-xs text-lime font-bold">04 / SIMULATOR &amp; DM</div>
+          <div class="font-syne font-extrabold text-2xl sm:text-3xl uppercase mt-1">ESTIMATE &amp; CONTACT</div>
+        </div>
+        <span class="font-jp text-xs text-paper/70">自動見積もり・ご依頼</span>
+      </button>
+    </div>
+
+    <div class="border-t border-paper/20 pt-4 flex items-center justify-between font-mono text-xs text-paper/60">
+      <span>COMMISSION STATUS: OPEN</span>
+      <span>BASE ¥10,000 ALL-IN</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT WRAPPER -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto border-x border-ink bg-paper">
+
+    <!-- =====================================================================
+         PAGE 1: オープンページ (#top)
+         ===================================================================== -->
+    <div id="page-top" class="page-view is-active">
+      <!-- Top Editorial Metadata Bar -->
+      <div
+        class="grid grid-cols-2 md:grid-cols-4 border-b border-ink font-mono text-[11px] uppercase tracking-wider bg-pure">
+        <div class="px-6 py-3.5 border-r border-b md:border-b-0 border-ink flex items-center justify-between">
+          <span class="text-sub">ARCHIVE</span>
+          <span class="font-bold">ISSUE 2026</span>
+        </div>
+        <div class="px-6 py-3.5 md:border-r border-b md:border-b-0 border-ink flex items-center justify-between">
+          <span class="text-sub">BASE PLAN</span>
+          <span class="font-bold bg-lime px-1.5 text-ink">¥10,000 ALL-IN</span>
+        </div>
+        <div class="px-6 py-3.5 border-r border-ink flex items-center justify-between">
+          <span class="text-sub">FORMAT</span>
+          <span class="font-bold">48kHz / 24bit WAV</span>
+        </div>
+        <div class="px-6 py-3.5 flex items-center justify-between">
+          <span class="text-sub">STATUS</span>
+          <span class="font-bold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-ink"></span> 受付中 / OPEN
+          </span>
+        </div>
+      </div>
+
+      <!-- Spacious Magazine Cover Hero -->
+      <section class="px-5 sm:px-12 lg:px-16 py-12 sm:py-20 lg:py-24 border-b border-ink bg-pure overflow-hidden">
+        <div class="max-w-5xl">
+          <div class="inline-flex flex-wrap items-center gap-2 sm:gap-2.5 mb-6 sm:mb-8">
+            <span
+              class="px-2.5 sm:px-3 py-1 bg-ink text-lime font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase rounded-sm">
+              01 / EDITORIAL SOUND LOOKBOOK
+            </span>
+            <span
+              class="px-2.5 sm:px-3 py-1 border border-ink bg-paper text-ink font-mono text-[10px] sm:text-xs font-bold tracking-wider uppercase rounded-sm">
+              COMMERCIAL QUALITY MIXING
+            </span>
+          </div>
+
+          <h1
+            aria-label="VOCAL MIX &amp; MASTERING / COMMERCIAL SOUND DESIGN"
+            class="relative font-syne font-extrabold text-[clamp(1.6rem,7.2vw,4.5rem)] leading-[1.08] sm:leading-[0.98] tracking-tight uppercase text-ink mb-6 sm:mb-8 break-words">
+            <span class="block invisible select-none pointer-events-none" aria-hidden="true">
+              VOCAL MIX &amp;<br />
+              MASTERING <span class="text-sub">/</span><br />
+              <span
+                class="inline-block max-w-full bg-lime px-1.5 sm:px-2.5 py-0.5 mt-1 border border-ink">COMMERCIAL</span>
+              <span class="inline-block mt-1">SOUND DESIGN</span>
+            </span>
+            <span id="hero-typewriter" class="block absolute inset-0" aria-hidden="true">
+              <span id="tw-seg-0"></span><br />
+              <span id="tw-seg-1"></span><span id="tw-seg-2" class="text-sub"></span><br />
+              <span id="tw-seg-3"
+                class="hidden inline-block max-w-full bg-lime px-1.5 sm:px-2.5 py-0.5 mt-1 border border-ink"></span>
+              <span id="tw-seg-4" class="hidden inline-block mt-1"></span><span id="hero-typewriter-cursor"
+                class="hero-type-cursor"></span>
+            </span>
+          </h1>
+
+          <p
+            class="font-jp font-bold text-base sm:text-xl lg:text-2xl leading-relaxed text-ink max-w-3xl mb-10 sm:mb-12">
+            基本料金 ¥10,000（ハモリ生成一本・補正込み）
+
+          </p>
+
+          <!-- Primary CTA Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            <button type="button" onclick="navigateTo('compare')"
+              class="px-8 py-5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
+              <span>03 / 音源比較を聴く</span>
+              <span>▶</span>
+            </button>
+            <button type="button" onclick="navigateTo('estimate')"
+              class="px-8 py-5 bg-paper text-ink hover:bg-ink hover:text-paper border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
+              <span>04 / 自動見積もり・依頼する</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subtle Marquee Ticker -->
+      <div class="border-b border-ink bg-ink text-lime py-2.5 overflow-hidden select-none">
+        <div class="animate-marquee font-mono text-xs font-bold tracking-[0.2em] uppercase">
+          <span class="mx-6">ATAFUTA09 VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH &amp;
+            TIMING //</span>
+          <span class="mx-6 text-paper">HARMONY GENERATION // LOUDNESS MASTERING -14 LUFS // COMMERCIAL GRADE AUDIO
+            //</span>
+          <span class="mx-6">ATAFUTA09 VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH &amp;
+            TIMING //</span>
+          <span class="mx-6 text-paper">HARMONY GENERATION // LOUDNESS MASTERING -14 LUFS // COMMERCIAL GRADE AUDIO
+            //</span>
+        </div>
+      </div>
+
+      <!-- 3-Column Directory Index Cards -->
+      <section class="border-b border-ink">
+        <div class="px-6 sm:px-12 py-6 border-b border-ink bg-paper flex items-center justify-between">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-sub">
+            DIRECTORY INDEX // ページ案内
+          </span>
+          <span class="font-mono text-xs text-sub">SELECT SECTION TO EXPLORE</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-ink bg-paper">
+          <!-- Card 02 -->
+          <button type="button" onclick="navigateTo('pricing')"
+            class="editorial-card text-left p-8 sm:p-12 flex flex-col justify-between min-h-[280px] group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span
+                  class="card-badge px-2.5 py-1 border border-ink bg-pure text-ink font-mono text-xs font-bold rounded-sm">
+                  02 / PRICING &amp; GUIDE
+                </span>
+                <span class="font-mono text-lg font-bold">↗</span>
+              </div>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-3">
+                料金表・ご依頼ガイド
+              </h2>
+              <p class="card-sub font-jp text-sm text-sub leading-relaxed">
+                基本料金¥10,000の全部入り7項目、コラボ・パラデータ・特急オプション、書き出し方法、納品までの4ステップを掲載。
+              </p>
+            </div>
+            <div
+              class="card-border mt-8 pt-4 border-t border-ink font-mono text-xs font-bold uppercase flex items-center justify-between">
+              <span>VIEW FULL PRICE LIST</span>
+              <span>OPEN PAGE →</span>
+            </div>
+          </button>
+
+          <!-- Card 03 -->
+          <button type="button" onclick="navigateTo('compare')"
+            class="editorial-card text-left p-8 sm:p-12 flex flex-col justify-between min-h-[280px] group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span
+                  class="card-badge px-2.5 py-1 border border-ink bg-lime text-ink font-mono text-xs font-bold rounded-sm">
+                  03 / SOUND COMPARE
+                </span>
+                <span class="font-mono text-lg font-bold">▶</span>
+              </div>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-3">
+                音源比較スタジオ
+              </h2>
+              <p class="card-sub font-jp text-sm text-sub leading-relaxed">
+                RAW（素音源）とAFTER MIX（補正・ハモリ・空間処理済）を再生中にワンクリックでシームレス比較できる専用プレイヤー。
+              </p>
+            </div>
+            <div
+              class="card-border mt-8 pt-4 border-t border-ink font-mono text-xs font-bold uppercase flex items-center justify-between">
+              <span>LAUNCH AUDIO PLAYER</span>
+              <span>LISTEN NOW →</span>
+            </div>
+          </button>
+
+          <!-- Card 04 -->
+          <button type="button" onclick="navigateTo('estimate')"
+            class="editorial-card text-left p-8 sm:p-12 flex flex-col justify-between min-h-[280px] group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span
+                  class="card-badge px-2.5 py-1 border border-ink bg-pure text-ink font-mono text-xs font-bold rounded-sm">
+                  04 / ESTIMATE &amp; CONTACT
+                </span>
+                <span class="font-mono text-lg font-bold">↗</span>
+              </div>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-3">
+                自動見積もり・ご依頼
+              </h2>
+              <p class="card-sub font-jp text-sm text-sub leading-relaxed">
+                オプションを選択するだけで合計金額を自動計算し、DMへそのまま貼り付けられるご依頼テンプレートを自動生成します。
+              </p>
+            </div>
+            <div
+              class="card-border mt-8 pt-4 border-t border-ink font-mono text-xs font-bold uppercase flex items-center justify-between">
+              <span>CALCULATE &amp; ORDER</span>
+              <span>OPEN FORM →</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Bottom Section: STANDARD WORKFLOW & QUALITY SPEC -->
+      <section class="px-6 sm:px-12 lg:px-16 py-14 sm:py-20 bg-pure">
+        <div class="mb-10">
+          <div class="font-mono text-xs font-bold tracking-widest text-sub uppercase mb-2">
+            ENGINEERING PHILOSOPHY
+          </div>
+          <h2 class="font-syne font-extrabold text-2xl sm:text-4xl uppercase tracking-tight">
+            STANDARD WORKFLOW &amp; QUALITY SPEC
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+          <!-- Spec Pillar 1 -->
+          <div class="border-t-2 border-ink pt-6">
+            <div class="font-mono text-xs font-bold text-sub mb-3">SPEC 01 // NOISE &amp; BREATH CONTROL</div>
+            <h3 class="font-jp font-black text-xl mb-3">徹底した整音・ノイズ処理</h3>
+            <p class="font-jp text-sm text-sub leading-relaxed">
+              環境ノイズ・リップノイズ・歯擦音をスペクトルレベルで丁寧に除去。ブレス（息遣い）の音量バランスまで最適化し、ヘッドホン視聴でも耳に刺さらないクリアな質感へ整えます。
+            </p>
+          </div>
+
+          <!-- Spec Pillar 2 -->
+          <div class="border-t-2 border-ink pt-6">
+            <div class="font-mono text-xs font-bold text-sub mb-3">SPEC 02 // MANUAL PITCH &amp; TIMING</div>
+            <h3 class="font-jp font-black text-xl mb-3">手作業ピッチ・リズム補正</h3>
+            <p class="font-jp text-sm text-sub leading-relaxed">
+              機械的なオートチューン任せではなく、1音ずつ手作業でピッチとタイミングを精密補正。歌い手様本来のニュアンスや感情表現を残しつつ、商業音源水準の安定感を実現します。
+            </p>
+          </div>
+
+          <!-- Spec Pillar 3 -->
+          <div class="border-t-2 border-ink pt-6">
+            <div class="font-mono text-xs font-bold text-sub mb-3">SPEC 03 // LOUDNESS OPTIMIZATION</div>
+            <h3 class="font-jp font-black text-xl mb-3">サブスク基準ラウドネス最適化</h3>
+            <p class="font-jp text-sm text-sub leading-relaxed">
+              YouTubeや各種ストリーミングサービスのラウドネス正規化基準を見据えたダイナミクス設計。スマートフォンからモニター環境まで、迫力と立体感を両立したマスタリングを行います。
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 2: 料金表・ご依頼ガイド (#pricing)
+         ===================================================================== -->
+    <div id="page-pricing" class="page-view">
+      <!-- Page Title Banner -->
+      <div class="px-6 sm:px-12 lg:px-16 py-12 sm:py-16 border-b border-ink bg-pure">
+        <div class="font-mono text-xs font-bold tracking-widest text-sub uppercase mb-3">
+          02 / PRICING &amp; COMMISSION GUIDE
+        </div>
+        <h1 class="font-syne font-extrabold text-4xl sm:text-6xl uppercase tracking-tight">
+          PRICING &amp; GUIDE
+        </h1>
+        <p class="font-jp font-bold text-base sm:text-lg text-sub mt-3">
+          料金プラン・オプション・ご提出データ規定・納品までの流れ
+        </p>
+      </div>
+
+      <!-- SECTION A: 基本料金プラン -->
+      <section class="px-6 sm:px-12 lg:px-16 py-14 sm:py-16 border-b border-ink bg-paper">
+        <div class="max-w-5xl mx-auto">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b-2 border-ink">
+            <div>
+              <span
+                class="inline-block px-2.5 py-1 bg-ink text-lime font-mono text-xs font-bold uppercase rounded-sm mb-3">
+                SECTION A // BASE PLAN
+              </span>
+              <h2 class="font-jp font-black text-2xl sm:text-3xl">
+                フルコーラス MIX＆マスタリング（1曲）
+              </h2>
+              <p class="font-jp text-sm text-sub mt-1">
+                追加料金を気にせずご依頼いただける「全部入り」の基本パッケージです。
+              </p>
+            </div>
+            <div class="font-mono font-extrabold text-4xl sm:text-6xl tracking-tight text-ink">
+              ¥10,000<span class="text-sm sm:text-base font-bold text-sub ml-1.5">(税込)</span>
+            </div>
+          </div>
+
+          <!-- 7 Included Items List -->
+          <div class="mt-8 bg-pure border border-ink divide-y divide-ink">
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">01</span>
+                <span class="font-jp font-bold text-base">徹底した整音処理</span>
+              </div>
+              <span class="font-jp text-sm text-sub">背景ノイズ・リップノイズ除去、ブレス音量最適化</span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">02</span>
+                <span class="font-jp font-bold text-base">ピッチ・タイミング補正</span>
+              </div>
+              <span class="font-jp text-sm text-sub">手作業による自然かつ緻密な音程・リズム補正</span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">03</span>
+                <span class="font-jp font-bold text-base">ハモリ生成・調整</span>
+              </div>
+              <span class="font-jp text-sm text-sub">3度上・下などのハモリ生成、または録音済みハモリの馴染ませ処理</span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">04</span>
+                <span class="font-jp font-bold text-base">音質・空間デザイン</span>
+              </div>
+              <span class="font-jp text-sm text-sub">声質・楽曲ジャンルに合わせたEQ・コンプ・サチュレーション・空間処理</span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">05</span>
+                <span class="font-jp font-bold text-base">マスタリング</span>
+              </div>
+              <span class="font-jp text-sm text-sub">YouTube・各種サブスク基準のラウドネス最適化</span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-lime/30">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold bg-ink text-lime px-2 py-0.5 rounded-sm">06</span>
+                <span class="font-jp font-bold text-base">インストゥルメンタルのキー変更</span>
+              </div>
+              <span class="font-jp font-bold text-sm text-ink">
+                <span class="font-mono bg-lime border border-ink px-2 py-0.5 mr-2">無料対応（¥0）</span>
+                音質劣化を最小限に抑えて処理
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">07</span>
+                <span class="font-jp font-bold text-base">リテイク（修正）対応</span>
+              </div>
+              <span class="font-jp text-sm text-sub">
+                <strong class="text-ink">2回まで無料</strong>（3回目以降は1回につき ¥1,000）
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION B: オプション料金 -->
+      <section class="px-6 sm:px-12 lg:px-16 py-14 sm:py-16 border-b border-ink bg-pure">
+        <div class="max-w-5xl mx-auto">
+          <div class="mb-8">
+            <span
+              class="inline-block px-2.5 py-1 bg-ink text-paper font-mono text-xs font-bold uppercase rounded-sm mb-3">
+              SECTION B // OPTIONAL ADD-ONS
+            </span>
+            <h2 class="font-jp font-black text-2xl sm:text-3xl">オプション料金</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="border border-ink bg-paper p-7 rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-xs font-bold text-sub mb-2">OPTION 01</div>
+                <h3 class="font-jp font-black text-lg mb-2">コラボ・複数人歌唱</h3>
+                <p class="font-jp text-sm text-sub leading-relaxed">
+                  デュエットや合唱など、歌唱メンバー1名追加ごとに加算されます。
+                </p>
+              </div>
+              <div class="mt-6 pt-4 border-t border-ink font-mono font-extrabold text-2xl">
+                ＋¥8,000 <span class="text-xs font-normal text-sub">/ 1名追加ごと</span>
+              </div>
+            </div>
+
+            <div class="border border-ink bg-paper p-7 rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-xs font-bold text-sub mb-2">OPTION 02</div>
+                <h3 class="font-jp font-black text-lg mb-2">パラデータ納品</h3>
+                <p class="font-jp text-sm text-sub leading-relaxed">
+                  処理済みボーカルのみ／オケのみ等の個別トラック書き出し納品に対応します。
+                </p>
+              </div>
+              <div class="mt-6 pt-4 border-t border-ink font-mono font-extrabold text-2xl">
+                ＋¥3,000
+              </div>
+            </div>
+
+            <div class="border border-ink bg-paper p-7 rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-xs font-bold text-sub mb-2">OPTION 03</div>
+                <h3 class="font-jp font-black text-lg mb-2">特急納品</h3>
+                <p class="font-jp text-sm text-sub leading-relaxed">
+                  72時間以内〜の短納期対応（スケジュール状況により要相談となります）。
+                </p>
+              </div>
+              <div class="mt-6 pt-4 border-t border-ink font-mono font-extrabold text-2xl">
+                ＋¥3,000〜
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION C: 書き出しルール・納品までの流れ・注意事項 -->
+      <section class="px-6 sm:px-12 lg:px-16 py-14 sm:py-16 bg-paper">
+        <div class="max-w-5xl mx-auto space-y-14">
+          <!-- 1. Data Export Rules -->
+          <div>
+            <span
+              class="inline-block px-2.5 py-1 bg-ink text-paper font-mono text-xs font-bold uppercase rounded-sm mb-3">
+              SECTION C-1 // DATA EXPORT SPECIFICATION
+            </span>
+            <h2 class="font-jp font-black text-2xl sm:text-3xl mb-6">ご提出データ（書き出しルール）</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="font-mono text-xs font-bold text-sub">01 / FORMAT</div>
+                <div class="font-jp font-bold text-base mt-1">WAV（48kHz / 24bit推奨）</div>
+                <p class="font-jp text-xs text-sub mt-1.5">44.1kHz / 16bit、FLAC、ZIP圧縮も対応。非圧縮WAV形式を推奨します。</p>
+              </div>
+
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="font-mono text-xs font-bold text-sub">02 / START POSITION</div>
+                <div class="font-jp font-bold text-base mt-1">頭出し（0秒揃え）</div>
+                <p class="font-jp text-xs text-sub mt-1.5">オケと全ボーカルトラックの開始位置（0秒地点）を必ず揃えてください。</p>
+              </div>
+
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="font-mono text-xs font-bold text-sub">03 / DRY SIGNAL</div>
+                <div class="font-jp font-bold text-base mt-1">エフェクトOFF（素の状態）</div>
+                <p class="font-jp text-xs text-sub mt-1.5">リバーブやコンプレッサー等のエフェクトはすべてOFFで書き出してください。</p>
+              </div>
+
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="font-mono text-xs font-bold text-sub">04 / FILE NAMING</div>
+                <div class="font-jp font-bold text-base mt-1">ファイル名指定</div>
+                <p class="font-jp text-xs text-sub mt-1.5">内容が分かる名称をつけてください（例：main.wav, hamori_up.wav, inst.wav）。</p>
+              </div>
+
+              <div class="p-5 bg-pure border border-ink rounded-sm sm:col-span-2 bg-lime/20">
+                <div class="font-mono text-xs font-bold text-ink">05 / DIRECT WEB UPLOAD</div>
+                <div class="font-jp font-bold text-base mt-1">サイト内ダイレクトアップロード対応（外部サービス不要）</div>
+                <p class="font-jp text-xs text-sub mt-1.5">ギガファイル便等の外部サービスは不要です。「04 / ESTIMATE &amp;
+                  CONTACT」ページから直接音声ファイルをドラッグ＆ドロップしてご依頼いただけます。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Workflow 4 Steps -->
+          <div>
+            <span
+              class="inline-block px-2.5 py-1 bg-ink text-paper font-mono text-xs font-bold uppercase rounded-sm mb-3">
+              SECTION C-2 // WORKFLOW
+            </span>
+            <h2 class="font-jp font-black text-2xl sm:text-3xl mb-6">ご依頼〜納品までの4ステップ</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-6 bg-pure border border-ink rounded-sm">
+                <div class="font-mono text-xs font-bold bg-lime inline-block px-2 py-0.5 border border-ink mb-3">STEP 01
+                </div>
+                <h3 class="font-jp font-bold text-base mb-2">見積もり＆音源アップロード</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  自動見積もりページでオプションを選択し、音声データ（WAV等）を直接添付して送信します。
+                </p>
+              </div>
+
+              <div class="p-6 bg-pure border border-ink rounded-sm">
+                <div class="font-mono text-xs font-bold bg-paper inline-block px-2 py-0.5 border border-ink mb-3">STEP
+                  02</div>
+                <h3 class="font-jp font-bold text-base mb-2">データ確認・お支払い</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  データ内容を確認後、正式なお見積もりをご案内。ご入金確認後に作業を開始します。
+                </p>
+              </div>
+
+              <div class="p-6 bg-pure border border-ink rounded-sm">
+                <div class="font-mono text-xs font-bold bg-paper inline-block px-2 py-0.5 border border-ink mb-3">STEP
+                  03</div>
+                <h3 class="font-jp font-bold text-base mb-2">仮MIX提出・確認</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  7〜10日程度で仮MIXを提出します。修正点があればお申し付けください（2回まで無料）。
+                </p>
+              </div>
+
+              <div class="p-6 bg-pure border border-ink rounded-sm">
+                <div
+                  class="font-mono text-xs font-bold bg-ink text-lime inline-block px-2 py-0.5 border border-ink mb-3">
+                  STEP 04</div>
+                <h3 class="font-jp font-bold text-base mb-2">最終納品</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  修正完了後、マスタリング済みの最終マスターWAVデータを納品いたします。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Terms & Notes -->
+          <div class="p-6 sm:p-8 bg-pure border border-ink rounded-sm">
+            <h3 class="font-jp font-black text-lg mb-4">注意事項・クレジット表記</h3>
+            <ul class="space-y-2.5 font-jp text-sm text-sub leading-relaxed list-disc list-inside">
+              <li>動画投稿時は、概要欄等にミックス担当（<strong>ATAFUTA09</strong>）としてのクレジット表記をお願いいたします。</li>
+              <li>制作した音源はポートフォリオとしてSNSやWebサイト等で紹介させていただく場合がございます（掲載不可の場合は事前にお知らせください）。</li>
+              <li>ご入金・作業開始後のキャンセルおよび返金は原則としてお受けできかねます。</li>
+            </ul>
+          </div>
+
+          <!-- Next Page CTA -->
+          <div class="pt-4">
+            <button type="button" onclick="navigateTo('estimate')"
+              class="w-full py-5 px-8 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-sm sm:text-base font-bold uppercase tracking-wider rounded-sm flex items-center justify-between transition-colors">
+              <span>この内容で自動見積もり・ご依頼へ進む →</span>
+              <span>04 / ESTIMATE</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 3: 音源比較 (#compare)
+         ===================================================================== -->
+    <div id="page-compare" class="page-view">
+      <!-- Page Header -->
+      <div class="px-6 sm:px-12 lg:px-16 py-12 sm:py-16 border-b border-ink bg-pure">
+        <div class="font-mono text-xs font-bold tracking-widest text-sub uppercase mb-3">
+          03 / INTERACTIVE AUDIO COMPARISON STUDIO
+        </div>
+        <h1 class="font-syne font-extrabold text-4xl sm:text-6xl uppercase tracking-tight">
+          SOUND COMPARE
+        </h1>
+        <p class="font-jp font-bold text-base sm:text-lg text-sub mt-3">
+          再生中に「RAW REC（素音源）」と「AFTER MIX（処理済）」をシームレスに切り替えて音質差を比較できます。
+        </p>
+      </div>
+
+      <!-- Studio Console Container -->
+      <section class="px-6 sm:px-12 lg:px-16 py-12 sm:py-16 bg-paper">
+        <div class="max-w-5xl mx-auto space-y-8">
+
+          <!-- 3 Genre Selector Tabs -->
+          <div>
+            <div class="font-mono text-xs font-bold uppercase tracking-wider text-sub mb-3">
+              STEP 1 // SELECT GENRE TRACK
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <button type="button" onclick="selectCompareTrack(0)" data-track-tab="0"
+                class="track-tab text-left p-5 border border-ink bg-ink text-paper rounded-sm transition-colors">
+                <div class="font-mono text-[11px] font-bold text-lime">TRACK 01 // BPM 176</div>
+                <div class="font-grotesk font-bold text-base uppercase mt-1">KINETIC VOCALOID ROCK</div>
+                <div class="font-jp text-xs opacity-80 mt-1">疾走感ボカロ・ロック系</div>
+              </button>
+
+              <button type="button" onclick="selectCompareTrack(1)" data-track-tab="1"
+                class="track-tab text-left p-5 border border-ink bg-pure text-ink hover:bg-silver/50 rounded-sm transition-colors">
+                <div class="font-mono text-[11px] font-bold text-sub">TRACK 02 // BPM 84</div>
+                <div class="font-grotesk font-bold text-base uppercase mt-1">SILK ACOUSTIC BALLAD</div>
+                <div class="font-jp text-xs text-sub mt-1">バラード・アコースティック系</div>
+              </button>
+
+              <button type="button" onclick="selectCompareTrack(2)" data-track-tab="2"
+                class="track-tab text-left p-5 border border-ink bg-pure text-ink hover:bg-silver/50 rounded-sm transition-colors">
+                <div class="font-mono text-[11px] font-bold text-sub">TRACK 03 // BPM 118</div>
+                <div class="font-grotesk font-bold text-base uppercase mt-1">BEDROOM REC RECOVERY</div>
+                <div class="font-jp text-xs text-sub mt-1">宅録・悪条件音源リカバリー</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Hardware-Styled Console Box -->
+          <div class="bg-ink text-paper border border-ink p-6 sm:p-10 rounded-sm shadow-[8px_8px_0px_#0E0E0E]">
+            <!-- Top Console Status -->
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-paper/20 font-mono text-xs">
+              <div class="flex items-center gap-2.5">
+                <span id="studio-led" class="w-2.5 h-2.5 rounded-full bg-sub"></span>
+                <span id="studio-track-title" class="font-bold text-lime uppercase">
+                  TRACK 01 / KINETIC VOCALOID ROCK
+                </span>
+              </div>
+              <span class="text-paper/60">WEB AUDIO ENGINE // REAL-TIME DSP</span>
+            </div>
+
+            <!-- Giant RAW vs AFTER MIX Mode Switch -->
+            <div class="my-8">
+              <div class="font-mono text-xs text-paper/70 uppercase tracking-wider mb-3">
+                STEP 2 // TOGGLE PROCESSING MODE (再生中リアルタイム切替対応)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button type="button" id="compare-btn-raw" onclick="setCompareMode('raw')"
+                  class="p-5 border border-paper/30 bg-white/5 text-paper hover:border-paper rounded-sm text-left transition-all">
+                  <div class="flex items-center justify-between font-mono text-xs font-bold mb-1">
+                    <span>MODE A // UNPROCESSED</span>
+                    <span id="badge-raw" class="px-2 py-0.5 border border-paper/40 text-[10px]">OFF</span>
+                  </div>
+                  <div class="font-grotesk font-bold text-xl sm:text-2xl uppercase">RAW REC [素音源]</div>
+                  <p class="font-jp text-xs text-paper/70 mt-1">未処理のドライボーカル・こもった中低域・微弱ノイズ</p>
+                </button>
+
+                <button type="button" id="compare-btn-mix" onclick="setCompareMode('mix')"
+                  class="p-5 border-2 border-lime bg-lime text-ink rounded-sm text-left transition-all">
+                  <div class="flex items-center justify-between font-mono text-xs font-bold mb-1">
+                    <span>MODE B // MASTERED</span>
+                    <span id="badge-mix" class="px-2 py-0.5 bg-ink text-lime text-[10px]">ACTIVE</span>
+                  </div>
+                  <div class="font-grotesk font-bold text-xl sm:text-2xl uppercase">AFTER MIX [処理済]</div>
+                  <p class="font-jp text-xs text-ink/80 font-bold mt-1">ノイズ除去・ピッチ補正・3度ハモリ・立体リバーブ付加</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Real-Time Spectrum Analyzer Canvas -->
+            <div class="mb-6">
+              <div class="flex items-center justify-between font-mono text-[11px] text-paper/60 mb-2">
+                <span>FREQUENCY SPECTRUM ANALYZER (20Hz — 20kHz)</span>
+                <span id="studio-time-display">00:00 / 00:16</span>
+              </div>
+              <div class="w-full h-36 sm:h-44 bg-black border border-paper/25 rounded-sm p-2 overflow-hidden">
+                <canvas id="compare-spectrum-canvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- Seekbar & Play/Stop Transport Controls -->
+            <div class="space-y-4">
+              <input type="range" id="studio-seekbar" min="0" max="100" value="0" oninput="seekStudioTrack(this.value)"
+                class="editorial-seek w-full" aria-label="Seek Track" />
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
+                <button type="button" id="studio-play-btn" onclick="toggleStudioPlayback()"
+                  class="px-8 py-4 bg-lime text-ink hover:bg-pure font-mono text-sm font-extrabold uppercase tracking-wider rounded-sm flex items-center justify-center gap-3 transition-colors">
+                  <span id="studio-play-icon">▶</span>
+                  <span id="studio-play-text">PLAY DEMO TRACK</span>
+                </button>
+
+                <div class="font-mono text-xs text-paper/70 text-center sm:text-right">
+                  ※ブラウザ上でリアルタイムにシンセボーカル＆エフェクト処理を生成しています
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engineering Breakdown Card for Active Track -->
+          <div class="bg-pure border border-ink p-6 sm:p-8 rounded-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-ink mb-4">
+              <span class="font-mono text-xs font-bold bg-ink text-lime px-2.5 py-1 rounded-sm">
+                ENGINEERING NOTES // 処理内容解説
+              </span>
+              <span id="notes-track-tag" class="font-mono text-xs font-bold text-sub">TRACK 01</span>
+            </div>
+            <h3 id="notes-track-heading" class="font-jp font-black text-xl mb-3">
+              疾走感ボカロ・ロック系：オケに埋もれない音圧と抜ける高域処理
+            </h3>
+            <p id="notes-track-body" class="font-jp text-sm text-sub leading-relaxed">
+              歪みギターや手数の多いドラムが鳴る高密度なロックオケに対し、ボーカルの2.5kHz〜5kHzの輪郭を精密に持ち上げ、サチュレーションで倍音を付加。サビでは3度上のハモリレイヤーとショートディレイを広げることで、圧倒的な抜け感と音圧を両立しています。
+            </p>
+          </div>
+
+          <!-- Bottom Navigation to Estimate -->
+          <div class="flex justify-end">
+            <button type="button" onclick="navigateTo('estimate')"
+              class="px-6 py-4 bg-ink text-paper hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-bold uppercase tracking-wider rounded-sm transition-colors">
+              04 / 自動見積もり・ご依頼ページへ →
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         PAGE 4: 自動見積もりとContact (#estimate)
+         ===================================================================== -->
+    <div id="page-estimate" class="page-view">
+      <!-- Page Header -->
+      <div class="px-6 sm:px-12 lg:px-16 py-12 sm:py-16 border-b border-ink bg-pure">
+        <div class="font-mono text-xs font-bold tracking-widest text-sub uppercase mb-3">
+          04 / DIRECT ORDER &amp; AUDIO UPLOAD STUDIO
+        </div>
+        <h1 class="font-syne font-extrabold text-4xl sm:text-6xl uppercase tracking-tight">
+          ESTIMATE &amp; UPLOAD
+        </h1>
+        <p class="font-jp font-bold text-base sm:text-lg text-sub mt-3">
+          料金シミュレーターでお見積もり後、外部サービス不要でこのページから直接音声ファイル（WAV / MP3 / FLAC / ZIP）を送信できます。
+        </p>
+      </div>
+
+      <!-- 2-Column Split: Left Auto Estimate / Right Direct Audio Upload & Order Studio -->
+      <section class="grid grid-cols-1 lg:grid-cols-12">
+
+        <!-- LEFT COLUMN: AUTO ESTIMATE (自動料金シミュレーター) -->
+        <div
+          class="lg:col-span-5 p-6 sm:p-10 lg:p-12 border-b lg:border-b-0 lg:border-r border-ink bg-paper flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-4 border-b border-ink mb-8">
+              <div>
+                <span class="font-mono text-xs font-bold text-sub uppercase">STEP 1 // SIMULATOR</span>
+                <h2 class="font-grotesk font-bold text-2xl uppercase mt-0.5">AUTO ESTIMATE（自動見積もり）</h2>
+              </div>
+              <span class="font-mono text-xs bg-ink text-lime px-2.5 py-1 font-bold rounded-sm">税込価格</span>
+            </div>
+
+            <div class="space-y-5 font-jp text-sm">
+              <!-- Base Plan (Fixed) -->
+              <div class="p-5 bg-pure border border-ink rounded-sm flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-base">フルコーラス MIX＆マスタリング</div>
+                  <div class="text-xs text-sub mt-0.5">基本料金（キー変更無料・修正2回無料込み）</div>
+                </div>
+                <div class="font-mono font-extrabold text-lg">¥10,000</div>
+              </div>
+
+              <!-- Collab / Multi-singer -->
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <div class="font-bold text-base">コラボ・複数人歌唱人数</div>
+                    <div class="text-xs text-sub">1名追加ごとに ＋¥8,000</div>
+                  </div>
+                  <span id="est-collab-price" class="font-mono font-bold text-sm text-ink">¥0</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+                  <button type="button" onclick="setEstCollab(0)" data-est-collab="0"
+                    class="est-collab-btn py-2.5 px-2 border border-ink bg-ink text-lime font-bold rounded-sm">
+                    0名 (ソロ ¥0)
+                  </button>
+                  <button type="button" onclick="setEstCollab(1)" data-est-collab="1"
+                    class="est-collab-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                    +1名 (+¥8,000)
+                  </button>
+                  <button type="button" onclick="setEstCollab(2)" data-est-collab="2"
+                    class="est-collab-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                    +2名 (+¥16,000)
+                  </button>
+                  <button type="button" onclick="setEstCollab(3)" data-est-collab="3"
+                    class="est-collab-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                    +3名 (+¥24,000)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Para-data Toggle -->
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <div class="font-bold text-base">パラデータ納品</div>
+                    <div class="text-xs text-sub">ボーカルのみ／オケのみ等の個別書き出し</div>
+                  </div>
+                  <span id="est-para-price" class="font-mono font-bold text-sm">¥0</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+                  <button type="button" onclick="setEstPara(false)" id="btn-para-no"
+                    class="py-2.5 px-3 border border-ink bg-ink text-lime font-bold rounded-sm">
+                    なし (¥0)
+                  </button>
+                  <button type="button" onclick="setEstPara(true)" id="btn-para-yes"
+                    class="py-2.5 px-3 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                    あり (+¥3,000)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Express Delivery Selector -->
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <div class="font-bold text-base">特急納品オプション</div>
+                    <div class="text-xs text-sub">72時間以内〜の短納期対応（要相談）</div>
+                  </div>
+                  <span id="est-express-price" class="font-mono font-bold text-sm">¥0</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs">
+                  <button type="button" onclick="setEstExpress(0)" data-est-exp="0"
+                    class="est-exp-btn py-2.5 px-2 border border-ink bg-ink text-lime font-bold rounded-sm">
+                    通常 7〜10日 (¥0)
+                  </button>
+                  <button type="button" onclick="setEstExpress(3000)" data-est-exp="3000"
+                    class="est-exp-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                    72h以内 (+¥3,000)
+                  </button>
+                  <button type="button" onclick="setEstExpress(6000)" data-est-exp="6000"
+                    class="est-exp-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                    24h以内 (+¥6,000)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Key Change (Free ¥0) -->
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <div class="font-bold text-base">キー変更の有無</div>
+                    <div class="text-xs text-sub">インストのキー変更は無料対応です</div>
+                  </div>
+                  <span class="font-mono font-bold text-xs bg-lime border border-ink px-2 py-0.5 rounded-sm">無料
+                    ¥0</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <select id="est-key-mode" onchange="toggleEstKeyInput(); syncTemplateOutput();"
+                    class="px-3.5 py-2.5 bg-paper border border-ink rounded-sm font-bold text-xs focus:outline-none">
+                    <option value="なし">なし（原曲キー ¥0）</option>
+                    <option value="あり">あり（無料対応 ¥0）</option>
+                  </select>
+                  <input type="text" id="est-key-val" oninput="syncTemplateOutput()" placeholder="例：+2 / -3" disabled
+                    class="px-3.5 py-2.5 bg-silver/60 border border-ink rounded-sm font-mono text-xs disabled:opacity-50 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Estimate Display Card -->
+          <div class="mt-8 p-6 sm:p-8 bg-ink text-paper border border-ink rounded-sm">
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <div>
+                <div class="font-mono text-xs text-lime font-bold uppercase tracking-wider">
+                  ESTIMATED TOTAL // 合計お見積もり金額
+                </div>
+                <div id="est-breakdown-text" class="font-jp text-xs text-paper/70 mt-1">
+                  基本料金 ¥10,000
+                </div>
+              </div>
+              <div id="est-total-amount"
+                class="font-mono font-extrabold text-4xl sm:text-5xl text-lime tracking-tight tabular-nums">
+                ¥10,000
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: DIRECT AUDIO FILE UPLOAD & ORDER FORM -->
+        <div class="lg:col-span-7 p-6 sm:p-10 lg:p-12 bg-pure flex flex-col justify-between">
+
+          <!-- ACTIVE ORDER FORM VIEW -->
+          <div id="direct-order-form-container" class="space-y-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-ink">
+              <div>
+                <span class="font-mono text-xs font-bold text-sub uppercase">STEP 2 // DIRECT AUDIO UPLOAD</span>
+                <h2 class="font-grotesk font-bold text-2xl uppercase mt-0.5">DIRECT ORDER &amp; FILE UPLOAD</h2>
+              </div>
+              <span class="font-mono text-[11px] font-bold bg-lime border border-ink px-2.5 py-1 rounded-sm">
+                ギガファイル不要・直接送信
+              </span>
+            </div>
+
+            <!-- Client Info Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-jp text-sm">
+              <div>
+                <label for="req-name" class="block font-bold text-xs mb-1.5">
+                  お名前 / 活動名 <span class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
+                </label>
+                <input type="text" id="req-name" oninput="syncTemplateOutput()" placeholder="例：歌川 リン"
+                  class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
+              </div>
+
+              <div>
+                <label for="req-contact" class="block font-bold text-xs mb-1.5">
+                  ご連絡先（X ID または メールアドレス） <span
+                    class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
+                </label>
+                <input type="text" id="req-contact" oninput="syncTemplateOutput()"
+                  placeholder="例：@utagawa_rin / rin@example.com"
+                  class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
+              </div>
+
+              <div>
+                <label for="req-song" class="block font-bold text-xs mb-1.5">
+                  楽曲名・本家様URL <span
+                    class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
+                </label>
+                <input type="text" id="req-song" oninput="syncTemplateOutput()"
+                  placeholder="例：〇〇〇〇 / https://youtu.be/..."
+                  class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
+              </div>
+
+              <div>
+                <label for="req-deadline" class="block font-bold text-xs mb-1.5">
+                  ご希望の納期（任意）
+                </label>
+                <input type="text" id="req-deadline" oninput="syncTemplateOutput()" placeholder="例：〇月〇日まで / 最短希望"
+                  class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="req-notes" class="block font-bold text-xs mb-1.5">
+                  その他ご要望・イメージ（任意）
+                </label>
+                <textarea id="req-notes" rows="2" oninput="syncTemplateOutput()"
+                  placeholder="例：原曲に近い雰囲気で、ハモリ多め希望 / 2番サビにケロケロ加工希望 など"
+                  class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink"></textarea>
+              </div>
+            </div>
+
+            <!-- DRAG & DROP AUDIO FILE DROPZONE -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label class="font-jp font-bold text-xs">
+                  音声データ添付（WAV / MP3 / FLAC / ZIP・複数選択可）
+                  <span class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
+                </label>
+                <span class="font-mono text-[11px] text-sub">48kHz / 24bit WAV 推奨・0秒頭出し</span>
+              </div>
+
+              <!-- Dropzone Box -->
+              <div id="audio-dropzone" onclick="document.getElementById('audio-file-input').click()"
+                class="border-2 border-dashed border-ink bg-paper hover:bg-lime/20 transition-colors rounded-sm p-6 sm:p-8 text-center cursor-pointer select-none">
+                <input type="file" id="audio-file-input" multiple
+                  accept=".wav,.mp3,.flac,.zip,audio/wav,audio/x-wav,audio/mpeg,audio/flac,application/zip,application/x-zip-compressed"
+                  class="hidden" onchange="handleAudioFileInput(this.files)" />
+                <div
+                  class="inline-flex items-center justify-center w-11 h-11 bg-ink text-lime font-mono font-bold text-lg rounded-sm mb-3">
+                  ↑
+                </div>
+                <div class="font-grotesk font-bold text-base sm:text-lg uppercase tracking-tight">
+                  DRAG &amp; DROP AUDIO FILES HERE
+                </div>
+                <p class="font-jp text-xs text-sub mt-1">
+                  ボーカル音源（main.wav 等）とインスト音源（inst.wav）をまとめてドロップ、またはクリックして選択
+                </p>
+                <div
+                  class="mt-4 inline-block px-4 py-2 bg-pure border border-ink font-mono text-xs font-bold uppercase rounded-sm hover:bg-ink hover:text-lime transition-colors">
+                  + ファイルを選択する（SELECT FILES）
+                </div>
+              </div>
+
+              <!-- Uploaded File List & Summary Bar -->
+              <div id="uploaded-files-wrapper"
+                class="hidden mt-4 border border-ink bg-paper rounded-sm overflow-hidden">
+                <div class="px-4 py-2.5 bg-ink text-paper flex items-center justify-between font-mono text-xs">
+                  <span id="upload-summary-count" class="font-bold text-lime">0 FILES ATTACHED</span>
+                  <div class="flex items-center gap-3">
+                    <span id="upload-summary-size">TOTAL: 0.00 MB</span>
+                    <button type="button" onclick="clearAllAudioFiles()"
+                      class="text-paper/70 hover:text-lime underline">
+                      CLEAR ALL
+                    </button>
+                  </div>
+                </div>
+                <ul id="uploaded-files-list" class="divide-y divide-ink max-h-56 overflow-y-auto bg-pure"></ul>
+              </div>
+            </div>
+
+            <!-- Upload Progress Bar (Hidden until submitting) -->
+            <div id="upload-progress-container"
+              class="hidden p-4 bg-ink text-paper border border-ink rounded-sm space-y-2">
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span id="upload-progress-label" class="font-bold text-lime">UPLOADING AUDIO FILES...</span>
+                <span id="upload-progress-percent" class="font-bold">0%</span>
+              </div>
+              <div class="w-full h-3 bg-white/15 border border-paper/30 rounded-sm overflow-hidden">
+                <div id="upload-progress-bar" class="h-full bg-lime transition-all duration-150" style="width: 0%">
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary Submit Button -->
+            <button type="button" id="submit-direct-order-btn" onclick="submitDirectOrder()"
+              class="w-full py-5 px-6 bg-lime text-ink hover:bg-ink hover:text-lime border border-ink font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-sm shadow-[4px_4px_0px_#0E0E0E] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-between">
+              <span>音源をアップロードしてご依頼を送信する（SUBMIT ORDER）</span>
+              <span>→</span>
+            </button>
+
+            <!-- Secondary Collapsible Section: Copy Quote Text for Pre-Order DM Consultation -->
+            <div class="pt-6 border-t border-ink">
+              <button type="button" onclick="toggleDmTextDrawer()"
+                class="w-full py-3 px-4 bg-paper hover:bg-silver/60 border border-ink rounded-sm flex items-center justify-between font-jp text-xs font-bold text-ink transition-colors">
+                <span>事前相談・X (Twitter) DM用のお見積もりテキストをコピーする</span>
+                <span id="dm-drawer-arrow" class="font-mono">▼</span>
+              </button>
+
+              <div id="dm-text-drawer" class="hidden mt-3 p-4 bg-paper border border-ink rounded-sm space-y-3">
+                <div class="flex items-center justify-between font-mono text-[11px] text-sub">
+                  <span>PRE-ORDER CONSULTATION TEMPLATE</span>
+                  <div class="flex items-center gap-3">
+                    <a href="https://x.com" target="_blank" rel="noopener noreferrer"
+                      class="underline hover:text-ink font-bold">X DM ↗</a>
+                  </div>
+                </div>
+                <textarea id="req-template-box" readonly rows="8"
+                  class="w-full p-3 bg-pure border border-ink rounded-sm font-mono text-xs leading-relaxed text-ink resize-none focus:outline-none"></textarea>
+                <button type="button" onclick="copyRequestTemplate()"
+                  class="w-full py-3 px-4 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-bold uppercase tracking-wider rounded-sm transition-colors">
+                  DM用テキストをコピー（COPY QUOTE TEXT）
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONFIRMATION RECEIPT SCREEN (Shown after upload completes) -->
+          <div id="order-receipt-screen" class="hidden space-y-6">
+            <div class="p-6 sm:p-8 bg-ink text-paper border border-ink rounded-sm">
+              <div
+                class="inline-block px-2.5 py-1 bg-lime text-ink font-mono text-xs font-extrabold uppercase rounded-sm mb-4">
+                ORDER RECEIVED // 送信完了
+              </div>
+              <h2 class="font-syne font-extrabold text-2xl sm:text-4xl uppercase tracking-tight text-lime">
+                SUBMISSION COMPLETE
+              </h2>
+              <p class="font-jp text-sm text-paper/85 mt-2 leading-relaxed">
+                ご依頼内容および音声データの送信が完了いたしました。内容を確認のうえ、24時間以内にご記入いただいた連絡先へお見積もり確定のご案内をお送りいたします。
+              </p>
+
+              <div class="mt-6 pt-5 border-t border-paper/20 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+                <div>
+                  <span class="text-paper/60 block">ORDER ID // 受付番号</span>
+                  <span id="receipt-order-id"
+                    class="text-base font-extrabold text-lime mt-0.5 block">A9-2026-0000</span>
+                </div>
+                <div>
+                  <span class="text-paper/60 block">ESTIMATED TOTAL // 概算金額</span>
+                  <span id="receipt-total-price" class="text-base font-extrabold text-paper mt-0.5 block">¥10,000</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Receipt Details Box -->
+            <div class="p-6 bg-paper border border-ink rounded-sm space-y-4 font-jp text-xs sm:text-sm">
+              <div class="font-mono text-xs font-bold uppercase border-b border-ink pb-2">
+                RECEIPT SUMMARY // 送信控え
+              </div>
+              <div id="receipt-details-body" class="space-y-2 text-ink"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button type="button" onclick="copyReceiptSummary()"
+                class="flex-1 py-4 px-5 bg-lime text-ink hover:bg-ink hover:text-lime border border-ink font-mono text-xs font-extrabold uppercase tracking-wider rounded-sm transition-colors">
+                受付控えテキストをコピーする
+              </button>
+              <button type="button" onclick="resetDirectOrderForm()"
+                class="py-4 px-5 bg-paper text-ink hover:bg-silver border border-ink font-mono text-xs font-bold uppercase tracking-wider rounded-sm transition-colors">
+                別の楽曲を依頼する
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- MINIMAL EDITORIAL FOOTER -->
+  <footer class="max-w-[1400px] w-full mx-auto border-x border-b border-ink bg-ink text-paper">
+    <div class="px-6 sm:px-10 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <div class="font-grotesk font-bold text-sm sm:text-base tracking-tight uppercase text-lime">
+          ATAFUTA09 // VOCAL MIX ARCHIVE
+        </div>
+        <p class="font-mono text-[11px] text-paper/60 mt-1">
+          © 2026 ATAFUTA09 SOUND ENGINEERING. ALL RIGHTS RESERVED.
+        </p>
+      </div>
+
+      <!-- Footer Quick Links -->
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs font-bold">
+        <button type="button" onclick="navigateTo('top')"
+          class="px-3 py-1.5 border border-paper/25 hover:border-lime hover:text-lime rounded-sm transition-colors">
+          01 / TOP
+        </button>
+        <button type="button" onclick="navigateTo('pricing')"
+          class="px-3 py-1.5 border border-paper/25 hover:border-lime hover:text-lime rounded-sm transition-colors">
+          02 / PRICING
+        </button>
+        <button type="button" onclick="navigateTo('compare')"
+          class="px-3 py-1.5 border border-paper/25 hover:border-lime hover:text-lime rounded-sm transition-colors">
+          03 / COMPARE
+        </button>
+        <button type="button" onclick="navigateTo('estimate')"
+          class="px-3 py-1.5 bg-lime text-ink hover:bg-pure rounded-sm transition-colors">
+          04 / ESTIMATE &amp; CONTACT
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: 4-PAGE ROUTER, WEB AUDIO COMPARE STUDIO, & AUTO ESTIMATE ENGINE -->
+  <script>
+    // =========================================================================
+    // 0. DIRECT AUDIO UPLOAD ENDPOINT CONFIGURATION
+    // =========================================================================
+    // 【重要】実際のサーバー（Google Apps Script WebアプリURL / Cloudflare R2 / 独自API等）へ
+    // 音声ファイルを送信する場合は、下記の空文字 '' にエンドポイントURLを貼り付けてください。
+    // 空文字 '' のままの場合は、動作確認用のデモアップロードモード（進行バー＋受付完了レシート表示）で動作します。
+    const UPLOAD_ENDPOINT_URL = '';
+
+    // =========================================================================
+    // 1. 4-PAGE VIEW ROUTER (Hash Synced: #top, #pricing, #compare, #estimate)
+    // =========================================================================
+    const VALID_PAGES = ['top', 'pricing', 'compare', 'estimate'];
+    const PAGE_NUMBERS = { top: '01', pricing: '02', compare: '03', estimate: '04' };
+
+    function navigateTo(pageId, updateHash = true) {
+      if (!VALID_PAGES.includes(pageId)) {
+        pageId = 'top';
+      }
+
+      // Switch visible page view
+      document.querySelectorAll('.page-view').forEach((el) => {
+        el.classList.remove('is-active');
+      });
+      const targetView = document.getElementById(`page-${pageId}`);
+      if (targetView) {
+        targetView.classList.add('is-active');
+      }
+
+      // Update Desktop Navigation Active Styles
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const navTarget = btn.getAttribute('data-nav');
+        if (navTarget === pageId) {
+          btn.classList.add('bg-lime', 'text-ink', 'border-ink');
+          btn.classList.remove('border-transparent');
+        } else {
+          btn.classList.remove('bg-lime', 'text-ink');
+          if (navTarget !== 'estimate') {
+            btn.classList.add('border-transparent');
+            btn.classList.remove('border-ink');
+          }
+        }
+      });
+
+      // Update Mobile Navigation Active Styles & Badge
+      const mobileBadge = document.getElementById('mobile-active-indicator');
+      if (mobileBadge) {
+        mobileBadge.textContent = PAGE_NUMBERS[pageId] || '01';
+      }
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const mTarget = btn.getAttribute('data-mobile-nav');
+        if (mTarget === pageId) {
+          btn.classList.add('border-lime', 'bg-white/10');
+          btn.classList.remove('border-paper/25');
+        } else {
+          btn.classList.remove('border-lime', 'bg-white/10');
+          btn.classList.add('border-paper/25');
+        }
+      });
+
+      // Resize spectrum canvas if navigating to Compare page
+      if (pageId === 'compare') {
+        setTimeout(resizeCompareCanvas, 50);
+      }
+
+      // Trigger or stop Hero Typewriter animation
+      if (pageId === 'top') {
+        playHeroTypewriter();
+      } else {
+        stopHeroTypewriter();
+      }
+
+      // Sync URL Hash
+      if (updateHash && window.location.hash !== `#${pageId}`) {
+        history.replaceState(null, '', `#${pageId}`);
+      }
+
+      // Smooth scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu(open) {
+      const menu = document.getElementById('mobile-menu');
+      if (!menu) return;
+      if (open) {
+        menu.classList.remove('hidden');
+        menu.classList.add('flex');
+      } else {
+        menu.classList.add('hidden');
+        menu.classList.remove('flex');
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      const hashPage = window.location.hash.replace('#', '');
+      if (VALID_PAGES.includes(hashPage)) {
+        navigateTo(hashPage, false);
+      }
+    });
+
+    // =========================================================================
+    // 1.5. HERO TITLE TYPEWRITER ANIMATION
+    // =========================================================================
+    const HERO_TYPEWRITER_SEGMENTS = [
+      { id: 'tw-seg-0', text: 'VOCAL MIX &', pauseAfter: 110, cursorInside: false },
+      { id: 'tw-seg-1', text: 'MASTERING ', pauseAfter: 44, cursorInside: false },
+      { id: 'tw-seg-2', text: '/', pauseAfter: 110, cursorInside: false },
+      { id: 'tw-seg-3', text: 'COMMERCIAL', pauseAfter: 90, cursorInside: true },
+      { id: 'tw-seg-4', text: 'SOUND DESIGN', pauseAfter: 0, cursorInside: true },
+    ];
+    let heroTypewriterTimer = null;
+
+    function stopHeroTypewriter() {
+      if (heroTypewriterTimer !== null) {
+        clearTimeout(heroTypewriterTimer);
+        heroTypewriterTimer = null;
+      }
+    }
+
+    function playHeroTypewriter() {
+      stopHeroTypewriter();
+
+      const cursorEl = document.getElementById('hero-typewriter-cursor');
+      const segElements = HERO_TYPEWRITER_SEGMENTS.map((seg) => ({
+        ...seg,
+        el: document.getElementById(seg.id),
+      }));
+
+      if (!cursorEl || segElements.some((seg) => !seg.el)) return;
+
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (prefersReducedMotion) {
+        segElements.forEach((seg) => {
+          seg.el.classList.remove('hidden');
+          seg.el.textContent = seg.text;
+        });
+        segElements[segElements.length - 1].el.appendChild(cursorEl);
+        return;
+      }
+
+      segElements.forEach((seg, idx) => {
+        seg.el.textContent = '';
+        if (idx >= 3) {
+          seg.el.classList.add('hidden');
+        }
+      });
+      segElements[0].el.after(cursorEl);
+
+      let segIndex = 0;
+      let charIndex = 0;
+
+      function typeNextChar() {
+        if (segIndex >= segElements.length) {
+          segElements[segElements.length - 1].el.appendChild(cursorEl);
+          heroTypewriterTimer = null;
+          return;
+        }
+
+        const current = segElements[segIndex];
+        charIndex += 1;
+        current.el.classList.remove('hidden');
+        current.el.textContent = current.text.slice(0, charIndex);
+
+        if (current.cursorInside) {
+          current.el.appendChild(cursorEl);
+        } else {
+          current.el.after(cursorEl);
+        }
+
+        if (charIndex < current.text.length) {
+          heroTypewriterTimer = setTimeout(typeNextChar, 44);
+        } else {
+          const delay = current.pauseAfter || 44;
+          segIndex += 1;
+          charIndex = 0;
+          if (segIndex < segElements.length) {
+            heroTypewriterTimer = setTimeout(typeNextChar, delay);
+          } else {
+            segElements[segElements.length - 1].el.appendChild(cursorEl);
+            heroTypewriterTimer = null;
+          }
+        }
+      }
+
+      heroTypewriterTimer = setTimeout(typeNextChar, 120);
+    }
+
+    // =========================================================================
+    // 2. TOAST NOTIFICATION HELPER (Replaces alert())
+    // =========================================================================
+    let toastTimeoutId = null;
+
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove('opacity-0', 'translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-4');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 3. PAGE 3: WEB AUDIO API SOUND COMPARE STUDIO
+    // =========================================================================
+    const COMPARE_TRACKS = [
+      {
+        tag: 'TRACK 01',
+        title: 'TRACK 01 / KINETIC VOCALOID ROCK',
+        heading: '疾走感ボカロ・ロック系：オケに埋もれない音圧と抜ける高域処理',
+        body: '歪みギターや手数の多いドラムが鳴る高密度なロックオケに対し、ボーカルの2.5kHz〜5kHzの輪郭を精密に持ち上げ、サチュレーションで倍音を付加。サビでは3度上のハモリレイヤーとショートディレイを広げることで、圧倒的な抜け感と音圧を両立しています。',
+        bpm: 176,
+        notes: [329.63, 392.00, 440.00, 493.88, 587.33, 659.25, 587.33, 493.88],
+        bassNotes: [110.00, 110.00, 87.31, 87.31, 98.00, 98.00, 82.41, 82.41],
+      },
+      {
+        tag: 'TRACK 02',
+        title: 'TRACK 02 / SILK ACOUSTIC BALLAD',
+        heading: 'バラード・アコースティック系：自然なピッチ補正と声の艶・空気感',
+        body: 'ピアノやアコースティックギター中心の静かな編成では、ブレスのニュアンスや語尾のビブラートを損なわない手作業補正を実施。10kHz以上のエアバンドをシルキーに持ち上げ、プレートリバーブで奥行きのある立体的な空間を演出しています。',
+        bpm: 84,
+        notes: [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66],
+        bassNotes: [130.81, 130.81, 98.00, 98.00, 110.00, 110.00, 87.31, 87.31],
+      },
+      {
+        tag: 'TRACK 03',
+        title: 'TRACK 03 / BEDROOM REC RECOVERY',
+        heading: '宅録・悪条件音源リカバリー：部屋鳴り・ノイズ除去と帯域再構築',
+        body: '空調ノイズや部屋の反響（250Hz〜500Hzの箱鳴り）を含んだ宅録ボーカルをスペクトル処理でクリーン化。コンプレッサーでダイナミクスを均一に整えたうえで芯のある中低域を再構築し、スタジオ録音に匹敵するクリアな質感へ仕上げます。',
+        bpm: 118,
+        notes: [293.66, 349.23, 440.00, 523.25, 493.88, 440.00, 392.00, 349.23],
+        bassNotes: [146.83, 146.83, 110.00, 110.00, 116.54, 116.54, 98.00, 98.00],
+      },
+    ];
+
+    const studioState = {
+      trackIndex: 0,
+      mode: 'mix', // 'raw' | 'mix'
+      isPlaying: false,
+      elapsedSec: 0,
+      durationSec: 16,
+      audioCtx: null,
+      analyser: null,
+      rawGain: null,
+      mixGain: null,
+      masterGain: null,
+      stepTimer: null,
+      clockTimer: null,
+      stepCount: 0,
+      animFrameId: null,
+    };
+
+    function selectCompareTrack(index) {
+      studioState.trackIndex = index;
+      const track = COMPARE_TRACKS[index];
+
+      document.querySelectorAll('.track-tab').forEach((tab) => {
+        const tIdx = parseInt(tab.getAttribute('data-track-tab'), 10);
+        const subTexts = tab.querySelectorAll('div');
+        if (tIdx === index) {
+          tab.classList.add('bg-ink', 'text-paper');
+          tab.classList.remove('bg-pure', 'text-ink', 'hover:bg-silver/50');
+          if (subTexts[0]) {
+            subTexts[0].classList.add('text-lime');
+            subTexts[0].classList.remove('text-sub');
+          }
+          if (subTexts[2]) {
+            subTexts[2].classList.add('opacity-80');
+            subTexts[2].classList.remove('text-sub');
+          }
+        } else {
+          tab.classList.remove('bg-ink', 'text-paper');
+          tab.classList.add('bg-pure', 'text-ink', 'hover:bg-silver/50');
+          if (subTexts[0]) {
+            subTexts[0].classList.remove('text-lime');
+            subTexts[0].classList.add('text-sub');
+          }
+          if (subTexts[2]) {
+            subTexts[2].classList.remove('opacity-80');
+            subTexts[2].classList.add('text-sub');
+          }
+        }
+      });
+
+      const titleEl = document.getElementById('studio-track-title');
+      const tagEl = document.getElementById('notes-track-tag');
+      const headEl = document.getElementById('notes-track-heading');
+      const bodyEl = document.getElementById('notes-track-body');
+
+      if (titleEl) titleEl.textContent = track.title;
+      if (tagEl) tagEl.textContent = track.tag;
+      if (headEl) headEl.textContent = track.heading;
+      if (bodyEl) bodyEl.textContent = track.body;
+
+      studioState.elapsedSec = 0;
+      studioState.stepCount = 0;
+      updateStudioTimeDisplay();
+
+      if (studioState.isPlaying) {
+        stopStudioAudioNodes();
+        startStudioAudioNodes();
+      }
+    }
+
+    function setCompareMode(mode) {
+      studioState.mode = mode;
+
+      const btnRaw = document.getElementById('compare-btn-raw');
+      const btnMix = document.getElementById('compare-btn-mix');
+      const badgeRaw = document.getElementById('badge-raw');
+      const badgeMix = document.getElementById('badge-mix');
+
+      if (mode === 'raw') {
+        btnRaw.className = 'p-5 border-2 border-lime bg-lime text-ink rounded-sm text-left transition-all';
+        badgeRaw.className = 'px-2 py-0.5 bg-ink text-lime text-[10px]';
+        badgeRaw.textContent = 'ACTIVE';
+        btnRaw.querySelector('p').className = 'font-jp text-xs text-ink/80 font-bold mt-1';
+
+        btnMix.className = 'p-5 border border-paper/30 bg-white/5 text-paper hover:border-paper rounded-sm text-left transition-all';
+        badgeMix.className = 'px-2 py-0.5 border border-paper/40 text-[10px]';
+        badgeMix.textContent = 'OFF';
+        btnMix.querySelector('p').className = 'font-jp text-xs text-paper/70 mt-1';
+      } else {
+        btnMix.className = 'p-5 border-2 border-lime bg-lime text-ink rounded-sm text-left transition-all';
+        badgeMix.className = 'px-2 py-0.5 bg-ink text-lime text-[10px]';
+        badgeMix.textContent = 'ACTIVE';
+        btnMix.querySelector('p').className = 'font-jp text-xs text-ink/80 font-bold mt-1';
+
+        btnRaw.className = 'p-5 border border-paper/30 bg-white/5 text-paper hover:border-paper rounded-sm text-left transition-all';
+        badgeRaw.className = 'px-2 py-0.5 border border-paper/40 text-[10px]';
+        badgeRaw.textContent = 'OFF';
+        btnRaw.querySelector('p').className = 'font-jp text-xs text-paper/70 mt-1';
+      }
+
+      if (studioState.audioCtx && studioState.rawGain && studioState.mixGain) {
+        const now = studioState.audioCtx.currentTime;
+        studioState.rawGain.gain.setTargetAtTime(mode === 'raw' ? 0.85 : 0.0, now, 0.03);
+        studioState.mixGain.gain.setTargetAtTime(mode === 'mix' ? 0.95 : 0.0, now, 0.03);
+      }
+    }
+
+    function initStudioAudioEngine() {
+      if (!studioState.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        studioState.audioCtx = new AudioCtx();
+
+        studioState.analyser = studioState.audioCtx.createAnalyser();
+        studioState.analyser.fftSize = 128;
+        studioState.analyser.smoothingTimeConstant = 0.82;
+
+        studioState.masterGain = studioState.audioCtx.createGain();
+        studioState.masterGain.gain.value = 0.45;
+
+        studioState.rawGain = studioState.audioCtx.createGain();
+        studioState.mixGain = studioState.audioCtx.createGain();
+
+        studioState.rawGain.gain.value = studioState.mode === 'raw' ? 0.85 : 0.0;
+        studioState.mixGain.gain.value = studioState.mode === 'mix' ? 0.95 : 0.0;
+
+        studioState.rawGain.connect(studioState.masterGain);
+        studioState.mixGain.connect(studioState.masterGain);
+        studioState.masterGain.connect(studioState.analyser);
+        studioState.analyser.connect(studioState.audioCtx.destination);
+      }
+      if (studioState.audioCtx.state === 'suspended') {
+        studioState.audioCtx.resume();
+      }
+    }
+
+    function triggerSynthStep() {
+      if (!studioState.audioCtx || !studioState.isPlaying) return;
+      const ctx = studioState.audioCtx;
+      const now = ctx.currentTime;
+      const track = COMPARE_TRACKS[studioState.trackIndex];
+      const idx = studioState.stepCount % track.notes.length;
+      const baseFreq = track.notes[idx];
+      const bassFreq = track.bassNotes[idx];
+      const stepDur = (60 / track.bpm) * 0.9;
+
+      // 1) RAW SIGNAL PATH (Unprocessed dry vocal + slight pitch drift + boxiness)
+      const rawOsc = ctx.createOscillator();
+      const rawFilter = ctx.createBiquadFilter();
+      const rawEnv = ctx.createGain();
+
+      rawOsc.type = 'triangle';
+      const slightDetune = idx % 3 === 1 ? -18 : 12;
+      rawOsc.frequency.setValueAtTime(baseFreq, now);
+      rawOsc.detune.setValueAtTime(slightDetune, now);
+
+      rawFilter.type = 'bandpass';
+      rawFilter.frequency.setValueAtTime(480, now);
+      rawFilter.Q.setValueAtTime(1.8, now);
+
+      rawEnv.gain.setValueAtTime(0.001, now);
+      rawEnv.gain.linearRampToValueAtTime(0.4, now + 0.03);
+      rawEnv.gain.exponentialRampToValueAtTime(0.001, now + stepDur);
+
+      rawOsc.connect(rawFilter);
+      rawFilter.connect(rawEnv);
+      rawEnv.connect(studioState.rawGain);
+
+      rawOsc.start(now);
+      rawOsc.stop(now + stepDur + 0.02);
+
+      // 2) AFTER MIX PATH (Pitch-locked lead + 3rd-up harmony + airy presence + bass)
+      const mixLead = ctx.createOscillator();
+      const mixHarm = ctx.createOscillator();
+      const mixBass = ctx.createOscillator();
+      const mixPresence = ctx.createBiquadFilter();
+      const mixEnv = ctx.createGain();
+
+      mixLead.type = 'sawtooth';
+      mixLead.frequency.setValueAtTime(baseFreq, now);
+
+      mixHarm.type = 'triangle';
+      mixHarm.frequency.setValueAtTime(baseFreq * 1.25, now); // Major 3rd harmony
+
+      mixBass.type = 'sine';
+      mixBass.frequency.setValueAtTime(bassFreq, now);
+
+      mixPresence.type = 'highshelf';
+      mixPresence.frequency.setValueAtTime(2800, now);
+      mixPresence.gain.setValueAtTime(7.5, now);
+
+      mixEnv.gain.setValueAtTime(0.001, now);
+      mixEnv.gain.linearRampToValueAtTime(0.28, now + 0.02);
+      mixEnv.gain.exponentialRampToValueAtTime(0.001, now + stepDur * 1.15);
+
+      mixLead.connect(mixPresence);
+      mixHarm.connect(mixPresence);
+      mixBass.connect(mixEnv);
+      mixPresence.connect(mixEnv);
+      mixEnv.connect(studioState.mixGain);
+
+      mixLead.start(now);
+      mixHarm.start(now);
+      mixBass.start(now);
+      mixLead.stop(now + stepDur * 1.2);
+      mixHarm.stop(now + stepDur * 1.2);
+      mixBass.stop(now + stepDur * 1.2);
+
+      studioState.stepCount++;
+    }
+
+    function startStudioAudioNodes() {
+      initStudioAudioEngine();
+      const track = COMPARE_TRACKS[studioState.trackIndex];
+      const intervalMs = (60 / track.bpm) * 1000;
+
+      triggerSynthStep();
+      studioState.stepTimer = setInterval(triggerSynthStep, intervalMs);
+
+      studioState.clockTimer = setInterval(() => {
+        studioState.elapsedSec += 0.25;
+        if (studioState.elapsedSec >= studioState.durationSec) {
+          studioState.elapsedSec = 0;
+        }
+        updateStudioTimeDisplay();
+      }, 250);
+    }
+
+    function stopStudioAudioNodes() {
+      if (studioState.stepTimer) {
+        clearInterval(studioState.stepTimer);
+        studioState.stepTimer = null;
+      }
+      if (studioState.clockTimer) {
+        clearInterval(studioState.clockTimer);
+        studioState.clockTimer = null;
+      }
+    }
+
+    function toggleStudioPlayback() {
+      const playIcon = document.getElementById('studio-play-icon');
+      const playText = document.getElementById('studio-play-text');
+      const led = document.getElementById('studio-led');
+
+      if (!studioState.isPlaying) {
+        studioState.isPlaying = true;
+        startStudioAudioNodes();
+        if (playIcon) playIcon.textContent = '■';
+        if (playText) playText.textContent = 'STOP DEMO TRACK';
+        if (led) {
+          led.classList.remove('bg-sub');
+          led.classList.add('bg-lime', 'animate-ping');
+        }
+      } else {
+        studioState.isPlaying = false;
+        stopStudioAudioNodes();
+        if (playIcon) playIcon.textContent = '▶';
+        if (playText) playText.textContent = 'PLAY DEMO TRACK';
+        if (led) {
+          led.classList.remove('bg-lime', 'animate-ping');
+          led.classList.add('bg-sub');
+        }
+      }
+    }
+
+    function seekStudioTrack(val) {
+      const pct = Number(val) / 100;
+      studioState.elapsedSec = pct * studioState.durationSec;
+      updateStudioTimeDisplay();
+    }
+
+    function updateStudioTimeDisplay() {
+      const display = document.getElementById('studio-time-display');
+      const seekbar = document.getElementById('studio-seekbar');
+      const sec = Math.floor(studioState.elapsedSec);
+      const formatted = `00:${String(sec).padStart(2, '0')} / 00:16`;
+      if (display) display.textContent = formatted;
+      if (seekbar) {
+        seekbar.value = Math.round((studioState.elapsedSec / studioState.durationSec) * 100);
+      }
+    }
+
+    function resizeCompareCanvas() {
+      const canvas = document.getElementById('compare-spectrum-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+
+    function startCompareVisualizer() {
+      resizeCompareCanvas();
+      window.addEventListener('resize', resizeCompareCanvas);
+
+      const canvas = document.getElementById('compare-spectrum-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const freqData = new Uint8Array(64);
+
+      function drawFrame() {
+        studioState.animFrameId = requestAnimationFrame(drawFrame);
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w === 0 || h === 0) return;
+
+        ctx.fillStyle = '#090909';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle grid lines
+        ctx.strokeStyle = 'rgba(245, 245, 243, 0.08)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 40) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+
+        if (studioState.isPlaying && studioState.analyser) {
+          studioState.analyser.getByteFrequencyData(freqData);
+        } else {
+          for (let i = 0; i < freqData.length; i++) {
+            freqData[i] = Math.max(0, freqData[i] - 8);
+          }
+        }
+
+        const barCount = 40;
+        const gap = 3;
+        const barWidth = Math.max(2, (w - gap * (barCount - 1)) / barCount);
+
+        for (let i = 0; i < barCount; i++) {
+          const val = studioState.isPlaying
+            ? freqData[i] || 0
+            : 8 + Math.sin(Date.now() * 0.003 + i * 0.35) * 4;
+          const barHeight = Math.max(4, (val / 255) * (h - 14));
+          const x = i * (barWidth + gap);
+          const y = h - barHeight;
+
+          ctx.fillStyle = studioState.mode === 'mix' ? '#CCFF00' : '#A1A1AA';
+          ctx.fillRect(x, y, barWidth, barHeight);
+        }
+      }
+
+      if (studioState.animFrameId) {
+        cancelAnimationFrame(studioState.animFrameId);
+      }
+      drawFrame();
+    }
+
+    // =========================================================================
+    // 4. PAGE 4: AUTO ESTIMATE, DIRECT AUDIO UPLOAD & REQUEST TEMPLATE GENERATOR
+    // =========================================================================
+    const estimateState = {
+      basePrice: 10000,
+      collabAdd: 0, // 0, 1, 2, 3
+      paraData: false,
+      expressCost: 0, // 0, 3000, 6000
+    };
+
+    // Attached Audio Files State
+    let attachedAudioFiles = [];
+    let lastReceiptText = '';
+
+    const ALLOWED_EXTENSIONS = ['wav', 'mp3', 'flac', 'zip'];
+
+    function initAudioDropzone() {
+      const dropzone = document.getElementById('audio-dropzone');
+      if (!dropzone) return;
+
+      ['dragenter', 'dragover'].forEach((evtName) => {
+        dropzone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('bg-lime/30', 'border-solid');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evtName) => {
+        dropzone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('bg-lime/30', 'border-solid');
+        });
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleAudioFileInput(e.dataTransfer.files);
+        }
+      });
+    }
+
+    function handleAudioFileInput(fileList) {
+      if (!fileList || fileList.length === 0) return;
+
+      let addedCount = 0;
+      let rejectedCount = 0;
+
+      Array.from(fileList).forEach((file) => {
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!ALLOWED_EXTENSIONS.includes(ext)) {
+          rejectedCount++;
+          return;
+        }
+        // Prevent exact duplicate file name + size
+        const isDuplicate = attachedAudioFiles.some(
+          (f) => f.name === file.name && f.size === file.size
+        );
+        if (!isDuplicate) {
+          attachedAudioFiles.push(file);
+          addedCount++;
+        }
+      });
+
+      // Reset input value so selecting the same file again works after removal
+      const inputEl = document.getElementById('audio-file-input');
+      if (inputEl) inputEl.value = '';
+
+      if (rejectedCount > 0) {
+        showToast('WAV / MP3 / FLAC / ZIP 形式のみ添付可能です');
+      } else if (addedCount > 0) {
+        showToast(`${addedCount} FILE(S) ADDED!`);
+      }
+
+      renderUploadedFilesList();
+      syncTemplateOutput();
+    }
+
+    function removeAudioFile(index) {
+      attachedAudioFiles.splice(index, 1);
+      renderUploadedFilesList();
+      syncTemplateOutput();
+    }
+
+    function clearAllAudioFiles() {
+      attachedAudioFiles = [];
+      renderUploadedFilesList();
+      syncTemplateOutput();
+    }
+
+    function formatFileSizeMB(bytes) {
+      if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(1)} KB`;
+      }
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderUploadedFilesList() {
+      const wrapper = document.getElementById('uploaded-files-wrapper');
+      const listEl = document.getElementById('uploaded-files-list');
+      const countEl = document.getElementById('upload-summary-count');
+      const sizeEl = document.getElementById('upload-summary-size');
+      if (!wrapper || !listEl) return;
+
+      if (attachedAudioFiles.length === 0) {
+        wrapper.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      const totalBytes = attachedAudioFiles.reduce((acc, f) => acc + f.size, 0);
+      countEl.textContent = `${attachedAudioFiles.length} FILE${attachedAudioFiles.length > 1 ? 'S' : ''} ATTACHED`;
+      sizeEl.textContent = `TOTAL: ${(totalBytes / (1024 * 1024)).toFixed(2)} MB`;
+
+      listEl.innerHTML = attachedAudioFiles
+        .map((file, idx) => {
+          const ext = file.name.split('.').pop().toUpperCase();
+          const badgeClass =
+            ext === 'WAV'
+              ? 'bg-lime text-ink border-ink'
+              : 'bg-paper text-ink border-ink';
+          return `
+            <li class="px-4 py-3 flex items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="px-1.5 py-0.5 border ${badgeClass} font-mono text-[10px] font-bold rounded-sm shrink-0">
+                  ${ext}
+                </span>
+                <span class="font-mono font-bold truncate" title="${file.name}">
+                  ${file.name}
+                </span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="font-mono text-sub">${formatFileSizeMB(file.size)}</span>
+                <button
+                  type="button"
+                  onclick="removeAudioFile(${idx})"
+                  class="px-2 py-1 border border-ink bg-paper hover:bg-ink hover:text-lime font-mono text-[10px] font-bold rounded-sm transition-colors"
+                  aria-label="Remove file"
+                >
+                  ✕
+                </button>
+              </div>
+            </li>
+          `;
+        })
+        .join('');
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result || '';
+          const base64 = String(result).split(',')[1] || '';
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('File read error'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitDirectOrder() {
+      const name = document.getElementById('req-name').value.trim();
+      const contact = document.getElementById('req-contact').value.trim();
+      const song = document.getElementById('req-song').value.trim();
+      const deadline = document.getElementById('req-deadline').value.trim() || '（ご相談希望）';
+      const notes = document.getElementById('req-notes').value.trim() || '特になし';
+
+      if (!name) {
+        showToast('お名前 / 活動名を入力してください');
+        document.getElementById('req-name').focus();
+        return;
+      }
+      if (!contact) {
+        showToast('ご連絡先（X ID または メール）を入力してください');
+        document.getElementById('req-contact').focus();
+        return;
+      }
+      if (!song) {
+        showToast('楽曲名・本家様URLを入力してください');
+        document.getElementById('req-song').focus();
+        return;
+      }
+      if (attachedAudioFiles.length === 0) {
+        showToast('音声ファイル（WAV / MP3 / FLAC / ZIP）を1つ以上添付してください');
+        return;
+      }
+
+      const keyMode = document.getElementById('est-key-mode').value;
+      const keyVal = document.getElementById('est-key-val').value.trim();
+      const keyText = keyMode === 'あり'
+        ? `あり（${keyVal || '+● / -●'}）※無料対応`
+        : 'なし（原曲キー）';
+
+      const collabCost = estimateState.collabAdd * 8000;
+      const paraCost = estimateState.paraData ? 3000 : 0;
+      const expCost = estimateState.expressCost;
+      const total = estimateState.basePrice + collabCost + paraCost + expCost;
+
+      const optArr = [];
+      if (estimateState.collabAdd > 0) optArr.push(`コラボ・複数人歌唱（+${estimateState.collabAdd}名）`);
+      if (estimateState.paraData) optArr.push('パラデータ納品');
+      if (expCost === 3000) optArr.push('特急納品（72時間以内）');
+      if (expCost === 6000) optArr.push('特急納品（24時間以内）');
+      const optText = optArr.length > 0 ? optArr.join(' ／ ') : 'なし';
+
+      const orderId = `A9-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+
+      const submitBtn = document.getElementById('submit-direct-order-btn');
+      const progressContainer = document.getElementById('upload-progress-container');
+      const progressBar = document.getElementById('upload-progress-bar');
+      const progressPct = document.getElementById('upload-progress-percent');
+      const progressLabel = document.getElementById('upload-progress-label');
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-50', 'pointer-events-none');
+      progressContainer.classList.remove('hidden');
+
+      try {
+        if (UPLOAD_ENDPOINT_URL && UPLOAD_ENDPOINT_URL.trim() !== '') {
+          // REAL ENDPOINT UPLOAD (Google Apps Script / Cloud Storage API)
+          progressLabel.textContent = 'ENCODING & UPLOADING FILES...';
+          progressBar.style.width = '25%';
+          progressPct.textContent = '25%';
+
+          const encodedFiles = [];
+          for (let i = 0; i < attachedAudioFiles.length; i++) {
+            const f = attachedAudioFiles[i];
+            const b64 = await fileToBase64(f);
+            encodedFiles.push({
+              name: f.name,
+              mimeType: f.type || 'application/octet-stream',
+              size: f.size,
+              dataBase64: b64,
+            });
+            const pct = Math.min(75, 25 + Math.round(((i + 1) / attachedAudioFiles.length) * 50));
+            progressBar.style.width = `${pct}%`;
+            progressPct.textContent = `${pct}%`;
+          }
+
+          const payload = {
+            orderId,
+            name,
+            contact,
+            song,
+            deadline,
+            keyText,
+            options: optText,
+            totalPrice: total,
+            notes,
+            files: encodedFiles,
+          };
+
+          const res = await fetch(UPLOAD_ENDPOINT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          progressBar.style.width = '100%';
+          progressPct.textContent = '100%';
+        } else {
+          // DEMO SIMULATION MODE (When UPLOAD_ENDPOINT_URL is empty)
+          progressLabel.textContent = 'UPLOADING AUDIO TRACKS (DEMO MODE)...';
+          await new Promise((resolve) => {
+            let pct = 0;
+            const timer = setInterval(() => {
+              pct += Math.floor(14 + Math.random() * 18);
+              if (pct >= 100) {
+                pct = 100;
+                progressBar.style.width = '100%';
+                progressPct.textContent = '100%';
+                clearInterval(timer);
+                setTimeout(resolve, 250);
+              } else {
+                progressBar.style.width = `${pct}%`;
+                progressPct.textContent = `${pct}%`;
+              }
+            }, 140);
+          });
+        }
+
+        // Show Receipt Screen
+        showOrderReceipt({
+          orderId,
+          name,
+          contact,
+          song,
+          deadline,
+          keyText,
+          optText,
+          total,
+          notes,
+          files: attachedAudioFiles,
+        });
+        showToast('ORDER & AUDIO FILES SUBMITTED!');
+      } catch (err) {
+        showToast('送信エラーが発生しました。時間をおいて再度お試しください');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'pointer-events-none');
+        progressContainer.classList.add('hidden');
+        progressBar.style.width = '0%';
+        progressPct.textContent = '0%';
+      }
+    }
+
+    function showOrderReceipt(data) {
+      document.getElementById('direct-order-form-container').classList.add('hidden');
+      const receiptScreen = document.getElementById('order-receipt-screen');
+      receiptScreen.classList.remove('hidden');
+
+      document.getElementById('receipt-order-id').textContent = data.orderId;
+      document.getElementById('receipt-total-price').textContent = `¥${data.total.toLocaleString()} (税込)`;
+
+      const fileNamesList = data.files
+        .map((f) => `${f.name} (${formatFileSizeMB(f.size)})`)
+        .join(' / ');
+
+      const detailsHtml = `
+        <div><span class="font-bold">受付番号：</span><span class="font-mono">${data.orderId}</span></div>
+        <div><span class="font-bold">お名前（活動名）：</span>${data.name}</div>
+        <div><span class="font-bold">ご連絡先：</span>${data.contact}</div>
+        <div><span class="font-bold">楽曲名・URL：</span>${data.song}</div>
+        <div><span class="font-bold">ご希望の納期：</span>${data.deadline}</div>
+        <div><span class="font-bold">キー変更：</span>${data.keyText}</div>
+        <div><span class="font-bold">オプション：</span>${data.optText}</div>
+        <div><span class="font-bold">概算お見積もり：</span><span class="font-mono font-bold">¥${data.total.toLocaleString()}（税込）</span></div>
+        <div><span class="font-bold">送信ファイル（${data.files.length}件）：</span><span class="font-mono text-xs">${fileNamesList}</span></div>
+        <div><span class="font-bold">ご要望：</span>${data.notes}</div>
+      `;
+      document.getElementById('receipt-details-body').innerHTML = detailsHtml;
+
+      lastReceiptText = `【歌ってみたMIX ご依頼受付控え】
+■ 受付番号：${data.orderId}
+■ お名前（活動名）：${data.name}
+■ ご連絡先：${data.contact}
+■ 楽曲名・本家様URL：${data.song}
+■ ご希望の納期：${data.deadline}
+■ キー変更の有無：${data.keyText}
+■ ご希望のオプション：${data.optText}
+■ 概算お見積もり金額：¥${data.total.toLocaleString()}（税込）
+■ 送信ファイル（${data.files.length}件）：${fileNamesList}
+■ その他ご要望：${data.notes}`;
+    }
+
+    function copyReceiptSummary() {
+      if (!lastReceiptText) return;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = lastReceiptText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('RECEIPT COPIED TO CLIPBOARD!');
+      } catch (e) {
+        showToast('COPY FAILED');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function resetDirectOrderForm() {
+      attachedAudioFiles = [];
+      renderUploadedFilesList();
+      document.getElementById('order-receipt-screen').classList.add('hidden');
+      document.getElementById('direct-order-form-container').classList.remove('hidden');
+      syncTemplateOutput();
+    }
+
+    function toggleDmTextDrawer() {
+      const drawer = document.getElementById('dm-text-drawer');
+      const arrow = document.getElementById('dm-drawer-arrow');
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        if (arrow) arrow.textContent = '▲';
+      } else {
+        drawer.classList.add('hidden');
+        if (arrow) arrow.textContent = '▼';
+      }
+    }
+
+    function setEstCollab(count) {
+      estimateState.collabAdd = count;
+      document.querySelectorAll('.est-collab-btn').forEach((btn) => {
+        const val = parseInt(btn.getAttribute('data-est-collab'), 10);
+        if (val === count) {
+          btn.classList.add('bg-ink', 'text-lime', 'font-bold');
+          btn.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
+        } else {
+          btn.classList.remove('bg-ink', 'text-lime', 'font-bold');
+          btn.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
+        }
+      });
+      recalculateEstimate();
+    }
+
+    function setEstPara(enabled) {
+      estimateState.paraData = enabled;
+      const btnNo = document.getElementById('btn-para-no');
+      const btnYes = document.getElementById('btn-para-yes');
+      if (enabled) {
+        btnYes.classList.add('bg-ink', 'text-lime', 'font-bold');
+        btnYes.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
+        btnNo.classList.remove('bg-ink', 'text-lime', 'font-bold');
+        btnNo.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
+      } else {
+        btnNo.classList.add('bg-ink', 'text-lime', 'font-bold');
+        btnNo.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
+        btnYes.classList.remove('bg-ink', 'text-lime', 'font-bold');
+        btnYes.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
+      }
+      recalculateEstimate();
+    }
+
+    function setEstExpress(cost) {
+      estimateState.expressCost = cost;
+      document.querySelectorAll('.est-exp-btn').forEach((btn) => {
+        const val = parseInt(btn.getAttribute('data-est-exp'), 10);
+        if (val === cost) {
+          btn.classList.add('bg-ink', 'text-lime', 'font-bold');
+          btn.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
+        } else {
+          btn.classList.remove('bg-ink', 'text-lime', 'font-bold');
+          btn.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
+        }
+      });
+      recalculateEstimate();
+    }
+
+    function toggleEstKeyInput() {
+      const mode = document.getElementById('est-key-mode').value;
+      const input = document.getElementById('est-key-val');
+      if (mode === 'あり') {
+        input.disabled = false;
+        input.classList.remove('bg-silver/60');
+        input.classList.add('bg-pure');
+        input.focus();
+      } else {
+        input.disabled = true;
+        input.value = '';
+        input.classList.add('bg-silver/60');
+        input.classList.remove('bg-pure');
+      }
+    }
+
+    function recalculateEstimate() {
+      const collabCost = estimateState.collabAdd * 8000;
+      const paraCost = estimateState.paraData ? 3000 : 0;
+      const expCost = estimateState.expressCost;
+      const total = estimateState.basePrice + collabCost + paraCost + expCost;
+
+      document.getElementById('est-collab-price').textContent =
+        collabCost > 0 ? `+¥${collabCost.toLocaleString()}` : '¥0';
+      document.getElementById('est-para-price').textContent =
+        paraCost > 0 ? '+¥3,000' : '¥0';
+      document.getElementById('est-express-price').textContent =
+        expCost > 0 ? `+¥${expCost.toLocaleString()}` : '¥0';
+
+      document.getElementById('est-total-amount').textContent = `¥${total.toLocaleString()}`;
+
+      const parts = ['基本料金 ¥10,000'];
+      if (collabCost > 0) parts.push(`コラボ(+${estimateState.collabAdd}名) ¥${collabCost.toLocaleString()}`);
+      if (paraCost > 0) parts.push('パラデータ納品 ¥3,000');
+      if (expCost > 0) parts.push(`特急納品 ¥${expCost.toLocaleString()}`);
+      document.getElementById('est-breakdown-text').textContent = parts.join(' ＋ ');
+
+      syncTemplateOutput();
+    }
+
+    function syncTemplateOutput() {
+      const name = document.getElementById('req-name').value.trim() || '（未記入）';
+      const contactEl = document.getElementById('req-contact');
+      const contact = contactEl ? (contactEl.value.trim() || '（未記入）') : '（未記入）';
+      const song = document.getElementById('req-song').value.trim() || '（未記入）';
+      const deadline = document.getElementById('req-deadline').value.trim() || '（ご相談希望）';
+      const notes = document.getElementById('req-notes').value.trim() || '特になし';
+
+      const keyMode = document.getElementById('est-key-mode').value;
+      const keyVal = document.getElementById('est-key-val').value.trim();
+      const keyText = keyMode === 'あり'
+        ? `あり（${keyVal || '+● / -●'}）※無料対応`
+        : 'なし（原曲キー）';
+
+      const collabCost = estimateState.collabAdd * 8000;
+      const paraCost = estimateState.paraData ? 3000 : 0;
+      const expCost = estimateState.expressCost;
+      const total = estimateState.basePrice + collabCost + paraCost + expCost;
+
+      const optArr = [];
+      if (estimateState.collabAdd > 0) optArr.push(`コラボ・複数人歌唱（+${estimateState.collabAdd}名）`);
+      if (estimateState.paraData) optArr.push('パラデータ納品');
+      if (expCost === 3000) optArr.push('特急納品（72時間以内）');
+      if (expCost === 6000) optArr.push('特急納品（24時間以内）');
+      const optText = optArr.length > 0 ? optArr.join(' ／ ') : 'なし';
+
+      const attachedInfo = attachedAudioFiles.length > 0
+        ? `${attachedAudioFiles.length}ファイル選択済（${attachedAudioFiles.map((f) => f.name).join(', ')}）`
+        : 'これから用意 / 事前相談';
+
+      const template = `【歌ってみたMIX ご依頼・事前相談】
+■ お名前（活動名）：${name}
+■ ご連絡先：${contact}
+■ 楽曲名・本家様URL：${song}
+■ ご希望の納期：${deadline}
+■ キー変更の有無：${keyText}
+■ ご希望のオプション：${optText}
+■ 概算お見積もり金額：¥${total.toLocaleString()}（税込）
+■ 音源データ状況：${attachedInfo}
+■ その他ご要望・イメージ：
+${notes}`;
+
+      const box = document.getElementById('req-template-box');
+      if (box) box.value = template;
+    }
+
+    function copyRequestTemplate() {
+      const box = document.getElementById('req-template-box');
+      if (!box) return;
+      box.select();
+      box.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('COPIED TO CLIPBOARD!');
+      } catch (e) {
+        showToast('COPY FAILED // 手動で選択してコピーしてください');
+      }
+    }
+
+    // =========================================================================
+    // 5. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initAudioDropzone();
+      recalculateEstimate();
+      startCompareVisualizer();
+
+      const initialHash = window.location.hash.replace('#', '');
+      navigateTo(VALID_PAGES.includes(initialHash) ? initialHash : 'top', false);
+    });
+  </script>
+</body>
+
+</html>
