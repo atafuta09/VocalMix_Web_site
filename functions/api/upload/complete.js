@@ -131,7 +131,7 @@ export async function onRequestPost(context) {
       },
       ...buildFileFields(fileEntries),
     ],
-    footer: { text: '北川スナメ // VOCAL MIX ARCHIVE' },
+    footer: { text: 'KITAGAWA-SUNAME // VOCAL MIX ARCHIVE' },
     timestamp: new Date().toISOString(),
   };
 
@@ -139,7 +139,7 @@ export async function onRequestPost(context) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      username: '北川スナメ // ORDER SYSTEM',
+      username: 'KITAGAWA-SUNAME // ORDER SYSTEM',
       embeds: [embed],
     }),
   });
