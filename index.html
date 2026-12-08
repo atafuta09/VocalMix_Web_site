@@ -317,7 +317,7 @@
     </div>
 
     <div class="border-t border-paper/20 pt-4 flex items-center justify-between font-mono text-xs text-paper/60">
-      <span>COMMISSION STATUS: OPEN</span>
+      <span id="mobile-commission-status">COMMISSION STATUS: OPEN</span>
       <span>BASE ¥10,000 ALL-IN</span>
     </div>
   </div>
@@ -347,7 +347,8 @@
         <div class="px-6 py-3.5 flex items-center justify-between">
           <span class="text-sub">STATUS</span>
           <span class="font-bold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-ink"></span> 受付中 / OPEN
+            <span id="top-status-dot" class="w-2 h-2 rounded-full bg-ink"></span>
+            <span id="top-status-text">受付中 / OPEN</span>
           </span>
         </div>
       </div>
@@ -1270,6 +1271,17 @@
                 <div id="upload-progress-bar" class="h-full bg-lime transition-all duration-150" style="width: 0%">
                 </div>
               </div>
+            </div>
+
+            <!-- Closed Status Notice (Shown when commissionStatus === 'closed') -->
+            <div id="closed-status-notice"
+              class="hidden p-4 bg-ink text-paper border border-ink rounded-sm space-y-1">
+              <div class="font-mono text-xs font-bold text-lime uppercase tracking-wider">
+                COMMISSION CLOSED // 受付休止中
+              </div>
+              <p class="font-jp text-xs text-paper/85 leading-relaxed">
+                現在、新規のご依頼受付を一時休止しております。再開時期のご相談等は下の事前相談テキストより X DM にてお問い合わせください。
+              </p>
             </div>
 
             <!-- Primary Submit Button -->
@@ -2451,7 +2463,71 @@
       });
     }
 
+    let commissionStatus = 'open';
+
+    function applyCommissionStatus(status) {
+      const normalized = ['open', 'limited', 'closed'].includes(status) ? status : 'open';
+      commissionStatus = normalized;
+
+      const dotEl = document.getElementById('top-status-dot');
+      const textEl = document.getElementById('top-status-text');
+      const mobileEl = document.getElementById('mobile-commission-status');
+      const closedNotice = document.getElementById('closed-status-notice');
+      const submitBtn = document.getElementById('submit-direct-order-btn');
+
+      if (normalized === 'open') {
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-ink';
+        if (textEl) textEl.textContent = '受付中 / OPEN';
+        if (mobileEl) mobileEl.textContent = 'COMMISSION STATUS: OPEN';
+      } else if (normalized === 'limited') {
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-lime border border-ink animate-pulse';
+        if (textEl) textEl.textContent = '残りわずか / LIMITED';
+        if (mobileEl) mobileEl.textContent = 'COMMISSION STATUS: LIMITED';
+      } else {
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-sub';
+        if (textEl) textEl.textContent = '受付休止中 / CLOSED';
+        if (mobileEl) mobileEl.textContent = 'COMMISSION STATUS: CLOSED';
+      }
+
+      if (normalized === 'closed') {
+        if (closedNotice) closedNotice.classList.remove('hidden');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.className =
+            'w-full py-5 px-6 bg-silver text-sub border border-ink font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-sm cursor-not-allowed opacity-75 flex items-center justify-between';
+          submitBtn.innerHTML = '<span>現在新規のご依頼受付を休止中（COMMISSION CLOSED）</span><span>✕</span>';
+        }
+      } else {
+        if (closedNotice) closedNotice.classList.add('hidden');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.className =
+            'w-full py-5 px-6 bg-lime text-ink hover:bg-ink hover:text-lime border border-ink font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-sm shadow-[4px_4px_0px_#0E0E0E] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-between';
+          submitBtn.innerHTML = '<span>音源をアップロードしてご依頼を送信する（SUBMIT ORDER）</span><span>→</span>';
+        }
+      }
+    }
+
+    async function fetchCommissionStatus() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const apiBase = UPLOAD_API_BASE.replace(/\/$/, '');
+        const res = await fetch(`${apiBase}/api/status`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.status) {
+          applyCommissionStatus(data.status);
+        }
+      } catch {
+        // Keep default 'open' when offline or static preview
+      }
+    }
+
     async function submitDirectOrder() {
+      if (commissionStatus === 'closed') {
+        showToast('現在新規のご依頼受付を休止しております');
+        return;
+      }
       const name = document.getElementById('req-name').value.trim();
       const contact = document.getElementById('req-contact').value.trim();
       const song = document.getElementById('req-song').value.trim();
@@ -2641,8 +2717,10 @@
         }
       } finally {
         activeUploadAbortController = null;
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-50', 'pointer-events-none');
+        if (commissionStatus !== 'closed') {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-50', 'pointer-events-none');
+        }
         progressContainer.classList.add('hidden');
         progressBar.style.width = '0%';
         progressPct.textContent = '0%';
@@ -2884,6 +2962,7 @@ ${notes}`;
       initAudioDropzone();
       recalculateEstimate();
       startCompareVisualizer();
+      fetchCommissionStatus();
 
       const initialHash = window.location.hash.replace('#', '');
       navigateTo(VALID_PAGES.includes(initialHash) ? initialHash : 'top', false);

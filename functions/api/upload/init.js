@@ -4,6 +4,7 @@ import {
   MAX_TOTAL_BYTES,
   corsHeaders,
   createR2PresignedUrl,
+  getCommissionStatus,
   getExtension,
   jsonResponse,
   sanitizeFileName,
@@ -20,6 +21,11 @@ export async function onRequestPost(context) {
   const { R2_ACCOUNT_ID, R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = env;
   if (!R2_ACCOUNT_ID || !R2_BUCKET_NAME || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) {
     return jsonResponse({ error: 'R2 environment variables are not configured.' }, 500);
+  }
+
+  const currentStatus = await getCommissionStatus(env);
+  if (currentStatus.status === 'closed') {
+    return jsonResponse({ error: '現在新規のご依頼受付を休止しております。' }, 403);
   }
 
   let body;

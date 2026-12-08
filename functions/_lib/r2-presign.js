@@ -147,3 +147,76 @@ export async function createR2PresignedUrl({
 
   return `https://${host}${canonicalUri}?${canonicalQueryString}&X-Amz-Signature=${signature}`;
 }
+
+export const VALID_COMMISSION_STATUSES = new Set(['open', 'limited', 'closed']);
+const STATUS_OBJECT_KEY = 'config/status.json';
+
+function hasR2Config(env) {
+  return Boolean(
+    env?.R2_ACCOUNT_ID &&
+    env?.R2_BUCKET_NAME &&
+    env?.R2_ACCESS_KEY_ID &&
+    env?.R2_SECRET_ACCESS_KEY
+  );
+}
+
+export async function getCommissionStatus(env) {
+  if (!hasR2Config(env)) {
+    return { status: 'open', updatedAt: null };
+  }
+  try {
+    const getUrl = await createR2PresignedUrl({
+      method: 'GET',
+      accountId: env.R2_ACCOUNT_ID,
+      bucketName: env.R2_BUCKET_NAME,
+      accessKeyId: env.R2_ACCESS_KEY_ID,
+      secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+      objectKey: STATUS_OBJECT_KEY,
+      expiresSeconds: 60,
+    });
+    const res = await fetch(getUrl);
+    if (!res.ok) {
+      return { status: 'open', updatedAt: null };
+    }
+    const data = await res.json();
+    const status = VALID_COMMISSION_STATUSES.has(data?.status) ? data.status : 'open';
+    return {
+      status,
+      updatedAt: data?.updatedAt || null,
+    };
+  } catch {
+    return { status: 'open', updatedAt: null };
+  }
+}
+
+export async function setCommissionStatus(env, nextStatus, updatedBy = '') {
+  if (!hasR2Config(env)) {
+    throw new Error('R2 environment variables are not configured.');
+  }
+  if (!VALID_COMMISSION_STATUSES.has(nextStatus)) {
+    throw new Error(`Invalid status: ${nextStatus}`);
+  }
+  const payload = {
+    status: nextStatus,
+    updatedAt: new Date().toISOString(),
+    updatedBy: String(updatedBy || ''),
+  };
+  const putUrl = await createR2PresignedUrl({
+    method: 'PUT',
+    accountId: env.R2_ACCOUNT_ID,
+    bucketName: env.R2_BUCKET_NAME,
+    accessKeyId: env.R2_ACCESS_KEY_ID,
+    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+    objectKey: STATUS_OBJECT_KEY,
+    expiresSeconds: 60,
+  });
+  const res = await fetch(putUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to save status to R2 (HTTP ${res.status})`);
+  }
+  return payload;
+}
