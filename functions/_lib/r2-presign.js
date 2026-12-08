@@ -88,6 +88,7 @@ export async function createR2PresignedUrl({
   secretAccessKey,
   objectKey,
   expiresSeconds = 900,
+  extraQueryParams = [],
 }) {
   const host = `${accountId}.r2.cloudflarestorage.com`;
   const region = 'auto';
@@ -107,7 +108,12 @@ export async function createR2PresignedUrl({
     ['X-Amz-Date', amzDate],
     ['X-Amz-Expires', String(expiresSeconds)],
     ['X-Amz-SignedHeaders', 'host'],
-  ];
+    ...extraQueryParams,
+  ].sort((a, b) => {
+    const ka = encodeRfc3986(a[0]);
+    const kb = encodeRfc3986(b[0]);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
 
   const canonicalQueryString = queryParams
     .map(([k, v]) => `${encodeRfc3986(k)}=${encodeRfc3986(v)}`)

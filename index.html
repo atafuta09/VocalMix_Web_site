@@ -2111,6 +2111,156 @@
         .join('');
     }
 
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function updateCrc32(crc, bytes) {
+      let c = crc ^ 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      }
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    async function computeBlobCrc32(blob, onChunk) {
+      const CHUNK_SIZE = 4 * 1024 * 1024; // 4 MB chunks to keep memory low
+      let crc = 0;
+      for (let offset = 0; offset < blob.size; offset += CHUNK_SIZE) {
+        const slice = blob.slice(offset, offset + CHUNK_SIZE);
+        const buf = await slice.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        crc = updateCrc32(crc, bytes);
+        if (typeof onChunk === 'function') onChunk(bytes.length);
+      }
+      return crc >>> 0;
+    }
+
+    function buildOrderZipFileName(clientName, orderId) {
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const safeName = String(clientName || '')
+        .trim()
+        .replace(/[/\\?%*:|"<>]/g, '_')
+        .replace(/\s+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 60) || 'client';
+      return `${yyyy}${mm}${dd}_${safeName}_${orderId}.zip`;
+    }
+
+    async function createStoreZipBlob(files, onProgress) {
+      const textEncoder = new TextEncoder();
+      const totalInputBytes = files.reduce((acc, f) => acc + f.size, 0) || 1;
+      let processedBytes = 0;
+
+      const bodyParts = [];
+      const centralRecords = [];
+      let offset = 0;
+      const usedNames = new Set();
+
+      for (const file of files) {
+        let entryName = String(file.name || 'audio.wav').replace(/[/\\]/g, '_');
+        if (usedNames.has(entryName)) {
+          const dotIdx = entryName.lastIndexOf('.');
+          const stem = dotIdx > 0 ? entryName.slice(0, dotIdx) : entryName;
+          const ext = dotIdx > 0 ? entryName.slice(dotIdx) : '';
+          let counter = 2;
+          while (usedNames.has(`${stem}_${counter}${ext}`)) counter += 1;
+          entryName = `${stem}_${counter}${ext}`;
+        }
+        usedNames.add(entryName);
+
+        const nameBytes = textEncoder.encode(entryName);
+        const crc = await computeBlobCrc32(file, (chunkBytes) => {
+          processedBytes += chunkBytes;
+          if (typeof onProgress === 'function') {
+            onProgress(Math.min(100, Math.round((processedBytes / totalInputBytes) * 100)));
+          }
+        });
+
+        const d = new Date(file.lastModified || Date.now());
+        const dosTime =
+          ((d.getHours() & 0x1f) << 11) |
+          ((d.getMinutes() & 0x3f) << 5) |
+          ((d.getSeconds() >> 1) & 0x1f);
+        const dosDate =
+          (((Math.max(1980, d.getFullYear()) - 1980) & 0x7f) << 9) |
+          (((d.getMonth() + 1) & 0x0f) << 5) |
+          (d.getDate() & 0x1f);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lhv = new DataView(localHeader.buffer);
+        lhv.setUint32(0, 0x04034b50, true);
+        lhv.setUint16(4, 20, true);
+        lhv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+        lhv.setUint16(8, 0, true); // STORE (uncompressed)
+        lhv.setUint16(10, dosTime, true);
+        lhv.setUint16(12, dosDate, true);
+        lhv.setUint32(14, crc, true);
+        lhv.setUint32(18, file.size >>> 0, true);
+        lhv.setUint32(22, file.size >>> 0, true);
+        lhv.setUint16(26, nameBytes.length, true);
+        lhv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const chv = new DataView(centralHeader.buffer);
+        chv.setUint32(0, 0x02014b50, true);
+        chv.setUint16(4, 20, true);
+        chv.setUint16(6, 20, true);
+        chv.setUint16(8, 0x0800, true);
+        chv.setUint16(10, 0, true);
+        chv.setUint16(12, dosTime, true);
+        chv.setUint16(14, dosDate, true);
+        chv.setUint32(16, crc, true);
+        chv.setUint32(20, file.size >>> 0, true);
+        chv.setUint32(24, file.size >>> 0, true);
+        chv.setUint16(28, nameBytes.length, true);
+        chv.setUint16(30, 0, true);
+        chv.setUint16(32, 0, true);
+        chv.setUint16(34, 0, true);
+        chv.setUint16(36, 0, true);
+        chv.setUint32(38, 0, true);
+        chv.setUint32(42, offset >>> 0, true);
+        centralHeader.set(nameBytes, 46);
+
+        bodyParts.push(localHeader, file);
+        centralRecords.push(centralHeader);
+        offset += localHeader.length + file.size;
+      }
+
+      const centralDirOffset = offset;
+      let centralDirSize = 0;
+      for (const rec of centralRecords) {
+        bodyParts.push(rec);
+        centralDirSize += rec.length;
+      }
+
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralDirSize >>> 0, true);
+      ev.setUint32(16, centralDirOffset >>> 0, true);
+      ev.setUint16(20, 0, true);
+      bodyParts.push(eocd);
+
+      return new Blob(bodyParts, { type: 'application/zip' });
+    }
+
     function uploadFileToPresignedUrl(file, uploadUrl, onProgress) {
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
@@ -2224,16 +2374,40 @@
         if (isFileProtocol) {
           await runDemoUploadSimulation(progressBar, progressPct, progressLabel);
         } else {
+          const isAlreadySingleZip =
+            attachedAudioFiles.length === 1 &&
+            attachedAudioFiles[0].name.toLowerCase().endsWith('.zip');
+          const zipFileName = buildOrderZipFileName(name, orderId);
+
+          let uploadBlob;
+          if (isAlreadySingleZip) {
+            uploadBlob = attachedAudioFiles[0];
+          } else {
+            progressLabel.textContent = 'PACKAGING AUDIO FILES INTO ZIP...';
+            progressBar.style.width = '2%';
+            progressPct.textContent = '2%';
+            uploadBlob = await createStoreZipBlob(attachedAudioFiles, (zipPct) => {
+              const uiPct = Math.max(2, Math.min(18, Math.round(zipPct * 0.16) + 2));
+              progressLabel.textContent = `PACKAGING ZIP... (${zipPct}%)`;
+              progressBar.style.width = `${uiPct}%`;
+              progressPct.textContent = `${uiPct}%`;
+            });
+          }
+
+          if (uploadBlob.size > MAX_TOTAL_UPLOAD_BYTES) {
+            throw new Error('ZIPファイルサイズが 1 GB 上限を超えています');
+          }
+
           progressLabel.textContent = 'PREPARING DIRECT UPLOAD...';
-          progressBar.style.width = '5%';
-          progressPct.textContent = '5%';
+          progressBar.style.width = '20%';
+          progressPct.textContent = '20%';
 
           const initRes = await fetch(`${apiBase}/api/upload/init`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               orderId,
-              files: attachedAudioFiles.map((f) => ({ name: f.name, size: f.size })),
+              files: [{ name: zipFileName, size: uploadBlob.size }],
             }),
           });
 
@@ -2247,29 +2421,20 @@
             }
 
             const initData = await initRes.json();
-            const uploads = Array.isArray(initData.uploads) ? initData.uploads : [];
+            const target = Array.isArray(initData.uploads) ? initData.uploads[0] : null;
             const resolvedOrderId = initData.orderId || orderId;
-            const totalMB = (totalBytes / (1024 * 1024)).toFixed(1);
-            let completedBytes = 0;
-
-            for (let i = 0; i < attachedAudioFiles.length; i++) {
-              const file = attachedAudioFiles[i];
-              const target = uploads[i];
-              if (!target || !target.uploadUrl) {
-                throw new Error('Invalid upload target returned from server');
-              }
-
-              await uploadFileToPresignedUrl(file, target.uploadUrl, (loadedBytes) => {
-                const currentTotalLoaded = completedBytes + loadedBytes;
-                const pct = Math.min(95, Math.max(5, Math.round((currentTotalLoaded / totalBytes) * 90) + 5));
-                const loadedMB = (currentTotalLoaded / (1024 * 1024)).toFixed(1);
-                progressLabel.textContent = `UPLOADING ${i + 1}/${attachedAudioFiles.length} (${loadedMB} / ${totalMB} MB)...`;
-                progressBar.style.width = `${pct}%`;
-                progressPct.textContent = `${pct}%`;
-              });
-
-              completedBytes += file.size;
+            if (!target || !target.uploadUrl) {
+              throw new Error('Invalid upload target returned from server');
             }
+
+            const zipTotalMB = (uploadBlob.size / (1024 * 1024)).toFixed(1);
+            await uploadFileToPresignedUrl(uploadBlob, target.uploadUrl, (loadedBytes) => {
+              const pct = Math.min(95, Math.max(20, Math.round((loadedBytes / uploadBlob.size) * 75) + 20));
+              const loadedMB = (loadedBytes / (1024 * 1024)).toFixed(1);
+              progressLabel.textContent = `UPLOADING ZIP (${loadedMB} / ${zipTotalMB} MB)...`;
+              progressBar.style.width = `${pct}%`;
+              progressPct.textContent = `${pct}%`;
+            });
 
             progressLabel.textContent = 'NOTIFYING DISCORD...';
             progressBar.style.width = '97%';
@@ -2288,7 +2453,12 @@
                 options: optText,
                 totalPrice: total,
                 notes,
-                files: uploads.map((u) => ({ name: u.name, size: u.size, key: u.key })),
+                zipFile: {
+                  name: zipFileName,
+                  size: uploadBlob.size,
+                  key: target.key,
+                },
+                files: attachedAudioFiles.map((f) => ({ name: f.name, size: f.size })),
               }),
             });
 

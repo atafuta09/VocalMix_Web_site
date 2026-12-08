@@ -56,11 +56,14 @@ export async function onRequestPost(context) {
 
   const orderId = sanitizeOrderId(body?.orderId);
   const year = new Date().getUTCFullYear();
+  const isSingleZip = files.length === 1 && getExtension(files[0].name) === 'zip';
 
   const uploads = await Promise.all(
     files.map(async (file, index) => {
       const safeName = sanitizeFileName(file.name);
-      const key = `orders/${year}/${orderId}/${String(index + 1).padStart(2, '0')}_${safeName}`;
+      const key = isSingleZip
+        ? `orders/${year}/${safeName}`
+        : `orders/${year}/${orderId}/${String(index + 1).padStart(2, '0')}_${safeName}`;
       const uploadUrl = await createR2PresignedUrl({
         method: 'PUT',
         accountId: R2_ACCOUNT_ID,

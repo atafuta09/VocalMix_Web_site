@@ -15,16 +15,17 @@ function formatSize(bytes) {
   return `${(num / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function buildFileFields(fileEntries) {
+function buildTrackListFields(files, totalBytes) {
   const fields = [];
   let chunk = '';
   let part = 1;
+  const headerTitle = `収録音源（${files.length}件 / 元データ合計 ${formatSize(totalBytes)}）`;
 
-  for (const entry of fileEntries) {
-    const line = `• [${entry.name} (${formatSize(entry.size)})](${entry.downloadUrl})\n`;
+  for (const entry of files) {
+    const line = `• ${entry.name} (${formatSize(entry.size)})\n`;
     if ((chunk + line).length > 980 && chunk.length > 0) {
       fields.push({
-        name: part === 1 ? '添付音源（DLリンク・7日間有効）' : `添付音源（続き ${part}）`,
+        name: part === 1 ? headerTitle : `収録音源（続き ${part}）`,
         value: chunk.trim(),
         inline: false,
       });
@@ -37,13 +38,19 @@ function buildFileFields(fileEntries) {
 
   if (chunk.length > 0) {
     fields.push({
-      name: part === 1 ? '添付音源（DLリンク・7日間有効）' : `添付音源（続き ${part}）`,
+      name: part === 1 ? headerTitle : `収録音源（続き ${part}）`,
       value: chunk.trim(),
       inline: false,
     });
   }
 
   return fields;
+}
+
+function encodeRfc5987(str) {
+  return encodeURIComponent(str).replace(/[!'()*]/g, (c) =>
+    '%' + c.charCodeAt(0).toString(16).toUpperCase()
+  );
 }
 
 export async function onRequestOptions() {
@@ -85,32 +92,77 @@ export async function onRequestPost(context) {
   const totalPrice = Number(body?.totalPrice) || 0;
   const notes = String(body?.notes || '特になし').trim();
   const files = Array.isArray(body?.files) ? body.files : [];
+  const zipFile = body?.zipFile && body.zipFile.key ? body.zipFile : null;
 
-  if (!name || !contact || !song || files.length === 0) {
+  if (!name || !contact || !song || (files.length === 0 && !zipFile)) {
     return jsonResponse({ error: 'Missing required order fields.' }, 400);
   }
 
-  const fileEntries = await Promise.all(
-    files.map(async (file) => {
-      const objectKey = String(file?.key || '');
-      const downloadUrl = await createR2PresignedUrl({
-        method: 'GET',
-        accountId: R2_ACCOUNT_ID,
-        bucketName: R2_BUCKET_NAME,
-        accessKeyId: R2_ACCESS_KEY_ID,
-        secretAccessKey: R2_SECRET_ACCESS_KEY,
-        objectKey,
-        expiresSeconds: DOWNLOAD_EXPIRES_SECONDS,
-      });
-      return {
-        name: String(file?.name || objectKey.split('/').pop() || 'audio'),
-        size: Number(file?.size) || 0,
-        downloadUrl,
-      };
-    })
-  );
+  let fileFields = [];
 
-  const totalBytes = fileEntries.reduce((acc, f) => acc + f.size, 0);
+  if (zipFile) {
+    const zipName = String(zipFile.name || `${orderId}.zip`);
+    const zipSize = Number(zipFile.size) || 0;
+    const asciiFallback = zipName.replace(/[^\x20-\x7E]/g, '_').replace(/"/g, '') || `${orderId}.zip`;
+    const disposition = `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeRfc5987(zipName)}`;
+
+    const zipDownloadUrl = await createR2PresignedUrl({
+      method: 'GET',
+      accountId: R2_ACCOUNT_ID,
+      bucketName: R2_BUCKET_NAME,
+      accessKeyId: R2_ACCESS_KEY_ID,
+      secretAccessKey: R2_SECRET_ACCESS_KEY,
+      objectKey: String(zipFile.key),
+      expiresSeconds: DOWNLOAD_EXPIRES_SECONDS,
+      extraQueryParams: [['response-content-disposition', disposition]],
+    });
+
+    const rawTotalBytes = files.reduce((acc, f) => acc + (Number(f?.size) || 0), 0);
+    fileFields = [
+      {
+        name: '一括ダウンロード（ZIP・7日間有効）',
+        value: `📦 [${zipName} (${formatSize(zipSize)})](${zipDownloadUrl})`,
+        inline: false,
+      },
+      ...buildTrackListFields(
+        files.map((f) => ({ name: String(f?.name || 'audio'), size: Number(f?.size) || 0 })),
+        rawTotalBytes
+      ),
+    ];
+  } else {
+    const fileEntries = await Promise.all(
+      files.map(async (file) => {
+        const objectKey = String(file?.key || '');
+        const downloadUrl = await createR2PresignedUrl({
+          method: 'GET',
+          accountId: R2_ACCOUNT_ID,
+          bucketName: R2_BUCKET_NAME,
+          accessKeyId: R2_ACCESS_KEY_ID,
+          secretAccessKey: R2_SECRET_ACCESS_KEY,
+          objectKey,
+          expiresSeconds: DOWNLOAD_EXPIRES_SECONDS,
+        });
+        return {
+          name: String(file?.name || objectKey.split('/').pop() || 'audio'),
+          size: Number(file?.size) || 0,
+          downloadUrl,
+        };
+      })
+    );
+    const totalBytes = fileEntries.reduce((acc, f) => acc + f.size, 0);
+    fileFields = [
+      {
+        name: 'ファイル合計',
+        value: `${fileEntries.length}件 / ${formatSize(totalBytes)}`,
+        inline: false,
+      },
+      ...fileEntries.map((entry) => ({
+        name: entry.name.slice(0, 256),
+        value: `[ダウンロード (${formatSize(entry.size)})](${entry.downloadUrl})`,
+        inline: false,
+      })),
+    ];
+  }
 
   const embed = {
     title: `🎙️ 新規MIXご依頼受付 [${orderId}]`,
@@ -124,12 +176,7 @@ export async function onRequestPost(context) {
       { name: 'キー変更', value: keyText.slice(0, 256), inline: true },
       { name: 'オプション', value: options.slice(0, 512), inline: false },
       { name: 'その他ご要望', value: notes.slice(0, 1000), inline: false },
-      {
-        name: 'ファイル合計',
-        value: `${fileEntries.length}件 / ${formatSize(totalBytes)}`,
-        inline: false,
-      },
-      ...buildFileFields(fileEntries),
+      ...fileFields,
     ],
     footer: { text: 'KITAGAWA-SUNAME // VOCAL MIX ARCHIVE' },
     timestamp: new Date().toISOString(),
