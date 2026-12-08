@@ -1,9 +1,13 @@
 name = "atafuta09-vocal-mix-archive"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
-pages_build_output_dir = "."
 
-# Secrets / environment variables are configured in Cloudflare Pages Dashboard
-# (Settings -> Environment variables) or via `wrangler pages secret put`:
+[assets]
+directory = "."
+binding = "ASSETS"
+
+# Secrets / environment variables are configured in Cloudflare Workers Dashboard
+# (Settings -> Variables and Secrets):
 # - DISCORD_WEBHOOK_URL
 # - R2_ACCOUNT_ID
 # - R2_BUCKET_NAME

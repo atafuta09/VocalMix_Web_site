@@ -1,0 +1,12 @@
+.git
+.gitignore
+.assetsignore
+.dev.vars
+.env
+.env.*
+.wrangler
+node_modules
+functions
+src
+wrangler.toml
+*.md

@@ -17,6 +17,7 @@
    [
      {
        "AllowedOrigins": [
+         "https://*.workers.dev",
          "https://*.pages.dev",
          "https://atafuta09.github.io"
        ],
