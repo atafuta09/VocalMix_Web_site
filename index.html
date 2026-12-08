@@ -1371,12 +1371,12 @@
   <!-- JAVASCRIPT: 4-PAGE ROUTER, WEB AUDIO COMPARE STUDIO, & AUTO ESTIMATE ENGINE -->
   <script>
     // =========================================================================
-    // 0. DIRECT AUDIO UPLOAD ENDPOINT CONFIGURATION
+    // 0. DIRECT AUDIO UPLOAD ENDPOINT CONFIGURATION (Cloudflare Pages + R2)
     // =========================================================================
-    // 【重要】実際のサーバー（Google Apps Script WebアプリURL / Cloudflare R2 / 独自API等）へ
-    // 音声ファイルを送信する場合は、下記の空文字 '' にエンドポイントURLを貼り付けてください。
-    // 空文字 '' のままの場合は、動作確認用のデモアップロードモード（進行バー＋受付完了レシート表示）で動作します。
-    const UPLOAD_ENDPOINT_URL = '';
+    // Cloudflare Pages に同一オリジンでデプロイする場合は空文字 '' のまま使用します（/api/upload/* を自動呼び出し）。
+    // 外部の Cloudflare Workers 等を API サーバーにする場合のみ、そのベースURL（例: https://api.example.com）を設定してください。
+    const UPLOAD_API_BASE = '';
+    const MAX_TOTAL_UPLOAD_BYTES = 1024 * 1024 * 1024; // 1 GB
 
     // =========================================================================
     // 1. 4-PAGE VIEW ROUTER (Hash Synced: #top, #pricing, #compare, #estimate)
@@ -2111,16 +2111,46 @@
         .join('');
     }
 
-    function fileToBase64(file) {
+    function uploadFileToPresignedUrl(file, uploadUrl, onProgress) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = reader.result || '';
-          const base64 = String(result).split(',')[1] || '';
-          resolve(base64);
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', uploadUrl, true);
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && typeof onProgress === 'function') {
+            onProgress(e.loaded);
+          }
         };
-        reader.onerror = () => reject(new Error('File read error'));
-        reader.readAsDataURL(file);
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            if (typeof onProgress === 'function') onProgress(file.size);
+            resolve();
+          } else {
+            reject(new Error(`R2 upload failed (HTTP ${xhr.status})`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('Network error during R2 upload'));
+        xhr.onabort = () => reject(new Error('Upload aborted'));
+        xhr.send(file);
+      });
+    }
+
+    async function runDemoUploadSimulation(progressBar, progressPct, progressLabel) {
+      progressLabel.textContent = 'UPLOADING AUDIO TRACKS (DEMO MODE)...';
+      await new Promise((resolve) => {
+        let pct = 0;
+        const timer = setInterval(() => {
+          pct += Math.floor(14 + Math.random() * 18);
+          if (pct >= 100) {
+            pct = 100;
+            progressBar.style.width = '100%';
+            progressPct.textContent = '100%';
+            clearInterval(timer);
+            setTimeout(resolve, 250);
+          } else {
+            progressBar.style.width = `${pct}%`;
+            progressPct.textContent = `${pct}%`;
+          }
+        }, 140);
       });
     }
 
@@ -2148,6 +2178,12 @@
       }
       if (attachedAudioFiles.length === 0) {
         showToast('音声ファイル（WAV / MP3 / FLAC / ZIP）を1つ以上添付してください');
+        return;
+      }
+
+      const totalBytes = attachedAudioFiles.reduce((acc, f) => acc + f.size, 0);
+      if (totalBytes > MAX_TOTAL_UPLOAD_BYTES) {
+        showToast('合計ファイル容量は 1 GB 以下にしてください');
         return;
       }
 
@@ -2182,71 +2218,88 @@
       progressContainer.classList.remove('hidden');
 
       try {
-        if (UPLOAD_ENDPOINT_URL && UPLOAD_ENDPOINT_URL.trim() !== '') {
-          // REAL ENDPOINT UPLOAD (Google Apps Script / Cloud Storage API)
-          progressLabel.textContent = 'ENCODING & UPLOADING FILES...';
-          progressBar.style.width = '25%';
-          progressPct.textContent = '25%';
+        const apiBase = UPLOAD_API_BASE.replace(/\/$/, '');
+        const isFileProtocol = window.location.protocol === 'file:';
 
-          const encodedFiles = [];
-          for (let i = 0; i < attachedAudioFiles.length; i++) {
-            const f = attachedAudioFiles[i];
-            const b64 = await fileToBase64(f);
-            encodedFiles.push({
-              name: f.name,
-              mimeType: f.type || 'application/octet-stream',
-              size: f.size,
-              dataBase64: b64,
-            });
-            const pct = Math.min(75, 25 + Math.round(((i + 1) / attachedAudioFiles.length) * 50));
-            progressBar.style.width = `${pct}%`;
-            progressPct.textContent = `${pct}%`;
-          }
+        if (isFileProtocol) {
+          await runDemoUploadSimulation(progressBar, progressPct, progressLabel);
+        } else {
+          progressLabel.textContent = 'PREPARING DIRECT UPLOAD...';
+          progressBar.style.width = '5%';
+          progressPct.textContent = '5%';
 
-          const payload = {
-            orderId,
-            name,
-            contact,
-            song,
-            deadline,
-            keyText,
-            options: optText,
-            totalPrice: total,
-            notes,
-            files: encodedFiles,
-          };
-
-          const res = await fetch(UPLOAD_ENDPOINT_URL, {
+          const initRes = await fetch(`${apiBase}/api/upload/init`, {
             method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId,
+              files: attachedAudioFiles.map((f) => ({ name: f.name, size: f.size })),
+            }),
           });
 
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
-          }
+          if (initRes.status === 404 || initRes.status === 405 || initRes.status === 501) {
+            showToast('API未接続環境のためデモモードで動作確認します');
+            await runDemoUploadSimulation(progressBar, progressPct, progressLabel);
+          } else {
+            if (!initRes.ok) {
+              const errData = await initRes.json().catch(() => ({}));
+              throw new Error(errData.error || `Init HTTP ${initRes.status}`);
+            }
 
-          progressBar.style.width = '100%';
-          progressPct.textContent = '100%';
-        } else {
-          // DEMO SIMULATION MODE (When UPLOAD_ENDPOINT_URL is empty)
-          progressLabel.textContent = 'UPLOADING AUDIO TRACKS (DEMO MODE)...';
-          await new Promise((resolve) => {
-            let pct = 0;
-            const timer = setInterval(() => {
-              pct += Math.floor(14 + Math.random() * 18);
-              if (pct >= 100) {
-                pct = 100;
-                progressBar.style.width = '100%';
-                progressPct.textContent = '100%';
-                clearInterval(timer);
-                setTimeout(resolve, 250);
-              } else {
+            const initData = await initRes.json();
+            const uploads = Array.isArray(initData.uploads) ? initData.uploads : [];
+            const resolvedOrderId = initData.orderId || orderId;
+            const totalMB = (totalBytes / (1024 * 1024)).toFixed(1);
+            let completedBytes = 0;
+
+            for (let i = 0; i < attachedAudioFiles.length; i++) {
+              const file = attachedAudioFiles[i];
+              const target = uploads[i];
+              if (!target || !target.uploadUrl) {
+                throw new Error('Invalid upload target returned from server');
+              }
+
+              await uploadFileToPresignedUrl(file, target.uploadUrl, (loadedBytes) => {
+                const currentTotalLoaded = completedBytes + loadedBytes;
+                const pct = Math.min(95, Math.max(5, Math.round((currentTotalLoaded / totalBytes) * 90) + 5));
+                const loadedMB = (currentTotalLoaded / (1024 * 1024)).toFixed(1);
+                progressLabel.textContent = `UPLOADING ${i + 1}/${attachedAudioFiles.length} (${loadedMB} / ${totalMB} MB)...`;
                 progressBar.style.width = `${pct}%`;
                 progressPct.textContent = `${pct}%`;
-              }
-            }, 140);
-          });
+              });
+
+              completedBytes += file.size;
+            }
+
+            progressLabel.textContent = 'NOTIFYING DISCORD...';
+            progressBar.style.width = '97%';
+            progressPct.textContent = '97%';
+
+            const completeRes = await fetch(`${apiBase}/api/upload/complete`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderId: resolvedOrderId,
+                name,
+                contact,
+                song,
+                deadline,
+                keyText,
+                options: optText,
+                totalPrice: total,
+                notes,
+                files: uploads.map((u) => ({ name: u.name, size: u.size, key: u.key })),
+              }),
+            });
+
+            if (!completeRes.ok) {
+              const errData = await completeRes.json().catch(() => ({}));
+              throw new Error(errData.error || `Complete HTTP ${completeRes.status}`);
+            }
+
+            progressBar.style.width = '100%';
+            progressPct.textContent = '100%';
+          }
         }
 
         // Show Receipt Screen
