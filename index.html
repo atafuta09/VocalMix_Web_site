@@ -10,7 +10,8 @@
   <!-- OGP / Twitter Card -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="KITAGAWA-SUNAME // VOCAL MIX ARCHIVE — 歌ってみたMIX・マスタリング依頼" />
-  <meta property="og:description" content="基本料金 ¥10,000（ハモリ生成・ピッチ/リズム補正・キー変更込み）。音源比較・自動見積もり＆ダイレクト送信に対応したポートフォリオ＆依頼受付サイト。" />
+  <meta property="og:description"
+    content="基本料金 ¥10,000（ハモリ生成・ピッチ/リズム補正・キー変更込み）。音源比較・自動見積もり＆ダイレクト送信に対応したポートフォリオ＆依頼受付サイト。" />
   <meta property="og:site_name" content="KITAGAWA-SUNAME // VOCAL MIX ARCHIVE" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="KITAGAWA-SUNAME // VOCAL MIX ARCHIVE — 歌ってみたMIX・マスタリング依頼" />
@@ -175,8 +176,16 @@
 
     /* Hero Typewriter Cursor */
     @keyframes heroCursorBlink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
+
+      0%,
+      49% {
+        opacity: 1;
+      }
+
+      50%,
+      100% {
+        opacity: 0;
+      }
     }
 
     .hero-type-cursor {
@@ -357,8 +366,7 @@
             </span>
           </div>
 
-          <h1
-            aria-label="VOCAL MIX &amp; MASTERING / COMMERCIAL SOUND DESIGN"
+          <h1 aria-label="VOCAL MIX &amp; MASTERING / COMMERCIAL SOUND DESIGN"
             class="relative font-syne font-extrabold text-[clamp(1.6rem,7.2vw,4.5rem)] leading-[1.08] sm:leading-[0.98] tracking-tight uppercase text-ink mb-6 sm:mb-8 break-words">
             <span class="block invisible select-none pointer-events-none" aria-hidden="true">
               VOCAL MIX &amp;<br />
@@ -402,11 +410,13 @@
       <!-- Subtle Marquee Ticker -->
       <div class="border-b border-ink bg-ink text-lime py-2.5 overflow-hidden select-none">
         <div class="animate-marquee font-mono text-xs font-bold tracking-[0.2em] uppercase">
-          <span class="mx-6">KITAGAWA-SUNAME VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH &amp;
+          <span class="mx-6">KITAGAWA-SUNAME VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH
+            &amp;
             TIMING //</span>
           <span class="mx-6 text-paper">HARMONY GENERATION // LOUDNESS MASTERING -14 LUFS // COMMERCIAL GRADE AUDIO
             //</span>
-          <span class="mx-6">KITAGAWA-SUNAME VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH &amp;
+          <span class="mx-6">KITAGAWA-SUNAME VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH
+            &amp;
             TIMING //</span>
           <span class="mx-6 text-paper">HARMONY GENERATION // LOUDNESS MASTERING -14 LUFS // COMMERCIAL GRADE AUDIO
             //</span>
@@ -517,7 +527,7 @@
             <div class="font-mono text-xs font-bold text-sub mb-3">SPEC 01 // NOISE &amp; BREATH CONTROL</div>
             <h3 class="font-jp font-black text-xl mb-3">徹底した整音・ノイズ処理</h3>
             <p class="font-jp text-sm text-sub leading-relaxed">
-              環境ノイズ・リップノイズ・歯擦音をスペクトルレベルで丁寧に除去。ブレス（息遣い）の音量バランスまで最適化し、ヘッドホン視聴でも耳に刺さらないクリアな質感へ整えます。
+              環境ノイズ・リップノイズ・歯擦音を丁寧に除去。ブレス（息遣い）の音量バランスまで最適化し、ヘッドホン視聴でも耳に刺さらない丸くクリアな質感へ整えます。
             </p>
           </div>
 
@@ -526,7 +536,7 @@
             <div class="font-mono text-xs font-bold text-sub mb-3">SPEC 02 // MANUAL PITCH &amp; TIMING</div>
             <h3 class="font-jp font-black text-xl mb-3">手作業ピッチ・リズム補正</h3>
             <p class="font-jp text-sm text-sub leading-relaxed">
-              機械的なオートチューン任せではなく、1音ずつ手作業でピッチとタイミングを精密補正。歌い手様本来のニュアンスや感情表現を残しつつ、商業音源水準の安定感を実現します。
+              1音ずつ手作業でピッチとタイミングを精密補正。歌い手様本来のニュアンスや感情表現を残しつつ、商業音源水準の安定感を実現します。
             </p>
           </div>
 
@@ -2213,8 +2223,8 @@
         await writer.close();
         await readLoop;
       } catch (err) {
-        try { await writer.abort(err); } catch {}
-        try { await reader.cancel(err); } catch {}
+        try { await writer.abort(err); } catch { }
+        try { await reader.cancel(err); } catch { }
         throw err;
       }
 
