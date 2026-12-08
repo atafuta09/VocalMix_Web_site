@@ -1158,13 +1158,21 @@
                   class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
               </div>
 
-              <div>
+              <div class="sm:col-span-2">
                 <label for="req-song" class="block font-bold text-xs mb-1.5">
                   楽曲名・本家様URL <span
                     class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
                 </label>
                 <input type="text" id="req-song" oninput="syncTemplateOutput()"
                   placeholder="例：〇〇〇〇 / https://youtu.be/..."
+                  class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
+              </div>
+
+              <div>
+                <label for="req-bpm" class="block font-bold text-xs mb-1.5">
+                  楽曲のBPM（任意）
+                </label>
+                <input type="text" id="req-bpm" oninput="syncTemplateOutput()" placeholder="例：176 / 不明"
                   class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
               </div>
 
@@ -2144,7 +2152,7 @@
       return crc >>> 0;
     }
 
-    function buildOrderZipFileName(clientName, orderId) {
+    function buildOrderZipFileName(clientName) {
       const now = new Date();
       const yyyy = String(now.getFullYear());
       const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -2155,13 +2163,51 @@
         .replace(/\s+/g, '_')
         .replace(/^_+|_+$/g, '')
         .slice(0, 60) || 'client';
-      return `${yyyy}${mm}${dd}_${safeName}_${orderId}.zip`;
+      return `${yyyy}${mm}${dd}_${safeName}_mix.zip`;
     }
 
-    async function createStoreZipBlob(files, onProgress) {
+    const PRECOMPRESSED_EXTENSIONS = new Set(['mp3', 'flac', 'zip']);
+
+    async function compressBlobDeflateRaw(blob, onChunk) {
+      const cs = new CompressionStream('deflate-raw');
+      const writer = cs.writable.getWriter();
+      const reader = cs.readable.getReader();
+      const compressedChunks = [];
+      let compressedSize = 0;
+
+      const readLoop = (async () => {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          compressedChunks.push(value);
+          compressedSize += value.byteLength;
+        }
+      })();
+
+      const CHUNK_SIZE = 2 * 1024 * 1024;
+      let crc = 0;
+      for (let offset = 0; offset < blob.size; offset += CHUNK_SIZE) {
+        const buf = await blob.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        crc = updateCrc32(crc, bytes);
+        await writer.write(bytes);
+        if (typeof onChunk === 'function') onChunk(bytes.length);
+      }
+      await writer.close();
+      await readLoop;
+
+      return {
+        crc: crc >>> 0,
+        compressedBlob: new Blob(compressedChunks),
+        compressedSize,
+      };
+    }
+
+    async function createCompressedZipBlob(files, onProgress) {
       const textEncoder = new TextEncoder();
       const totalInputBytes = files.reduce((acc, f) => acc + f.size, 0) || 1;
       let processedBytes = 0;
+      const supportsDeflate = typeof CompressionStream === 'function';
 
       const bodyParts = [];
       const centralRecords = [];
@@ -2180,13 +2226,41 @@
         }
         usedNames.add(entryName);
 
+        const ext = entryName.split('.').pop().toLowerCase();
+        const shouldTryDeflate = supportsDeflate && !PRECOMPRESSED_EXTENSIONS.has(ext);
         const nameBytes = textEncoder.encode(entryName);
-        const crc = await computeBlobCrc32(file, (chunkBytes) => {
-          processedBytes += chunkBytes;
-          if (typeof onProgress === 'function') {
-            onProgress(Math.min(100, Math.round((processedBytes / totalInputBytes) * 100)));
+
+        let crc = 0;
+        let method = 0; // 0 = STORE, 8 = DEFLATE
+        let entryBlob = file;
+        let compressedSize = file.size;
+
+        if (shouldTryDeflate) {
+          try {
+            const res = await compressBlobDeflateRaw(file, (chunkBytes) => {
+              processedBytes += chunkBytes;
+              if (typeof onProgress === 'function') {
+                onProgress(Math.min(100, Math.round((processedBytes / totalInputBytes) * 100)));
+              }
+            });
+            crc = res.crc;
+            if (res.compressedSize > 0 && res.compressedSize < file.size) {
+              method = 8;
+              entryBlob = res.compressedBlob;
+              compressedSize = res.compressedSize;
+            }
+          } catch {
+            // Fallback to STORE if deflate-raw is unsupported by this browser
+            crc = await computeBlobCrc32(file);
           }
-        });
+        } else {
+          crc = await computeBlobCrc32(file, (chunkBytes) => {
+            processedBytes += chunkBytes;
+            if (typeof onProgress === 'function') {
+              onProgress(Math.min(100, Math.round((processedBytes / totalInputBytes) * 100)));
+            }
+          });
+        }
 
         const d = new Date(file.lastModified || Date.now());
         const dosTime =
@@ -2203,11 +2277,11 @@
         lhv.setUint32(0, 0x04034b50, true);
         lhv.setUint16(4, 20, true);
         lhv.setUint16(6, 0x0800, true); // UTF-8 filename flag
-        lhv.setUint16(8, 0, true); // STORE (uncompressed)
+        lhv.setUint16(8, method, true);
         lhv.setUint16(10, dosTime, true);
         lhv.setUint16(12, dosDate, true);
         lhv.setUint32(14, crc, true);
-        lhv.setUint32(18, file.size >>> 0, true);
+        lhv.setUint32(18, compressedSize >>> 0, true);
         lhv.setUint32(22, file.size >>> 0, true);
         lhv.setUint16(26, nameBytes.length, true);
         lhv.setUint16(28, 0, true);
@@ -2219,11 +2293,11 @@
         chv.setUint16(4, 20, true);
         chv.setUint16(6, 20, true);
         chv.setUint16(8, 0x0800, true);
-        chv.setUint16(10, 0, true);
+        chv.setUint16(10, method, true);
         chv.setUint16(12, dosTime, true);
         chv.setUint16(14, dosDate, true);
         chv.setUint32(16, crc, true);
-        chv.setUint32(20, file.size >>> 0, true);
+        chv.setUint32(20, compressedSize >>> 0, true);
         chv.setUint32(24, file.size >>> 0, true);
         chv.setUint16(28, nameBytes.length, true);
         chv.setUint16(30, 0, true);
@@ -2234,9 +2308,9 @@
         chv.setUint32(42, offset >>> 0, true);
         centralHeader.set(nameBytes, 46);
 
-        bodyParts.push(localHeader, file);
+        bodyParts.push(localHeader, entryBlob);
         centralRecords.push(centralHeader);
-        offset += localHeader.length + file.size;
+        offset += localHeader.length + compressedSize;
       }
 
       const centralDirOffset = offset;
@@ -2308,6 +2382,7 @@
       const name = document.getElementById('req-name').value.trim();
       const contact = document.getElementById('req-contact').value.trim();
       const song = document.getElementById('req-song').value.trim();
+      const bpm = document.getElementById('req-bpm').value.trim() || '未記入（不明）';
       const deadline = document.getElementById('req-deadline').value.trim() || '（ご相談希望）';
       const notes = document.getElementById('req-notes').value.trim() || '特になし';
 
@@ -2377,18 +2452,18 @@
           const isAlreadySingleZip =
             attachedAudioFiles.length === 1 &&
             attachedAudioFiles[0].name.toLowerCase().endsWith('.zip');
-          const zipFileName = buildOrderZipFileName(name, orderId);
+          const zipFileName = buildOrderZipFileName(name);
 
           let uploadBlob;
           if (isAlreadySingleZip) {
             uploadBlob = attachedAudioFiles[0];
           } else {
-            progressLabel.textContent = 'PACKAGING AUDIO FILES INTO ZIP...';
+            progressLabel.textContent = 'COMPRESSING AUDIO FILES INTO ZIP...';
             progressBar.style.width = '2%';
             progressPct.textContent = '2%';
-            uploadBlob = await createStoreZipBlob(attachedAudioFiles, (zipPct) => {
-              const uiPct = Math.max(2, Math.min(18, Math.round(zipPct * 0.16) + 2));
-              progressLabel.textContent = `PACKAGING ZIP... (${zipPct}%)`;
+            uploadBlob = await createCompressedZipBlob(attachedAudioFiles, (zipPct) => {
+              const uiPct = Math.max(2, Math.min(28, Math.round(zipPct * 0.26) + 2));
+              progressLabel.textContent = `COMPRESSING ZIP... (${zipPct}%)`;
               progressBar.style.width = `${uiPct}%`;
               progressPct.textContent = `${uiPct}%`;
             });
@@ -2399,8 +2474,8 @@
           }
 
           progressLabel.textContent = 'PREPARING DIRECT UPLOAD...';
-          progressBar.style.width = '20%';
-          progressPct.textContent = '20%';
+          progressBar.style.width = '30%';
+          progressPct.textContent = '30%';
 
           const initRes = await fetch(`${apiBase}/api/upload/init`, {
             method: 'POST',
@@ -2429,7 +2504,7 @@
 
             const zipTotalMB = (uploadBlob.size / (1024 * 1024)).toFixed(1);
             await uploadFileToPresignedUrl(uploadBlob, target.uploadUrl, (loadedBytes) => {
-              const pct = Math.min(95, Math.max(20, Math.round((loadedBytes / uploadBlob.size) * 75) + 20));
+              const pct = Math.min(95, Math.max(30, Math.round((loadedBytes / uploadBlob.size) * 65) + 30));
               const loadedMB = (loadedBytes / (1024 * 1024)).toFixed(1);
               progressLabel.textContent = `UPLOADING ZIP (${loadedMB} / ${zipTotalMB} MB)...`;
               progressBar.style.width = `${pct}%`;
@@ -2448,6 +2523,7 @@
                 name,
                 contact,
                 song,
+                bpm,
                 deadline,
                 keyText,
                 options: optText,
@@ -2478,6 +2554,7 @@
           name,
           contact,
           song,
+          bpm,
           deadline,
           keyText,
           optText,
@@ -2514,6 +2591,7 @@
         <div><span class="font-bold">お名前（活動名）：</span>${data.name}</div>
         <div><span class="font-bold">ご連絡先：</span>${data.contact}</div>
         <div><span class="font-bold">楽曲名・URL：</span>${data.song}</div>
+        <div><span class="font-bold">楽曲のBPM：</span>${data.bpm}</div>
         <div><span class="font-bold">ご希望の納期：</span>${data.deadline}</div>
         <div><span class="font-bold">キー変更：</span>${data.keyText}</div>
         <div><span class="font-bold">オプション：</span>${data.optText}</div>
@@ -2528,6 +2606,7 @@
 ■ お名前（活動名）：${data.name}
 ■ ご連絡先：${data.contact}
 ■ 楽曲名・本家様URL：${data.song}
+■ 楽曲のBPM：${data.bpm}
 ■ ご希望の納期：${data.deadline}
 ■ キー変更の有無：${data.keyText}
 ■ ご希望のオプション：${data.optText}
@@ -2666,6 +2745,8 @@
       const contactEl = document.getElementById('req-contact');
       const contact = contactEl ? (contactEl.value.trim() || '（未記入）') : '（未記入）';
       const song = document.getElementById('req-song').value.trim() || '（未記入）';
+      const bpmEl = document.getElementById('req-bpm');
+      const bpm = bpmEl ? (bpmEl.value.trim() || '（未記入）') : '（未記入）';
       const deadline = document.getElementById('req-deadline').value.trim() || '（ご相談希望）';
       const notes = document.getElementById('req-notes').value.trim() || '特になし';
 
@@ -2695,6 +2776,7 @@
 ■ お名前（活動名）：${name}
 ■ ご連絡先：${contact}
 ■ 楽曲名・本家様URL：${song}
+■ 楽曲のBPM：${bpm}
 ■ ご希望の納期：${deadline}
 ■ キー変更の有無：${keyText}
 ■ ご希望のオプション：${optText}

@@ -62,7 +62,7 @@ export async function onRequestPost(context) {
     files.map(async (file, index) => {
       const safeName = sanitizeFileName(file.name);
       const key = isSingleZip
-        ? `orders/${year}/${safeName}`
+        ? `orders/${year}/${orderId}/${safeName}`
         : `orders/${year}/${orderId}/${String(index + 1).padStart(2, '0')}_${safeName}`;
       const uploadUrl = await createR2PresignedUrl({
         method: 'PUT',

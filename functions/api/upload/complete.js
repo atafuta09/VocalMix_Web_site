@@ -86,6 +86,7 @@ export async function onRequestPost(context) {
   const name = String(body?.name || '').trim();
   const contact = String(body?.contact || '').trim();
   const song = String(body?.song || '').trim();
+  const bpm = String(body?.bpm || '未記入').trim();
   const deadline = String(body?.deadline || '（ご相談希望）').trim();
   const keyText = String(body?.keyText || 'なし（原曲キー）').trim();
   const options = String(body?.options || 'なし').trim();
@@ -172,6 +173,7 @@ export async function onRequestPost(context) {
       { name: 'ご連絡先', value: contact.slice(0, 256), inline: true },
       { name: '概算お見積もり', value: `¥${totalPrice.toLocaleString()} (税込)`, inline: true },
       { name: '楽曲名・本家様URL', value: song.slice(0, 1000), inline: false },
+      { name: '楽曲のBPM', value: bpm.slice(0, 128), inline: true },
       { name: 'ご希望の納期', value: deadline.slice(0, 256), inline: true },
       { name: 'キー変更', value: keyText.slice(0, 256), inline: true },
       { name: 'オプション', value: options.slice(0, 512), inline: false },
