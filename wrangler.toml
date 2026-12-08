@@ -1,6 +1,7 @@
 name = "atafuta09-vocal-mix-archive"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
+keep_vars = true
 
 [assets]
 directory = "."
