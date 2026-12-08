@@ -39,7 +39,7 @@ export function sanitizeFileName(filename) {
 
 export function sanitizeOrderId(orderId) {
   const cleaned = String(orderId || '').replace(/[^A-Za-z0-9_-]/g, '');
-  return cleaned || `A9-${new Date().getUTCFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  return cleaned || `KS-${new Date().getUTCFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
 function toHex(buffer) {

@@ -131,7 +131,7 @@ export async function onRequestPost(context) {
       },
       ...buildFileFields(fileEntries),
     ],
-    footer: { text: 'ATAFUTA09 // VOCAL MIX ARCHIVE' },
+    footer: { text: '北川スナメ // VOCAL MIX ARCHIVE' },
     timestamp: new Date().toISOString(),
   };
 
@@ -139,7 +139,7 @@ export async function onRequestPost(context) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      username: 'ATAFUTA09 // ORDER SYSTEM',
+      username: '北川スナメ // ORDER SYSTEM',
       embeds: [embed],
     }),
   });
