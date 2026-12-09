@@ -40,11 +40,11 @@
       theme: {
         extend: {
           colors: {
-            paper: '#F5F5F3',
-            pure: '#FFFFFF',
-            ink: '#0E0E0E',
-            sub: '#555555',
-            lime: '#CCFF00',
+            paper: 'rgb(var(--bg-paper-rgb, 245 245 243) / <alpha-value>)',
+            pure: 'rgb(var(--bg-pure-rgb, 255 255 255) / <alpha-value>)',
+            ink: 'rgb(var(--ink-black-rgb, 14 14 14) / <alpha-value>)',
+            sub: 'rgb(var(--sub-gray-rgb, 85 85 85) / <alpha-value>)',
+            lime: 'rgb(var(--accent-lime-rgb, 204 255 0) / <alpha-value>)',
             silver: '#E5E5E2',
           },
           fontFamily: {
@@ -61,9 +61,15 @@
   <style>
     :root {
       --bg-paper: #F5F5F3;
+      --bg-paper-rgb: 245 245 243;
+      --bg-pure: #FFFFFF;
+      --bg-pure-rgb: 255 255 255;
       --ink-black: #0E0E0E;
+      --ink-black-rgb: 14 14 14;
       --accent-lime: #CCFF00;
+      --accent-lime-rgb: 204 255 0;
       --sub-gray: #555555;
+      --sub-gray-rgb: 85 85 85;
     }
 
     body {
@@ -210,9 +216,10 @@
       width: 0.12em;
       min-width: 4px;
       height: 100%;
-      background-color: #0E0E0E;
+      background-color: var(--ink-black, #0E0E0E);
     }
   </style>
+  <style id="dynamic-site-styles"></style>
 </head>
 
 <body class="bg-paper text-ink selection:bg-lime selection:text-ink min-h-screen flex flex-col">
@@ -233,11 +240,11 @@
       <!-- Brand Logo -->
       <button type="button" onclick="navigateTo('top')"
         class="flex items-center gap-2.5 sm:gap-3 text-left group min-w-0">
-        <span
+        <span id="brand-initials"
           class="w-7 h-7 shrink-0 bg-ink text-lime font-mono text-xs font-extrabold flex items-center justify-center rounded-sm border border-ink group-hover:bg-lime group-hover:text-ink transition-colors">
           KS
         </span>
-        <span class="font-grotesk font-bold text-[11px] sm:text-sm md:text-base tracking-tight uppercase truncate">
+        <span id="brand-header-name" class="font-grotesk font-bold text-[11px] sm:text-sm md:text-base tracking-tight uppercase truncate">
           KITAGAWA-SUNAME <span class="text-sub font-normal mx-0.5 sm:mx-1">//</span> VOCAL MIX ARCHIVE
         </span>
       </button>
@@ -274,7 +281,7 @@
   <!-- MOBILE FULLSCREEN MENU OVERLAY -->
   <div id="mobile-menu" class="fixed inset-0 z-50 bg-ink text-paper hidden flex-col justify-between p-6 sm:p-10">
     <div class="flex items-center justify-between border-b border-paper/20 pb-5">
-      <span class="font-grotesk font-bold text-sm uppercase tracking-wider text-lime">
+      <span id="mobile-menu-brand" class="font-grotesk font-bold text-sm uppercase tracking-wider text-lime">
         KITAGAWA-SUNAME // NAVIGATION
       </span>
       <button type="button" onclick="toggleMobileMenu(false)"
@@ -323,7 +330,7 @@
 
     <div class="border-t border-paper/20 pt-4 flex items-center justify-between font-mono text-xs text-paper/60">
       <span id="mobile-commission-status">COMMISSION STATUS: OPEN</span>
-      <span>BASE ¥4,000〜 ALL-IN</span>
+      <span id="mobile-base-plan-text">BASE ¥4,000〜 ALL-IN</span>
     </div>
   </div>
 
@@ -339,15 +346,15 @@
         class="grid grid-cols-2 md:grid-cols-4 border-b border-ink font-mono text-[9px] sm:text-[11px] uppercase tracking-normal sm:tracking-wider bg-pure">
         <div class="px-2.5 py-2 sm:px-6 sm:py-3.5 border-r border-b md:border-b-0 border-ink flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <span class="text-sub shrink-0">ARCHIVE</span>
-          <span class="font-bold truncate">ISSUE 2026</span>
+          <span id="top-issue-label" class="font-bold truncate">ISSUE 2026</span>
         </div>
         <div class="px-2.5 py-2 sm:px-6 sm:py-3.5 md:border-r border-b md:border-b-0 border-ink flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <span class="text-sub shrink-0">BASE PLAN</span>
-          <span class="font-bold bg-lime px-1 sm:px-1.5 text-ink truncate">¥4,000〜 ALL-IN</span>
+          <span id="top-base-plan-badge" class="font-bold bg-lime px-1 sm:px-1.5 text-ink truncate">¥4,000〜 ALL-IN</span>
         </div>
         <div class="px-2.5 py-2 sm:px-6 sm:py-3.5 border-r border-ink flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <span class="text-sub shrink-0">FORMAT</span>
-          <span class="font-bold truncate">48kHz / 24bit WAV</span>
+          <span id="top-format-spec" class="font-bold truncate">48kHz / 24bit WAV</span>
         </div>
         <div class="px-2.5 py-2 sm:px-6 sm:py-3.5 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <span class="text-sub shrink-0">STATUS</span>
@@ -359,27 +366,27 @@
       </div>
 
       <!-- Spacious Magazine Cover Hero -->
-      <section class="px-5 sm:px-12 lg:px-16 py-12 sm:py-20 lg:py-24 border-b border-ink bg-pure overflow-hidden">
+      <section id="hero-section" data-edit-id="hero-section" class="px-5 sm:px-12 lg:px-16 py-12 sm:py-20 lg:py-24 border-b border-ink bg-pure overflow-hidden">
         <div class="max-w-5xl">
-          <div class="inline-flex flex-wrap items-center gap-2 sm:gap-2.5 mb-6 sm:mb-8">
-            <span
+          <div id="hero-badges" data-edit-id="hero-badges" class="inline-flex flex-wrap items-center gap-2 sm:gap-2.5 mb-6 sm:mb-8">
+            <span id="hero-badge-primary"
               class="px-2.5 sm:px-3 py-1 bg-ink text-lime font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase rounded-sm">
               01 / EDITORIAL SOUND LOOKBOOK
             </span>
-            <span
+            <span id="hero-badge-secondary"
               class="px-2.5 sm:px-3 py-1 border border-ink bg-paper text-ink font-mono text-[10px] sm:text-xs font-bold tracking-wider uppercase rounded-sm">
               COMMERCIAL QUALITY MIXING
             </span>
           </div>
 
-          <h1 aria-label="VOCAL MIX &amp; MASTERING / COMMERCIAL SOUND DESIGN"
+          <h1 id="hero-title" data-edit-id="hero-title" aria-label="VOCAL MIX &amp; MASTERING / COMMERCIAL SOUND DESIGN"
             class="relative font-syne font-extrabold text-[clamp(1.35rem,6.5vw,4.5rem)] leading-[1.08] sm:leading-[0.98] tracking-tight uppercase text-ink mb-6 sm:mb-8 break-words">
             <span class="block invisible select-none pointer-events-none" aria-hidden="true">
-              VOCAL MIX &amp;<br />
-              MASTERING <span class="text-sub">/</span><br />
-              <span
+              <span id="hero-shadow-0">VOCAL MIX &amp;</span><br />
+              <span id="hero-shadow-1">MASTERING</span> <span class="text-sub">/</span><br />
+              <span id="hero-shadow-3"
                 class="inline-block max-w-full whitespace-nowrap bg-lime px-1.5 sm:px-2.5 py-0.5 mt-1 border border-ink">COMMERCIAL</span>
-              <span class="inline-block mt-1">SOUND DESIGN</span>
+              <span id="hero-shadow-4" class="inline-block mt-1">SOUND DESIGN</span>
             </span>
             <span id="hero-typewriter" class="block absolute inset-0" aria-hidden="true">
               <span id="tw-seg-0"></span><br />
@@ -391,26 +398,28 @@
             </span>
           </h1>
 
-          <p
+          <p id="hero-pricing-summary" data-edit-id="hero-pricing-summary"
             class="font-jp font-bold text-base sm:text-xl lg:text-2xl leading-relaxed text-ink max-w-3xl mb-10 sm:mb-12">
-            <span class="inline-block">フルコーラス ¥10,000</span>
-            <span class="text-sub font-normal mx-1">/</span>
-            <span class="inline-block">ワンコーラス ¥5,000</span>
-            <span class="text-sub font-normal mx-1">/</span>
-            <span class="inline-block">ショート尺 ¥4,000</span>
-            <span class="block text-sm sm:text-base text-sub mt-1.5 [font-feature-settings:'palt']">（ハモリ生成・補正込み）</span>
+            <span id="hero-plans-inline">
+              <span class="inline-block">フルコーラス ¥10,000</span>
+              <span class="text-sub font-normal mx-1">/</span>
+              <span class="inline-block">ワンコーラス ¥5,000</span>
+              <span class="text-sub font-normal mx-1">/</span>
+              <span class="inline-block">ショート尺 ¥4,000</span>
+            </span>
+            <span id="hero-sub-note" class="block text-sm sm:text-base text-sub mt-1.5 [font-feature-settings:'palt']">（ハモリ生成・補正込み）</span>
           </p>
 
           <!-- Primary CTA Buttons -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <div id="hero-cta" data-edit-id="hero-cta" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             <button type="button" onclick="navigateTo('estimate')"
               class="px-8 py-5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
-              <span>03 / 自動見積もり・依頼する</span>
+              <span id="hero-cta-primary-text">03 / 自動見積もり・依頼する</span>
               <span>→</span>
             </button>
             <button type="button" onclick="navigateTo('pricing')"
               class="px-8 py-5 bg-paper text-ink hover:bg-ink hover:text-paper border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
-              <span>02 / 料金表・ご依頼ガイド</span>
+              <span id="hero-cta-secondary-text">02 / 料金表・ご依頼ガイド</span>
               <span>↗</span>
             </button>
           </div>
@@ -419,7 +428,7 @@
 
       <!-- Subtle Marquee Ticker -->
       <div class="border-b border-ink bg-ink text-lime py-2.5 overflow-hidden select-none">
-        <div class="animate-marquee font-mono text-xs font-bold tracking-[0.2em] uppercase">
+        <div id="top-marquee-track" class="animate-marquee font-mono text-xs font-bold tracking-[0.2em] uppercase">
           <span class="mx-6">KITAGAWA-SUNAME VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH
             &amp;
             TIMING //</span>
@@ -442,7 +451,7 @@
           <span class="font-mono text-[11px] sm:text-xs text-sub shrink-0 whitespace-nowrap">SELECT SECTION</span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-ink bg-paper">
+        <div id="top-directory-grid" data-edit-id="top-directory-grid" class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-ink bg-paper">
           <!-- Card 02 -->
           <button type="button" onclick="navigateTo('pricing')"
             class="editorial-card text-left p-8 sm:p-12 flex flex-col justify-between min-h-[280px] group">
@@ -457,7 +466,7 @@
               <h2 class="font-grotesk font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-3">
                 料金表・ご依頼ガイド
               </h2>
-              <p class="card-sub font-jp text-sm text-sub leading-relaxed">
+              <p id="top-card-pricing-desc" class="card-sub font-jp text-sm text-sub leading-relaxed">
                 基本料金¥4,000〜（フル¥10,000 / ワンコーラス¥5,000 / ショート¥4,000）の全部入り6項目、各種オプション、書き出し方法、納品までの4ステップを掲載。
               </p>
             </div>
@@ -521,7 +530,7 @@
       </section>
 
       <!-- Bottom Section: STANDARD WORKFLOW & QUALITY SPEC -->
-      <section class="px-6 sm:px-12 lg:px-16 py-14 sm:py-20 bg-pure">
+      <section id="top-specs-section" data-edit-id="top-specs-section" class="px-6 sm:px-12 lg:px-16 py-14 sm:py-20 bg-pure">
         <div class="mb-10">
           <div class="font-mono text-xs font-bold tracking-widest text-sub uppercase mb-2">
             ENGINEERING PHILOSOPHY
@@ -531,7 +540,7 @@
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+        <div id="top-specs-grid" data-edit-id="top-specs-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
           <!-- Spec Pillar 1 -->
           <div class="border-t-2 border-ink pt-6">
             <div class="font-mono text-xs font-bold text-sub mb-3">SPEC 01 // NOISE &amp; BREATH CONTROL</div>
@@ -560,6 +569,7 @@
           </div>
         </div>
       </section>
+      <div id="custom-html-slot-top" data-edit-id="custom-slot-top" class="hidden border-t border-ink"></div>
     </div>
 
     <!-- =====================================================================
@@ -582,26 +592,26 @@
       <!-- SECTION A: 基本料金プラン -->
       <section class="px-6 sm:px-12 lg:px-16 py-14 sm:py-16 border-b border-ink bg-paper">
         <div class="max-w-5xl mx-auto">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b-2 border-ink">
+          <div id="pricing-base-header" data-edit-id="pricing-base-header" class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b-2 border-ink">
             <div>
               <span
                 class="inline-block px-2.5 py-1 bg-ink text-lime font-mono text-xs font-bold uppercase rounded-sm mb-3">
                 SECTION A // BASE PLAN
               </span>
               <h2 class="font-jp font-black text-xl sm:text-3xl">
-                <span class="inline-block">基本料金プラン</span><span class="inline-block">（全3種・1曲）</span>
+                <span class="inline-block">基本料金プラン</span><span id="pricing-plans-count-label" class="inline-block">（全3種・1曲）</span>
               </h2>
               <p class="font-jp text-sm text-sub mt-1">
                 楽曲の尺に合わせてお選びいただける「全部入り」の基本パッケージです。
               </p>
             </div>
             <div class="font-mono font-extrabold text-4xl sm:text-6xl tracking-tight text-ink">
-              ¥4,000〜<span class="text-sm sm:text-base font-bold text-sub ml-1.5">(税込)</span>
+              <span id="pricing-min-price">¥4,000〜</span><span class="text-sm sm:text-base font-bold text-sub ml-1.5">(税込)</span>
             </div>
           </div>
 
           <!-- 3 Base Plan Tiers -->
-          <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div id="pricing-plans-grid" data-edit-id="pricing-plans-grid" class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="p-6 bg-pure border border-ink shadow-[4px_4px_0px_#0E0E0E] rounded-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between min-h-[24px] mb-2">
@@ -649,8 +659,8 @@
             </div>
           </div>
 
-          <!-- 7 Included Items List -->
-          <div class="mt-8 bg-pure border border-ink divide-y divide-ink">
+          <!-- Included Items List -->
+          <div id="pricing-included-list" data-edit-id="pricing-included-list" class="mt-8 bg-pure border border-ink divide-y divide-ink">
             <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex items-center gap-3">
                 <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">01</span>
@@ -715,7 +725,7 @@
             <h2 class="font-jp font-black text-2xl sm:text-3xl">オプション料金</h2>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div id="pricing-options-grid" data-edit-id="pricing-options-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="border border-ink bg-paper p-7 rounded-sm flex flex-col justify-between">
               <div>
                 <div class="font-mono text-xs font-bold text-sub mb-2">OPTION 01</div>
@@ -771,7 +781,7 @@
               <span class="inline-block">ご提出データ</span><span class="inline-block">（書き出しルール）</span>
             </h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div id="pricing-export-grid" data-edit-id="pricing-export-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div class="p-5 bg-pure border border-ink rounded-sm">
                 <div class="font-mono text-xs font-bold text-sub">01 / FORMAT</div>
                 <div class="font-jp font-bold text-base mt-1">WAV（48kHz / 24bit推奨）</div>
@@ -815,7 +825,7 @@
               <span class="inline-block">ご依頼〜納品までの</span><span class="inline-block">4ステップ</span>
             </h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div id="pricing-steps-grid" data-edit-id="pricing-steps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div class="p-6 bg-pure border border-ink rounded-sm">
                 <div class="font-mono text-xs font-bold bg-lime inline-block px-2 py-0.5 border border-ink mb-3">STEP 01
                 </div>
@@ -856,9 +866,9 @@
           </div>
 
           <!-- 3. Terms & Notes -->
-          <div class="p-6 sm:p-8 bg-pure border border-ink rounded-sm">
+          <div id="pricing-terms-box" data-edit-id="pricing-terms-box" class="p-6 sm:p-8 bg-pure border border-ink rounded-sm">
             <h3 class="font-jp font-black text-lg mb-4">注意事項・クレジット表記</h3>
-            <ul class="space-y-2.5 font-jp text-sm text-sub leading-relaxed list-disc list-inside">
+            <ul id="pricing-terms-list" class="space-y-2.5 font-jp text-sm text-sub leading-relaxed list-disc list-inside">
               <li>動画投稿時は、概要欄等にミックス担当（<strong>北川スナメ（KITAGAWA-SUNAME）</strong>）としてのクレジット表記をお願いいたします。(英語表記、日本語表記どちらでも大丈夫です。)</li>
               <li>制作した音源はポートフォリオとしてSNSやWebサイト等で紹介させていただく場合がございます（掲載不可の場合は事前にお知らせください。）</li>
               <li>ご入金・作業開始後のキャンセルおよび返金は原則としてお受けできかねます。</li>
@@ -875,6 +885,7 @@
           </div>
         </div>
       </section>
+      <div id="custom-html-slot-pricing" data-edit-id="custom-slot-pricing" class="hidden border-t border-ink"></div>
     </div>
 
     <!-- =====================================================================
@@ -1050,7 +1061,7 @@
         <div
           class="lg:col-span-5 p-6 sm:p-10 lg:p-12 border-b lg:border-b-0 lg:border-r border-ink bg-paper flex flex-col justify-between">
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-ink mb-8">
+            <div id="estimate-step1-header" data-edit-id="estimate-step1-header" class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-ink mb-8">
               <div class="min-w-0">
                 <span class="block font-mono text-xs leading-4 font-bold text-sub uppercase">STEP 1 // SIMULATOR</span>
                 <h2 class="font-grotesk font-bold text-lg xl:text-[22px] leading-7 xl:leading-8 uppercase mt-0.5 whitespace-nowrap">AUTO ESTIMATE <span class="font-jp text-xs xl:text-sm leading-none font-bold text-sub">（自動見積もり）</span></h2>
@@ -1058,7 +1069,7 @@
               <span class="font-mono text-[11px] leading-4 bg-ink text-lime border border-ink px-2.5 py-1 font-bold rounded-sm shrink-0 whitespace-nowrap">税込価格</span>
             </div>
 
-            <div class="space-y-5 font-jp text-sm">
+            <div id="estimate-options-container" data-edit-id="estimate-options-container" class="space-y-5 font-jp text-sm">
               <!-- Base Plan Selector -->
               <div class="p-5 bg-pure border border-ink rounded-sm">
                 <div class="flex items-center justify-between mb-3">
@@ -1068,7 +1079,7 @@
                   </div>
                   <span id="est-base-price" class="font-mono font-bold text-sm text-ink">¥10,000</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs">
+                <div id="est-plans-buttons" class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs">
                   <button type="button" onclick="setEstPlan('full', 10000, 'フルコーラス')" data-est-plan="full"
                     class="est-plan-btn py-2.5 px-2 border border-ink bg-ink text-lime font-bold rounded-sm">
                     フルコーラス <span class="block mt-0.5">(¥10,000)</span>
@@ -1084,6 +1095,8 @@
                 </div>
               </div>
 
+              <!-- Dynamic Options Container (Rendered from site-config.json) -->
+              <div id="est-dynamic-options" class="space-y-5">
               <!-- Collab / Multi-singer -->
               <div class="p-5 bg-pure border border-ink rounded-sm">
                 <div class="flex items-center justify-between mb-3">
@@ -1158,6 +1171,7 @@
                   </button>
                 </div>
               </div>
+              </div>
 
               <!-- Key Change (Free ¥0) -->
               <div class="p-5 bg-pure border border-ink rounded-sm">
@@ -1183,7 +1197,7 @@
           </div>
 
           <!-- Total Estimate Display Card -->
-          <div class="mt-8 p-6 sm:p-8 bg-ink text-paper border border-ink rounded-sm">
+          <div id="estimate-total-card" data-edit-id="estimate-total-card" class="mt-8 p-6 sm:p-8 bg-ink text-paper border border-ink rounded-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div class="font-mono text-xs text-lime font-bold uppercase tracking-wider">
@@ -1206,7 +1220,7 @@
 
           <!-- ACTIVE ORDER FORM VIEW -->
           <div id="direct-order-form-container" class="space-y-8">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-ink">
+            <div id="estimate-step2-header" data-edit-id="estimate-step2-header" class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-ink">
               <div class="min-w-0">
                 <span class="block font-mono text-xs leading-4 font-bold text-sub uppercase">STEP 2 // DIRECT AUDIO UPLOAD</span>
                 <h2 class="font-grotesk font-bold text-lg xl:text-[22px] leading-7 xl:leading-8 uppercase mt-0.5">DIRECT ORDER &amp; FILE UPLOAD</h2>
@@ -1222,7 +1236,7 @@
                 <label for="req-name" class="block font-bold text-xs mb-1.5">
                   お名前 / 活動名 <span class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
                 </label>
-                <input type="text" id="req-name" oninput="syncTemplateOutput()" placeholder="例：歌川 リン"
+                <input type="text" id="req-name" oninput="syncTemplateOutput()" placeholder="例：北川 スナメ"
                   class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
               </div>
 
@@ -1232,7 +1246,7 @@
                     class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
                 </label>
                 <input type="text" id="req-contact" oninput="syncTemplateOutput()"
-                  placeholder="例：@utagawa_rin / rin@example.com"
+                  placeholder="例：@kitagawasuname / suname@example.com"
                   class="w-full px-3.5 py-2.5 bg-paper border border-ink rounded-sm text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ink" />
               </div>
 
@@ -1351,14 +1365,14 @@
             </div>
 
             <!-- Pre-submit Confirmation & Terms Checkbox -->
-            <div class="p-4 sm:p-5 bg-paper border border-ink rounded-sm space-y-3">
+            <div id="estimate-terms-box" data-edit-id="estimate-terms-box" class="p-4 sm:p-5 bg-paper border border-ink rounded-sm space-y-3">
               <div class="flex items-center justify-between gap-2 border-b border-ink/20 pb-2">
                 <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
                   IMPORTANT NOTICE // 注意事項・クレジット表記
                 </span>
                 <span class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 rounded-sm font-bold shrink-0 whitespace-nowrap">必須確認</span>
               </div>
-              <ul class="space-y-1.5 font-jp text-xs text-sub leading-relaxed list-disc list-inside">
+              <ul id="estimate-terms-list" class="space-y-1.5 font-jp text-xs text-sub leading-relaxed list-disc list-inside">
                 <li>動画投稿時は、概要欄等にミックス担当（<strong>北川スナメ（KITAGAWA-SUNAME）</strong>）としてのクレジット表記をお願いいたします。(英語表記、日本語表記どちらでも大丈夫です。)</li>
                 <li>制作した音源はポートフォリオとしてSNSやWebサイト等で紹介させていただく場合がございます（掲載不可の場合は事前にお知らせください。）</li>
                 <li>ご入金・作業開始後のキャンセルおよび返金は原則としてお受けできかねます。</li>
@@ -1408,7 +1422,7 @@
                 <div class="flex items-center justify-between font-mono text-[11px] text-sub">
                   <span>PRE-ORDER CONSULTATION TEMPLATE</span>
                   <div class="flex items-center gap-3">
-                    <a href="https://x.com/kitagawasuname" target="_blank" rel="noopener noreferrer"
+                    <a id="dm-x-link" href="https://x.com/kitagawasuname" target="_blank" rel="noopener noreferrer"
                       class="underline hover:text-ink font-bold">X DM (@kitagawasuname) ↗</a>
                   </div>
                 </div>
@@ -1471,6 +1485,7 @@
 
         </div>
       </section>
+      <div id="custom-html-slot-estimate" data-edit-id="custom-slot-estimate" class="hidden border-t border-ink"></div>
     </div>
 
   </main>
@@ -1479,10 +1494,10 @@
   <footer class="max-w-[1400px] w-full mx-auto border-x border-b border-ink bg-ink text-paper">
     <div class="px-6 sm:px-10 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div>
-        <div class="font-grotesk font-bold text-sm sm:text-base tracking-tight uppercase text-lime">
+        <div id="brand-footer-name" class="font-grotesk font-bold text-sm sm:text-base tracking-tight uppercase text-lime">
           KITAGAWA-SUNAME // VOCAL MIX ARCHIVE
         </div>
-        <p class="font-mono text-[11px] text-paper/60 mt-1">
+        <p id="brand-copyright" class="font-mono text-[11px] text-paper/60 mt-1">
           © 2026 KITAGAWA-SUNAME SOUND ENGINEERING. ALL RIGHTS RESERVED.
         </p>
       </div>
@@ -1611,8 +1626,10 @@
     });
 
     // =========================================================================
-    // 1.5. HERO TITLE TYPEWRITER ANIMATION
+    // 1.5. HERO TITLE TYPEWRITER ANIMATION & DYNAMIC SITE CONFIG ENGINE
     // =========================================================================
+    const IS_EDITOR_MODE = new URLSearchParams(window.location.search).get('editor') === '1';
+
     const HERO_TYPEWRITER_SEGMENTS = [
       { id: 'tw-seg-0', text: 'VOCAL MIX &', pauseAfter: 110, cursorInside: false },
       { id: 'tw-seg-1', text: 'MASTERING ', pauseAfter: 44, cursorInside: false },
@@ -1629,6 +1646,21 @@
       }
     }
 
+    function renderHeroStaticInstant() {
+      stopHeroTypewriter();
+      const cursorEl = document.getElementById('hero-typewriter-cursor');
+      const segElements = HERO_TYPEWRITER_SEGMENTS.map((seg) => ({
+        ...seg,
+        el: document.getElementById(seg.id),
+      }));
+      if (!cursorEl || segElements.some((seg) => !seg.el)) return;
+      segElements.forEach((seg) => {
+        seg.el.classList.remove('hidden');
+        seg.el.textContent = seg.text;
+      });
+      segElements[segElements.length - 1].el.appendChild(cursorEl);
+    }
+
     function playHeroTypewriter() {
       stopHeroTypewriter();
 
@@ -1643,12 +1675,8 @@
       const prefersReducedMotion =
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      if (prefersReducedMotion) {
-        segElements.forEach((seg) => {
-          seg.el.classList.remove('hidden');
-          seg.el.textContent = seg.text;
-        });
-        segElements[segElements.length - 1].el.appendChild(cursorEl);
+      if (prefersReducedMotion || IS_EDITOR_MODE) {
+        renderHeroStaticInstant();
         return;
       }
 
@@ -2105,13 +2133,123 @@
     // =========================================================================
     // 4. PAGE 4: AUTO ESTIMATE, DIRECT AUDIO UPLOAD & REQUEST TEMPLATE GENERATOR
     // =========================================================================
+    const DEFAULT_SITE_CONFIG = {
+      brand: {
+        initials: 'KS',
+        studioName: 'KITAGAWA-SUNAME // VOCAL MIX ARCHIVE',
+        issueLabel: 'ISSUE 2026',
+        formatSpec: '48kHz / 24bit WAV',
+        xUrl: 'https://x.com/kitagawasuname',
+        xHandle: '@kitagawasuname',
+        copyright: '© 2026 KITAGAWA-SUNAME SOUND ENGINEERING. ALL RIGHTS RESERVED.',
+        marqueeItems: [
+          'KITAGAWA-SUNAME VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH & TIMING //',
+          'HARMONY GENERATION // LOUDNESS MASTERING -14 LUFS // COMMERCIAL GRADE AUDIO //'
+        ]
+      },
+      theme: {
+        accent: '#CCFF00',
+        paper: '#F5F5F3',
+        pure: '#FFFFFF',
+        ink: '#0E0E0E',
+        sub: '#555555'
+      },
+      hero: {
+        badgePrimary: '01 / EDITORIAL SOUND LOOKBOOK',
+        badgeSecondary: 'COMMERCIAL QUALITY MIXING',
+        line1: 'VOCAL MIX &',
+        line2: 'MASTERING',
+        line3Highlight: 'COMMERCIAL',
+        line4: 'SOUND DESIGN',
+        subNote: '（ハモリ生成・補正込み）',
+        ctaPrimary: '03 / 自動見積もり・依頼する',
+        ctaSecondary: '02 / 料金表・ご依頼ガイド'
+      },
+      specs: [
+        {
+          code: 'SPEC 01 // NOISE & BREATH CONTROL',
+          title: '徹底した整音・ノイズ処理',
+          description: '環境ノイズ・リップノイズ・歯擦音を丁寧に除去。ブレス（息遣い）の音量バランスまで最適化し、ヘッドホン視聴でも耳に刺さらない丸くクリアな質感へ整えます。'
+        },
+        {
+          code: 'SPEC 02 // MANUAL PITCH & TIMING',
+          title: '手作業ピッチ・リズム補正',
+          description: '1音ずつ手作業でピッチとタイミングを精密補正。歌い手様本来のニュアンスや感情表現を残しつつ、商業音源水準の安定感を実現します。'
+        },
+        {
+          code: 'SPEC 03 // LOUDNESS OPTIMIZATION',
+          title: 'サブスク基準ラウドネス最適化',
+          description: 'YouTubeや各種ストリーミングサービスのラウドネス正規化基準を見据えたダイナミクス設計。スマートフォンからモニター環境まで、迫力と立体感を両立したマスタリングを行います。'
+        }
+      ],
+      plans: [
+        { id: 'full', code: 'PLAN 01', badge: 'STANDARD', featured: true, name: 'フルコーラス', shortName: 'フルコーラス', description: '1曲フル尺のMIX＆マスタリング。通常の歌ってみた投稿に最適です。', price: 10000 },
+        { id: 'one_chorus', code: 'PLAN 02', badge: '', featured: false, name: 'ワンコーラス', shortName: 'ワンコーラス', description: '1番のみ・ハーフ尺のMIX＆マスタリング。歌ってみたのショート版に。', price: 5000 },
+        { id: 'short', code: 'PLAN 03', badge: '', featured: false, name: 'ショート尺（Shorts等）', shortName: 'ショート尺', description: 'YouTube Shorts・TikTok・X投稿用の短尺音源向けMIX＆マスタリング。', price: 4000 }
+      ],
+      includedItems: [
+        { title: '徹底した整音処理', description: '背景ノイズ・リップノイズ除去、ブレス音量最適化' },
+        { title: 'ピッチ・タイミング補正', description: '手作業による自然かつ緻密な音程・リズム補正' },
+        { title: 'ハモリ生成・調整', description: '3度上・下などのハモリ生成、または録音済みハモリの馴染ませ処理' },
+        { title: '音質・空間デザイン', description: '声質・楽曲ジャンルに合わせたEQ・コンプ・サチュレーション・空間処理' },
+        { title: 'マスタリング', description: 'YouTube・各種サブスク基準のラウドネス最適化' },
+        { title: 'リテイク（修正）対応', description: '1回まで無料（2回目以降は1回につき ¥1,000）' }
+      ],
+      options: [
+        {
+          id: 'collab', enabled: true, type: 'counter', code: 'OPTION 01', name: 'コラボ・複数人歌唱',
+          pricingDescription: 'デュエットや合唱など、歌唱メンバー1名追加ごとに加算されます。',
+          simulatorTitle: 'コラボ・複数人歌唱人数', simulatorSubtitle: '1名追加ごとに ＋¥8,000',
+          unitPrice: 8000, unitLabel: '名', min: 0, max: 3, zeroLabel: '0名 (ソロ ¥0)', priceSuffix: '/ 1名追加ごと'
+        },
+        {
+          id: 'para', enabled: true, type: 'toggle', code: 'OPTION 02', name: 'パラデータ納品',
+          pricingDescription: '処理済みボーカルのみ／オケのみ等の個別トラック書き出し納品に対応します。',
+          simulatorTitle: 'パラデータ納品', simulatorSubtitle: 'ボーカルのみ／オケのみ等の個別書き出し',
+          price: 3000, offLabel: 'なし (¥0)', onLabel: 'あり (+¥3,000)'
+        },
+        {
+          id: 'express', enabled: true, type: 'select', code: 'OPTION 03', name: '特急納品',
+          pricingDescription: '72時間以内〜の短納期対応（スケジュール状況により要相談となります）。',
+          simulatorTitle: '特急納品オプション', simulatorSubtitle: '72時間以内〜の短納期対応（要相談）',
+          choices: [
+            { id: 'normal', label: '通常 7〜10日', price: 0 },
+            { id: '72h', label: '72h以内', price: 3000 },
+            { id: '24h', label: '24h以内', price: 6000 }
+          ]
+        }
+      ],
+      exportRules: [
+        { code: '01 / FORMAT', title: 'WAV（48kHz / 24bit推奨）', description: '44.1kHz / 16bit、FLAC、ZIP圧縮も対応。非圧縮WAV形式を推奨します。', highlight: false, wide: false },
+        { code: '02 / START POSITION', title: '頭出し（0秒揃え）', description: 'オケと全ボーカルトラックの開始位置（0秒地点）を必ず揃えてください。', highlight: false, wide: false },
+        { code: '03 / DRY SIGNAL', title: 'エフェクトOFF（素の状態）', description: 'リバーブやコンプレッサー等のエフェクトはすべてOFFで書き出してください。', highlight: false, wide: false },
+        { code: '04 / FILE NAMING', title: 'ファイル名指定', description: '内容が分かる名称をつけてください（例：main.wav, hamori_up.wav, inst.wav）。', highlight: false, wide: false },
+        { code: '05 / DIRECT WEB UPLOAD', title: 'サイト内ダイレクトアップロード対応（外部サービス不要）', description: 'ギガファイル便等の外部サービスは不要です。「03 / ESTIMATE & CONTACT」ページから直接音声ファイルをドラッグ＆ドロップしてご依頼いただけます。', highlight: true, wide: true }
+      ],
+      workflowSteps: [
+        { stepLabel: 'STEP 01', title: '見積もり・音源送信', description: '自動見積もりページでオプションを選択し、音声データ（WAV等）を直接添付して送信します。', style: 'lime' },
+        { stepLabel: 'STEP 02', title: 'データ確認・お支払い', description: 'データ内容を確認後、正式なお見積もりをご案内（クレジット決済・PayPal決済対応）。ご入金確認後に作業を開始します。', style: 'paper' },
+        { stepLabel: 'STEP 03', title: '仮MIX提出・確認', description: '7〜10日程度で仮MIXを提出します。修正点があればお申し付けください（1回まで無料）。', style: 'paper' },
+        { stepLabel: 'STEP 04', title: '最終納品', description: '修正完了後、マスタリング済みの最終マスターWAVデータを納品いたします。', style: 'ink' }
+      ],
+      terms: [
+        '動画投稿時は、概要欄等にミックス担当（北川スナメ（KITAGAWA-SUNAME））としてのクレジット表記をお願いいたします。(英語表記、日本語表記どちらでも大丈夫です。)',
+        '制作した音源はポートフォリオとしてSNSやWebサイト等で紹介させていただく場合がございます（掲載不可の場合は事前にお知らせください。）',
+        'ご入金・作業開始後のキャンセルおよび返金は原則としてお受けできかねます。'
+      ],
+      customBlocks: [],
+      layout: {}
+    };
+
+    let currentSiteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+
     const estimateState = {
-      planKey: 'full', // 'full' | 'one_chorus' | 'short'
-      planLabel: 'フルコーラス',
-      basePrice: 10000,
-      collabAdd: 0, // 0, 1, 2, 3
-      paraData: false,
-      expressCost: 0, // 0, 3000, 6000
+      planId: 'full',
+      optionValues: {
+        collab: 0,
+        para: false,
+        express: 'normal'
+      }
     };
 
     // Attached Audio Files State
@@ -2738,18 +2876,10 @@
         ? `あり（${keyVal || '+● / -●'}）※無料対応`
         : 'なし（原曲キー）';
 
-      const collabCost = estimateState.collabAdd * 8000;
-      const paraCost = estimateState.paraData ? 3000 : 0;
-      const expCost = estimateState.expressCost;
-      const total = estimateState.basePrice + collabCost + paraCost + expCost;
-
-      const optArr = [];
-      if (estimateState.collabAdd > 0) optArr.push(`コラボ・複数人歌唱（+${estimateState.collabAdd}名）`);
-      if (estimateState.paraData) optArr.push('パラデータ納品');
-      if (expCost === 3000) optArr.push('特急納品（72時間以内）');
-      if (expCost === 6000) optArr.push('特急納品（24時間以内）');
-      const optText = optArr.length > 0 ? optArr.join(' ／ ') : 'なし';
-      const planText = `${estimateState.planLabel}（¥${estimateState.basePrice.toLocaleString()}）`;
+      const summary = computeEstimateSummary();
+      const total = summary.total;
+      const optText = summary.optText;
+      const planText = summary.planText;
 
       const orderId = `KS-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
 
@@ -2988,69 +3118,553 @@
       }
     }
 
-    function setEstPlan(planKey, price, label) {
-      estimateState.planKey = planKey;
-      estimateState.basePrice = price;
-      estimateState.planLabel = label;
-      document.querySelectorAll('.est-plan-btn').forEach((btn) => {
-        const key = btn.getAttribute('data-est-plan');
-        if (key === planKey) {
-          btn.classList.add('bg-ink', 'text-lime', 'font-bold');
-          btn.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
-        } else {
-          btn.classList.remove('bg-ink', 'text-lime', 'font-bold');
-          btn.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
-        }
-      });
-      recalculateEstimate();
+    function hexToRgbSpace(hex, fallbackRgb) {
+      if (typeof hex !== 'string') return fallbackRgb;
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
+      if (!m) return fallbackRgb;
+      return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`;
     }
 
-    function setEstCollab(count) {
-      estimateState.collabAdd = count;
-      document.querySelectorAll('.est-collab-btn').forEach((btn) => {
-        const val = parseInt(btn.getAttribute('data-est-collab'), 10);
-        if (val === count) {
-          btn.classList.add('bg-ink', 'text-lime', 'font-bold');
-          btn.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
-        } else {
-          btn.classList.remove('bg-ink', 'text-lime', 'font-bold');
-          btn.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
+    function applyThemeAndLayoutStyles(config) {
+      const theme = config.theme || DEFAULT_SITE_CONFIG.theme;
+      const root = document.documentElement;
+      const vars = [
+        ['--bg-paper', theme.paper || '#F5F5F3', '245 245 243'],
+        ['--bg-pure', theme.pure || '#FFFFFF', '255 255 255'],
+        ['--ink-black', theme.ink || '#0E0E0E', '14 14 14'],
+        ['--sub-gray', theme.sub || '#555555', '85 85 85'],
+        ['--accent-lime', theme.accent || '#CCFF00', '204 255 0'],
+      ];
+      vars.forEach(([cssVar, val, fallbackRgb]) => {
+        root.style.setProperty(cssVar, val);
+        root.style.setProperty(`${cssVar}-rgb`, hexToRgbSpace(val, fallbackRgb));
+      });
+
+      const styleEl = document.getElementById('dynamic-site-styles');
+      if (!styleEl) return;
+      const layout = config.layout || {};
+      const rules = [];
+      Object.entries(layout).forEach(([id, cfg]) => {
+        if (!/^[a-z0-9-]+$/i.test(id) || !cfg || typeof cfg !== 'object') return;
+        const baseDecl = [];
+        if (cfg.textAlign === 'left' || cfg.textAlign === 'center' || cfg.textAlign === 'right') {
+          baseDecl.push(`text-align: ${cfg.textAlign} !important;`);
+          const jc = cfg.textAlign === 'center' ? 'center' : (cfg.textAlign === 'right' ? 'flex-end' : 'flex-start');
+          baseDecl.push(`justify-content: ${jc};`);
+        }
+        if (typeof cfg.fontSizeScale === 'number' && cfg.fontSizeScale !== 100) {
+          const factor = Math.max(0.6, Math.min(1.6, cfg.fontSizeScale / 100));
+          if (id === 'hero-title') {
+            baseDecl.push(`font-size: calc(clamp(1.35rem, 6.5vw, 4.5rem) * ${factor.toFixed(2)}) !important;`);
+          } else {
+            baseDecl.push(`zoom: ${factor.toFixed(2)};`);
+          }
+        }
+        if (typeof cfg.lineHeight === 'number' && cfg.lineHeight > 0) {
+          baseDecl.push(`line-height: ${Math.max(0.8, Math.min(2.5, cfg.lineHeight))} !important;`);
+        }
+        if (typeof cfg.letterSpacing === 'number' && cfg.letterSpacing !== 0) {
+          baseDecl.push(`letter-spacing: ${Math.max(-4, Math.min(12, cfg.letterSpacing))}px !important;`);
+        }
+        if (typeof cfg.paddingY === 'number') {
+          const py = Math.max(0, Math.min(180, Math.round(cfg.paddingY)));
+          baseDecl.push(`padding-top: ${py}px !important; padding-bottom: ${py}px !important;`);
+        }
+        if (typeof cfg.marginTop === 'number') {
+          const mt = Math.max(-64, Math.min(160, Math.round(cfg.marginTop)));
+          baseDecl.push(`margin-top: ${mt}px !important;`);
+        }
+        if (typeof cfg.gap === 'number' && cfg.gap >= 0) {
+          const g = Math.max(0, Math.min(80, Math.round(cfg.gap)));
+          baseDecl.push(`gap: ${g}px !important;`);
+        }
+        if (baseDecl.length > 0) {
+          rules.push(`[data-edit-id="${id}"] { ${baseDecl.join(' ')} }`);
+        }
+        if (typeof cfg.gridCols === 'number' && cfg.gridCols >= 1 && cfg.gridCols <= 4) {
+          const cols = Math.round(cfg.gridCols);
+          rules.push(`@media (min-width: 768px) { [data-edit-id="${id}"] { grid-template-columns: repeat(${cols}, minmax(0, 1fr)) !important; } }`);
+        }
+        const ox = Number(cfg.offsetX) || 0;
+        const oy = Number(cfg.offsetY) || 0;
+        if (ox !== 0 || oy !== 0) {
+          rules.push(`@media (min-width: 640px) { [data-edit-id="${id}"] { transform: translate(${Math.max(-240, Math.min(240, ox))}px, ${Math.max(-240, Math.min(240, oy))}px); } }`);
         }
       });
-      recalculateEstimate();
+      styleEl.textContent = rules.join('\n');
     }
 
-    function setEstPara(enabled) {
-      estimateState.paraData = enabled;
-      const btnNo = document.getElementById('btn-para-no');
-      const btnYes = document.getElementById('btn-para-yes');
-      if (enabled) {
-        btnYes.classList.add('bg-ink', 'text-lime', 'font-bold');
-        btnYes.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
-        btnNo.classList.remove('bg-ink', 'text-lime', 'font-bold');
-        btnNo.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
-      } else {
-        btnNo.classList.add('bg-ink', 'text-lime', 'font-bold');
-        btnNo.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
-        btnYes.classList.remove('bg-ink', 'text-lime', 'font-bold');
-        btnYes.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
+    function sanitizeSafeUrl(url, fallback) {
+      if (typeof url !== 'string') return fallback;
+      const trimmed = url.trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : fallback;
+    }
+
+    function formatPricingOptionCost(opt) {
+      if (opt.type === 'counter') {
+        const unitPrice = Number(opt.unitPrice) || 0;
+        const suffix = opt.priceSuffix ? ` <span class="text-xs font-normal text-sub">${escapeHtml(opt.priceSuffix)}</span>` : '';
+        return `＋¥${unitPrice.toLocaleString()}${suffix}`;
       }
+      if (opt.type === 'toggle') {
+        const price = Number(opt.price) || 0;
+        return `＋¥${price.toLocaleString()}`;
+      }
+      const choices = Array.isArray(opt.choices) ? opt.choices : [];
+      const positives = choices.map((c) => Number(c.price) || 0).filter((p) => p > 0);
+      const minPositive = positives.length > 0 ? Math.min(...positives) : 0;
+      const suffix = positives.length > 1 ? '〜' : '';
+      return `＋¥${minPositive.toLocaleString()}${suffix}`;
+    }
+
+    function applySiteConfig(rawConfig) {
+      const cfg = {
+        ...DEFAULT_SITE_CONFIG,
+        ...(rawConfig && typeof rawConfig === 'object' ? rawConfig : {}),
+        brand: { ...DEFAULT_SITE_CONFIG.brand, ...(rawConfig?.brand || {}) },
+        theme: { ...DEFAULT_SITE_CONFIG.theme, ...(rawConfig?.theme || {}) },
+        hero: { ...DEFAULT_SITE_CONFIG.hero, ...(rawConfig?.hero || {}) },
+      };
+      if (!Array.isArray(cfg.plans) || cfg.plans.length === 0) cfg.plans = DEFAULT_SITE_CONFIG.plans;
+      if (!Array.isArray(cfg.options)) cfg.options = DEFAULT_SITE_CONFIG.options;
+      if (!Array.isArray(cfg.specs)) cfg.specs = DEFAULT_SITE_CONFIG.specs;
+      if (!Array.isArray(cfg.includedItems)) cfg.includedItems = DEFAULT_SITE_CONFIG.includedItems;
+      if (!Array.isArray(cfg.exportRules)) cfg.exportRules = DEFAULT_SITE_CONFIG.exportRules;
+      if (!Array.isArray(cfg.workflowSteps)) cfg.workflowSteps = DEFAULT_SITE_CONFIG.workflowSteps;
+      if (!Array.isArray(cfg.terms)) cfg.terms = DEFAULT_SITE_CONFIG.terms;
+      currentSiteConfig = cfg;
+
+      applyThemeAndLayoutStyles(cfg);
+
+      // Brand updates
+      const b = cfg.brand;
+      const plans = cfg.plans;
+      const minPrice = plans.length > 0 ? Math.min(...plans.map((p) => Number(p.price) || 0)) : 0;
+      const minBadgeStr = `¥${minPrice.toLocaleString()}〜`;
+
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt('brand-initials', b.initials || 'KS');
+      const headerNameEl = document.getElementById('brand-header-name');
+      if (headerNameEl) {
+        const parts = String(b.studioName || '').split('//');
+        if (parts.length >= 2) {
+          headerNameEl.innerHTML = `${escapeHtml(parts[0].trim())} <span class="text-sub font-normal mx-0.5 sm:mx-1">//</span> ${escapeHtml(parts.slice(1).join('//').trim())}`;
+        } else {
+          headerNameEl.textContent = b.studioName;
+        }
+      }
+      const brandPrefix = String(b.studioName || '').split('//')[0].trim() || 'KITAGAWA-SUNAME';
+      setTxt('mobile-menu-brand', `${brandPrefix} // NAVIGATION`);
+      setTxt('brand-footer-name', b.studioName);
+      setTxt('brand-copyright', b.copyright);
+      setTxt('top-issue-label', b.issueLabel);
+      setTxt('top-format-spec', b.formatSpec);
+      setTxt('top-base-plan-badge', `${minBadgeStr} ALL-IN`);
+      setTxt('mobile-base-plan-text', `BASE ${minBadgeStr} ALL-IN`);
+
+      const safeXUrl = sanitizeSafeUrl(b.xUrl, 'https://x.com/kitagawasuname');
+      const dmXLink = document.getElementById('dm-x-link');
+      if (dmXLink) {
+        dmXLink.href = safeXUrl;
+        dmXLink.textContent = `X DM (${b.xHandle || '@kitagawasuname'}) ↗`;
+      }
+
+      const marqueeTrack = document.getElementById('top-marquee-track');
+      if (marqueeTrack) {
+        const items = Array.isArray(b.marqueeItems) && b.marqueeItems.length > 0 ? b.marqueeItems : DEFAULT_SITE_CONFIG.brand.marqueeItems;
+        const doubled = [...items, ...items];
+        marqueeTrack.innerHTML = doubled
+          .map((txt, idx) => `<span class="mx-6${idx % 2 === 1 ? ' text-paper' : ''}">${escapeHtml(txt)}</span>`)
+          .join('');
+      }
+
+      // Hero updates
+      const h = cfg.hero;
+      setTxt('hero-badge-primary', h.badgePrimary);
+      setTxt('hero-badge-secondary', h.badgeSecondary);
+      setTxt('hero-shadow-0', h.line1);
+      setTxt('hero-shadow-1', h.line2);
+      setTxt('hero-shadow-3', h.line3Highlight);
+      setTxt('hero-shadow-4', h.line4);
+      HERO_TYPEWRITER_SEGMENTS[0].text = h.line1 || '';
+      HERO_TYPEWRITER_SEGMENTS[1].text = `${h.line2 || ''} `;
+      HERO_TYPEWRITER_SEGMENTS[3].text = h.line3Highlight || '';
+      HERO_TYPEWRITER_SEGMENTS[4].text = h.line4 || '';
+      if (IS_EDITOR_MODE) {
+        renderHeroStaticInstant();
+      }
+      const heroPlansInline = document.getElementById('hero-plans-inline');
+      if (heroPlansInline) {
+        heroPlansInline.innerHTML = plans
+          .map((p) => `<span class="inline-block">${escapeHtml(p.shortName || p.name)} ¥${(Number(p.price) || 0).toLocaleString()}</span>`)
+          .join(' <span class="text-sub font-normal mx-1">/</span> ');
+      }
+      setTxt('hero-sub-note', h.subNote || '');
+      setTxt('hero-cta-primary-text', h.ctaPrimary);
+      setTxt('hero-cta-secondary-text', h.ctaSecondary);
+
+      const topCardPricingDesc = document.getElementById('top-card-pricing-desc');
+      if (topCardPricingDesc) {
+        const planSummaryStr = plans.map((p) => `${p.shortName || p.name}¥${(Number(p.price) || 0).toLocaleString()}`).join(' / ');
+        topCardPricingDesc.textContent = `基本料金${minBadgeStr}（${planSummaryStr}）の全部入り${cfg.includedItems.length}項目、各種オプション、書き出し方法、納品までの${cfg.workflowSteps.length}ステップを掲載。`;
+      }
+
+      // Specs Grid (01 / TOP)
+      const specsGrid = document.getElementById('top-specs-grid');
+      if (specsGrid) {
+        specsGrid.innerHTML = cfg.specs.map((spec) => `
+          <div class="border-t-2 border-ink pt-6">
+            <div class="font-mono text-xs font-bold text-sub mb-3">${escapeHtml(spec.code)}</div>
+            <h3 class="font-jp font-black text-xl mb-3">${escapeHtml(spec.title)}</h3>
+            <p class="font-jp text-sm text-sub leading-relaxed">${escapeHtml(spec.description)}</p>
+          </div>
+        `).join('');
+      }
+
+      // 02 / PRICING: Plans
+      setTxt('pricing-plans-count-label', `（全${plans.length}種・1曲）`);
+      setTxt('pricing-min-price', minBadgeStr);
+      const pricingPlansGrid = document.getElementById('pricing-plans-grid');
+      if (pricingPlansGrid) {
+        pricingPlansGrid.innerHTML = plans.map((plan, idx) => {
+          const isFeatured = Boolean(plan.featured);
+          const cardClass = isFeatured
+            ? 'p-6 bg-pure border border-ink shadow-[4px_4px_0px_#0E0E0E] rounded-sm flex flex-col justify-between'
+            : 'p-6 bg-pure border border-ink rounded-sm flex flex-col justify-between';
+          const badgeHtml = plan.badge
+            ? `<span class="font-mono text-[10px] font-bold bg-lime border border-ink px-2 py-0.5 rounded-sm">${escapeHtml(plan.badge)}</span>`
+            : '';
+          return `
+            <div class="${cardClass}">
+              <div>
+                <div class="flex items-center justify-between min-h-[24px] mb-2">
+                  <span class="font-mono text-xs font-bold text-sub">${escapeHtml(plan.code || `PLAN 0${idx + 1}`)}</span>
+                  ${badgeHtml}
+                </div>
+                <h3 class="font-jp font-black text-lg mb-1.5">${escapeHtml(plan.name)}</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">${escapeHtml(plan.description)}</p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-ink font-mono font-extrabold text-2xl">
+                ¥${(Number(plan.price) || 0).toLocaleString()} <span class="text-xs font-normal text-sub">(税込)</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 02 / PRICING: Included Items
+      const includedList = document.getElementById('pricing-included-list');
+      if (includedList) {
+        includedList.innerHTML = cfg.includedItems.map((item, idx) => `
+          <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">${String(idx + 1).padStart(2, '0')}</span>
+              <span class="font-jp font-bold text-base">${escapeHtml(item.title)}</span>
+            </div>
+            <span class="font-jp text-sm text-sub">${escapeHtml(item.description)}</span>
+          </div>
+        `).join('');
+      }
+
+      // 02 / PRICING: Options
+      const activeOptions = cfg.options.filter((o) => o && o.enabled !== false);
+      const pricingOptionsGrid = document.getElementById('pricing-options-grid');
+      if (pricingOptionsGrid) {
+        pricingOptionsGrid.innerHTML = activeOptions.map((opt, idx) => `
+          <div class="border border-ink bg-paper p-7 rounded-sm flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-xs font-bold text-sub mb-2">${escapeHtml(opt.code || `OPTION ${String(idx + 1).padStart(2, '0')}`)}</div>
+              <h3 class="font-jp font-black text-lg mb-2">${escapeHtml(opt.name)}</h3>
+              <p class="font-jp text-sm text-sub leading-relaxed">${escapeHtml(opt.pricingDescription || opt.simulatorSubtitle || '')}</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-ink font-mono font-extrabold text-2xl">
+              ${formatPricingOptionCost(opt)}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 02 / PRICING: Export Rules
+      const exportGrid = document.getElementById('pricing-export-grid');
+      if (exportGrid) {
+        exportGrid.innerHTML = cfg.exportRules.map((rule) => {
+          const wideClass = rule.wide ? ' sm:col-span-2' : '';
+          const bgClass = rule.highlight ? ' bg-lime/20' : ' bg-pure';
+          const codeColor = rule.highlight ? 'text-ink' : 'text-sub';
+          return `
+            <div class="p-5${bgClass} border border-ink rounded-sm${wideClass}">
+              <div class="font-mono text-xs font-bold ${codeColor}">${escapeHtml(rule.code)}</div>
+              <div class="font-jp font-bold text-base mt-1">${escapeHtml(rule.title)}</div>
+              <p class="font-jp text-xs text-sub mt-1.5">${escapeHtml(rule.description)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 02 / PRICING: Workflow Steps
+      const stepsGrid = document.getElementById('pricing-steps-grid');
+      if (stepsGrid) {
+        stepsGrid.innerHTML = cfg.workflowSteps.map((st) => {
+          const badgeCls = st.style === 'lime'
+            ? 'bg-lime text-ink'
+            : (st.style === 'ink' ? 'bg-ink text-lime' : 'bg-paper text-ink');
+          return `
+            <div class="p-6 bg-pure border border-ink rounded-sm">
+              <div class="font-mono text-xs font-bold ${badgeCls} inline-block px-2 py-0.5 border border-ink mb-3">${escapeHtml(st.stepLabel)}</div>
+              <h3 class="font-jp font-bold text-base mb-2">${escapeHtml(st.title)}</h3>
+              <p class="font-jp text-xs text-sub leading-relaxed">${escapeHtml(st.description)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Terms (Sync both PRICING & ESTIMATE)
+      const termsHtml = cfg.terms.map((t) => `<li>${escapeHtml(t)}</li>`).join('');
+      const pricingTermsList = document.getElementById('pricing-terms-list');
+      if (pricingTermsList) pricingTermsList.innerHTML = termsHtml;
+      const estimateTermsList = document.getElementById('estimate-terms-list');
+      if (estimateTermsList) estimateTermsList.innerHTML = termsHtml;
+
+      // 03 / ESTIMATE: Render Plan Buttons & Dynamic Options
+      if (!plans.some((p) => p.id === estimateState.planId)) {
+        estimateState.planId = plans[0].id;
+      }
+      renderEstPlanButtons(plans);
+      reconcileOptionValues(activeOptions);
+      renderEstDynamicOptions(activeOptions);
+      recalculateEstimate();
+
+      // Custom HTML Slots per page
+      renderCustomHtmlSlots(Array.isArray(cfg.customBlocks) ? cfg.customBlocks : []);
+    }
+
+    function sanitizeCustomBlockHtml(raw) {
+      return String(raw || '').replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '');
+    }
+
+    function renderCustomHtmlSlots(blocks) {
+      ['top', 'pricing', 'estimate'].forEach((pageId) => {
+        const slot = document.getElementById(`custom-html-slot-${pageId}`);
+        if (!slot) return;
+        const pageBlocks = blocks.filter((b) => b && b.enabled !== false && b.page === pageId && String(b.html || '').trim());
+        if (pageBlocks.length === 0) {
+          slot.innerHTML = '';
+          slot.classList.add('hidden');
+        } else {
+          slot.innerHTML = pageBlocks
+            .map((b) => `<div class="custom-html-block-item">${sanitizeCustomBlockHtml(b.html)}</div>`)
+            .join('');
+          slot.classList.remove('hidden');
+        }
+      });
+    }
+
+    function reconcileOptionValues(activeOptions) {
+      const nextVals = {};
+      activeOptions.forEach((opt) => {
+        const prev = estimateState.optionValues[opt.id];
+        if (opt.type === 'counter') {
+          const min = Number.isFinite(Number(opt.min)) ? Number(opt.min) : 0;
+          const max = Number.isFinite(Number(opt.max)) ? Number(opt.max) : Math.max(min, 3);
+          const num = Number(prev);
+          nextVals[opt.id] = Number.isFinite(num) && num >= min && num <= max ? num : min;
+        } else if (opt.type === 'toggle') {
+          nextVals[opt.id] = Boolean(prev);
+        } else if (opt.type === 'select') {
+          const choices = Array.isArray(opt.choices) ? opt.choices : [];
+          const found = choices.some((c) => c.id === prev);
+          nextVals[opt.id] = found ? prev : (choices[0]?.id || '');
+        }
+      });
+      estimateState.optionValues = nextVals;
+    }
+
+    function renderEstPlanButtons(plans) {
+      const container = document.getElementById('est-plans-buttons');
+      if (!container) return;
+      container.innerHTML = plans.map((plan) => {
+        const isActive = plan.id === estimateState.planId;
+        const btnCls = isActive
+          ? 'bg-ink text-lime font-bold'
+          : 'bg-paper text-ink hover:bg-silver';
+        return `
+          <button type="button" data-est-plan="${escapeHtml(plan.id)}"
+            class="est-plan-btn py-2.5 px-2 border border-ink ${btnCls} rounded-sm">
+            ${escapeHtml(plan.shortName || plan.name)} <span class="block mt-0.5">(¥${(Number(plan.price) || 0).toLocaleString()})</span>
+          </button>
+        `;
+      }).join('');
+      container.querySelectorAll('.est-plan-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setEstPlan(btn.getAttribute('data-est-plan'));
+        });
+      });
+    }
+
+    function renderEstDynamicOptions(activeOptions) {
+      const container = document.getElementById('est-dynamic-options');
+      if (!container) return;
+      container.innerHTML = activeOptions.map((opt) => {
+        const safeId = escapeHtml(opt.id);
+        let controlsHtml = '';
+        if (opt.type === 'counter') {
+          const min = Number.isFinite(Number(opt.min)) ? Number(opt.min) : 0;
+          const max = Number.isFinite(Number(opt.max)) ? Math.max(min, Number(opt.max)) : 3;
+          const unitPrice = Number(opt.unitPrice) || 0;
+          const unitLabel = opt.unitLabel || '';
+          const curVal = Number(estimateState.optionValues[opt.id] ?? min);
+          const btns = [];
+          for (let v = min; v <= max; v++) {
+            const isSel = v === curVal;
+            const cls = isSel ? 'bg-ink text-lime font-bold' : 'bg-paper text-ink hover:bg-silver';
+            const delta = Math.max(0, v - min) * unitPrice;
+            const label = v === min
+              ? (opt.zeroLabel || `${v}${unitLabel} (¥0)`)
+              : `+${v}${unitLabel} (+¥${delta.toLocaleString()})`;
+            btns.push(`
+              <button type="button" data-opt-id="${safeId}" data-opt-val="${v}"
+                class="est-dyn-btn py-2.5 px-2 border border-ink ${cls} rounded-sm">
+                ${escapeHtml(label)}
+              </button>
+            `);
+          }
+          controlsHtml = `<div class="grid grid-cols-2 gap-2 font-mono text-xs">${btns.join('')}</div>`;
+        } else if (opt.type === 'toggle') {
+          const cur = Boolean(estimateState.optionValues[opt.id]);
+          const price = Number(opt.price) || 0;
+          const offCls = !cur ? 'bg-ink text-lime font-bold' : 'bg-paper text-ink hover:bg-silver';
+          const onCls = cur ? 'bg-ink text-lime font-bold' : 'bg-paper text-ink hover:bg-silver';
+          controlsHtml = `
+            <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+              <button type="button" data-opt-id="${safeId}" data-opt-val="false"
+                class="est-dyn-btn py-2.5 px-3 border border-ink ${offCls} rounded-sm">
+                ${escapeHtml(opt.offLabel || 'なし (¥0)')}
+              </button>
+              <button type="button" data-opt-id="${safeId}" data-opt-val="true"
+                class="est-dyn-btn py-2.5 px-3 border border-ink ${onCls} rounded-sm">
+                ${escapeHtml(opt.onLabel || `あり (+¥${price.toLocaleString()})`)}
+              </button>
+            </div>
+          `;
+        } else {
+          const choices = Array.isArray(opt.choices) ? opt.choices : [];
+          const curId = estimateState.optionValues[opt.id];
+          const colsClass = choices.length === 2 ? 'sm:grid-cols-2' : (choices.length >= 3 ? 'sm:grid-cols-3' : '');
+          controlsHtml = `
+            <div class="grid grid-cols-1 ${colsClass} gap-2 font-mono text-xs">
+              ${choices.map((c) => {
+                const isSel = c.id === curId;
+                const cls = isSel ? 'bg-ink text-lime font-bold' : 'bg-paper text-ink hover:bg-silver';
+                const p = Number(c.price) || 0;
+                const pStr = p > 0 ? `+¥${p.toLocaleString()}` : '¥0';
+                return `
+                  <button type="button" data-opt-id="${safeId}" data-opt-val="${escapeHtml(c.id)}"
+                    class="est-dyn-btn py-2.5 px-2 border border-ink ${cls} rounded-sm">
+                    ${escapeHtml(c.label)} <span class="inline-block whitespace-nowrap">(${pStr})</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="p-5 bg-pure border border-ink rounded-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <div class="font-bold text-base">${escapeHtml(opt.simulatorTitle || opt.name)}</div>
+                <div class="text-xs text-sub">${escapeHtml(opt.simulatorSubtitle || opt.pricingDescription || '')}</div>
+              </div>
+              <span id="est-opt-price-${safeId}" class="font-mono font-bold text-sm text-ink">¥0</span>
+            </div>
+            ${controlsHtml}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.est-dyn-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setDynamicOptionValue(btn.getAttribute('data-opt-id'), btn.getAttribute('data-opt-val'));
+        });
+      });
+    }
+
+    function setEstPlan(planId) {
+      estimateState.planId = planId;
+      renderEstPlanButtons(currentSiteConfig.plans || []);
       recalculateEstimate();
     }
 
-    function setEstExpress(cost) {
-      estimateState.expressCost = cost;
-      document.querySelectorAll('.est-exp-btn').forEach((btn) => {
-        const val = parseInt(btn.getAttribute('data-est-exp'), 10);
-        if (val === cost) {
-          btn.classList.add('bg-ink', 'text-lime', 'font-bold');
-          btn.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
-        } else {
-          btn.classList.remove('bg-ink', 'text-lime', 'font-bold');
-          btn.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
-        }
-      });
+    function setDynamicOptionValue(optId, rawVal) {
+      const opt = (currentSiteConfig.options || []).find((o) => o.id === optId);
+      if (!opt) return;
+      if (opt.type === 'counter') {
+        estimateState.optionValues[optId] = parseInt(rawVal, 10) || 0;
+      } else if (opt.type === 'toggle') {
+        estimateState.optionValues[optId] = rawVal === 'true';
+      } else {
+        estimateState.optionValues[optId] = rawVal;
+      }
+      renderEstDynamicOptions((currentSiteConfig.options || []).filter((o) => o && o.enabled !== false));
       recalculateEstimate();
+    }
+
+    function computeEstimateSummary() {
+      const plans = currentSiteConfig.plans || [];
+      const plan = plans.find((p) => p.id === estimateState.planId) || plans[0] || { id: 'default', name: '基本プラン', shortName: '基本プラン', price: 0 };
+      const basePrice = Number(plan.price) || 0;
+      let total = basePrice;
+
+      const selectedOptions = [];
+      const breakdownParts = [`${plan.shortName || plan.name} ¥${basePrice.toLocaleString()}`];
+      const optionCostsById = {};
+
+      (currentSiteConfig.options || [])
+        .filter((o) => o && o.enabled !== false)
+        .forEach((opt) => {
+          const val = estimateState.optionValues[opt.id];
+          let cost = 0;
+          let displayText = '';
+
+          if (opt.type === 'counter') {
+            const min = Number.isFinite(Number(opt.min)) ? Number(opt.min) : 0;
+            const count = Number.isFinite(Number(val)) ? Number(val) : min;
+            const deltaCount = Math.max(0, count - min);
+            cost = deltaCount * (Number(opt.unitPrice) || 0);
+            if (deltaCount > 0) {
+              const unit = opt.unitLabel || '';
+              displayText = `${opt.name}（+${deltaCount}${unit}）`;
+              breakdownParts.push(`${opt.name}(+${deltaCount}${unit}) ¥${cost.toLocaleString()}`);
+            }
+          } else if (opt.type === 'toggle') {
+            if (val === true) {
+              cost = Number(opt.price) || 0;
+              displayText = opt.name;
+              breakdownParts.push(`${opt.name} ¥${cost.toLocaleString()}`);
+            }
+          } else if (opt.type === 'select') {
+            const choices = Array.isArray(opt.choices) ? opt.choices : [];
+            const chosen = choices.find((c) => c.id === val) || choices[0];
+            if (chosen) {
+              cost = Number(chosen.price) || 0;
+              if (cost > 0) {
+                displayText = `${opt.name}（${chosen.label}）`;
+                breakdownParts.push(`${opt.name}(${chosen.label}) ¥${cost.toLocaleString()}`);
+              }
+            }
+          }
+
+          optionCostsById[opt.id] = cost;
+          total += cost;
+          if (displayText) selectedOptions.push(displayText);
+        });
+
+      const optText = selectedOptions.length > 0 ? selectedOptions.join(' ／ ') : 'なし';
+      const planText = `${plan.name}（¥${basePrice.toLocaleString()}）`;
+      return { total, plan, basePrice, optionCostsById, selectedOptions, breakdownParts, optText, planText };
     }
 
     function toggleEstKeyInput() {
@@ -3070,27 +3684,21 @@
     }
 
     function recalculateEstimate() {
-      const collabCost = estimateState.collabAdd * 8000;
-      const paraCost = estimateState.paraData ? 3000 : 0;
-      const expCost = estimateState.expressCost;
-      const total = estimateState.basePrice + collabCost + paraCost + expCost;
+      const summary = computeEstimateSummary();
 
-      document.getElementById('est-base-price').textContent =
-        `¥${estimateState.basePrice.toLocaleString()}`;
-      document.getElementById('est-collab-price').textContent =
-        collabCost > 0 ? `+¥${collabCost.toLocaleString()}` : '¥0';
-      document.getElementById('est-para-price').textContent =
-        paraCost > 0 ? '+¥3,000' : '¥0';
-      document.getElementById('est-express-price').textContent =
-        expCost > 0 ? `+¥${expCost.toLocaleString()}` : '¥0';
+      const basePriceEl = document.getElementById('est-base-price');
+      if (basePriceEl) basePriceEl.textContent = `¥${summary.basePrice.toLocaleString()}`;
 
-      document.getElementById('est-total-amount').textContent = `¥${total.toLocaleString()}`;
+      Object.entries(summary.optionCostsById).forEach(([optId, cost]) => {
+        const el = document.getElementById(`est-opt-price-${optId}`);
+        if (el) el.textContent = cost > 0 ? `+¥${cost.toLocaleString()}` : '¥0';
+      });
 
-      const parts = [`${estimateState.planLabel} ¥${estimateState.basePrice.toLocaleString()}`];
-      if (collabCost > 0) parts.push(`コラボ(+${estimateState.collabAdd}名) ¥${collabCost.toLocaleString()}`);
-      if (paraCost > 0) parts.push('パラデータ納品 ¥3,000');
-      if (expCost > 0) parts.push(`特急納品 ¥${expCost.toLocaleString()}`);
-      document.getElementById('est-breakdown-text').textContent = parts.join(' ＋ ');
+      const totalEl = document.getElementById('est-total-amount');
+      if (totalEl) totalEl.textContent = `¥${summary.total.toLocaleString()}`;
+
+      const breakdownEl = document.getElementById('est-breakdown-text');
+      if (breakdownEl) breakdownEl.textContent = summary.breakdownParts.join(' ＋ ');
 
       syncTemplateOutput();
     }
@@ -3111,18 +3719,10 @@
         ? `あり（${keyVal || '+● / -●'}）※無料対応`
         : 'なし（原曲キー）';
 
-      const collabCost = estimateState.collabAdd * 8000;
-      const paraCost = estimateState.paraData ? 3000 : 0;
-      const expCost = estimateState.expressCost;
-      const total = estimateState.basePrice + collabCost + paraCost + expCost;
-
-      const optArr = [];
-      if (estimateState.collabAdd > 0) optArr.push(`コラボ・複数人歌唱（+${estimateState.collabAdd}名）`);
-      if (estimateState.paraData) optArr.push('パラデータ納品');
-      if (expCost === 3000) optArr.push('特急納品（72時間以内）');
-      if (expCost === 6000) optArr.push('特急納品（24時間以内）');
-      const optText = optArr.length > 0 ? optArr.join(' ／ ') : 'なし';
-      const planText = `${estimateState.planLabel}（¥${estimateState.basePrice.toLocaleString()}）`;
+      const summary = computeEstimateSummary();
+      const total = summary.total;
+      const optText = summary.optText;
+      const planText = summary.planText;
 
       const attachedInfo = attachedAudioFiles.length > 0
         ? `${attachedAudioFiles.length}ファイル選択済（${attachedAudioFiles.map((f) => f.name).join(', ')}）`
@@ -3160,16 +3760,260 @@ ${notes}`;
     }
 
     // =========================================================================
+    // 4.5. VISUAL STUDIO EDITOR BRIDGE (?editor=1)
+    // =========================================================================
+    function initEditorBridge() {
+      if (!IS_EDITOR_MODE) return;
+
+      const uiState = {
+        selectMode: true,
+        gridSize: 0,
+        showColumns: false,
+        snapToGrid: true,
+        selectedId: null,
+        hoveredId: null,
+      };
+
+      const overlayRoot = document.createElement('div');
+      overlayRoot.id = 'editor-canvas-overlay';
+      overlayRoot.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9990;';
+
+      const gridLayer = document.createElement('div');
+      gridLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;display:none;';
+
+      const colsLayer = document.createElement('div');
+      colsLayer.style.cssText = 'position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1400px;padding:0 16px;display:none;pointer-events:none;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;';
+      for (let i = 0; i < 12; i++) {
+        const col = document.createElement('div');
+        col.style.cssText = 'height:100%;background:rgba(239,68,68,0.06);border-left:1px dashed rgba(239,68,68,0.28);border-right:1px dashed rgba(239,68,68,0.28);';
+        colsLayer.appendChild(col);
+      }
+
+      const hoverBox = document.createElement('div');
+      hoverBox.style.cssText = 'position:fixed;border:1.5px dashed #3B82F6;background:rgba(59,130,246,0.06);pointer-events:none;display:none;z-index:9991;';
+      const hoverLabel = document.createElement('div');
+      hoverLabel.style.cssText = 'position:absolute;top:-20px;left:-1px;background:#3B82F6;color:#fff;font-family:monospace;font-size:10px;font-weight:700;padding:1px 6px;border-radius:2px;white-space:nowrap;';
+      hoverBox.appendChild(hoverLabel);
+
+      const selectBox = document.createElement('div');
+      selectBox.style.cssText = 'position:fixed;border:2px solid #2563EB;pointer-events:none;display:none;z-index:9992;box-shadow:0 0 0 1px rgba(255,255,255,0.8);';
+
+      const dragHandle = document.createElement('button');
+      dragHandle.type = 'button';
+      dragHandle.textContent = '✥ ドラッグで位置調整';
+      dragHandle.style.cssText = 'position:absolute;top:-26px;left:-2px;height:22px;padding:0 8px;background:#2563EB;color:#fff;border:none;border-radius:3px 3px 0 0;font-family:sans-serif;font-size:11px;font-weight:700;cursor:move;pointer-events:auto;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);';
+      selectBox.appendChild(dragHandle);
+
+      const cornerDots = [
+        'top:-4px;left:-4px;', 'top:-4px;right:-4px;',
+        'bottom:-4px;left:-4px;', 'bottom:-4px;right:-4px;'
+      ];
+      cornerDots.forEach((pos) => {
+        const dot = document.createElement('span');
+        dot.style.cssText = `position:absolute;${pos}width:7px;height:7px;background:#fff;border:2px solid #2563EB;border-radius:1px;`;
+        selectBox.appendChild(dot);
+      });
+
+      overlayRoot.appendChild(gridLayer);
+      overlayRoot.appendChild(colsLayer);
+      overlayRoot.appendChild(hoverBox);
+      overlayRoot.appendChild(selectBox);
+      document.body.appendChild(overlayRoot);
+
+      function updateGridVisuals() {
+        if (uiState.gridSize > 0) {
+          const g = uiState.gridSize;
+          gridLayer.style.display = 'block';
+          gridLayer.style.backgroundImage = `linear-gradient(to right, rgba(37,99,235,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(37,99,235,0.16) 1px, transparent 1px)`;
+          gridLayer.style.backgroundSize = `${g}px ${g}px`;
+        } else {
+          gridLayer.style.display = 'none';
+        }
+        colsLayer.style.display = uiState.showColumns ? 'grid' : 'none';
+      }
+
+      function syncOverlayPositions() {
+        if (!uiState.selectMode) {
+          hoverBox.style.display = 'none';
+          selectBox.style.display = 'none';
+          return;
+        }
+        if (uiState.hoveredId && uiState.hoveredId !== uiState.selectedId) {
+          const hEl = document.querySelector(`[data-edit-id="${uiState.hoveredId}"]`);
+          if (hEl) {
+            const r = hEl.getBoundingClientRect();
+            hoverBox.style.display = 'block';
+            hoverBox.style.left = `${r.left}px`;
+            hoverBox.style.top = `${r.top}px`;
+            hoverBox.style.width = `${r.width}px`;
+            hoverBox.style.height = `${r.height}px`;
+            hoverLabel.textContent = `${uiState.hoveredId} (${Math.round(r.width)}×${Math.round(r.height)})`;
+          } else {
+            hoverBox.style.display = 'none';
+          }
+        } else {
+          hoverBox.style.display = 'none';
+        }
+
+        if (uiState.selectedId) {
+          const sEl = document.querySelector(`[data-edit-id="${uiState.selectedId}"]`);
+          if (sEl && sEl.offsetParent !== null) {
+            const r = sEl.getBoundingClientRect();
+            selectBox.style.display = 'block';
+            selectBox.style.left = `${r.left}px`;
+            selectBox.style.top = `${r.top}px`;
+            selectBox.style.width = `${r.width}px`;
+            selectBox.style.height = `${r.height}px`;
+            dragHandle.style.top = r.top < 30 ? '2px' : '-24px';
+          } else {
+            selectBox.style.display = 'none';
+          }
+        } else {
+          selectBox.style.display = 'none';
+        }
+      }
+
+      window.addEventListener('scroll', syncOverlayPositions, { passive: true });
+      window.addEventListener('resize', syncOverlayPositions, { passive: true });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!uiState.selectMode) return;
+        const target = e.target?.closest ? e.target.closest('[data-edit-id]') : null;
+        const nextId = target ? target.getAttribute('data-edit-id') : null;
+        if (nextId !== uiState.hoveredId) {
+          uiState.hoveredId = nextId;
+          syncOverlayPositions();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!uiState.selectMode) return;
+        if (e.target === dragHandle) return;
+        const target = e.target?.closest ? e.target.closest('[data-edit-id]') : null;
+        if (target) {
+          e.preventDefault();
+          e.stopPropagation();
+          const editId = target.getAttribute('data-edit-id');
+          uiState.selectedId = editId;
+          syncOverlayPositions();
+          window.parent.postMessage({ type: 'ELEMENT_SELECTED', editId }, '*');
+        }
+      }, true);
+
+      let dragCtx = null;
+      dragHandle.addEventListener('mousedown', (e) => {
+        if (!uiState.selectedId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const curLayout = (currentSiteConfig.layout && currentSiteConfig.layout[uiState.selectedId]) || {};
+        dragCtx = {
+          editId: uiState.selectedId,
+          startX: e.clientX,
+          startY: e.clientY,
+          baseOX: Number(curLayout.offsetX) || 0,
+          baseOY: Number(curLayout.offsetY) || 0,
+          lastOX: Number(curLayout.offsetX) || 0,
+          lastOY: Number(curLayout.offsetY) || 0,
+        };
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragCtx) return;
+        const dx = e.clientX - dragCtx.startX;
+        const dy = e.clientY - dragCtx.startY;
+        const step = uiState.snapToGrid ? 8 : 1;
+        const nextOX = Math.max(-240, Math.min(240, Math.round((dragCtx.baseOX + dx) / step) * step));
+        const nextOY = Math.max(-240, Math.min(240, Math.round((dragCtx.baseOY + dy) / step) * step));
+        if (nextOX !== dragCtx.lastOX || nextOY !== dragCtx.lastOY) {
+          dragCtx.lastOX = nextOX;
+          dragCtx.lastOY = nextOY;
+          if (!currentSiteConfig.layout) currentSiteConfig.layout = {};
+          currentSiteConfig.layout[dragCtx.editId] = {
+            ...(currentSiteConfig.layout[dragCtx.editId] || {}),
+            offsetX: nextOX,
+            offsetY: nextOY,
+          };
+          applyThemeAndLayoutStyles(currentSiteConfig);
+          syncOverlayPositions();
+          window.parent.postMessage({
+            type: 'ELEMENT_OFFSET_DRAG',
+            editId: dragCtx.editId,
+            offsetX: nextOX,
+            offsetY: nextOY,
+          }, '*');
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!dragCtx) return;
+        window.parent.postMessage({
+          type: 'ELEMENT_OFFSET_COMMIT',
+          editId: dragCtx.editId,
+          offsetX: dragCtx.lastOX,
+          offsetY: dragCtx.lastOY,
+        }, '*');
+        dragCtx = null;
+      });
+
+      window.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'APPLY_CONFIG' && msg.config) {
+          applySiteConfig(msg.config);
+          requestAnimationFrame(syncOverlayPositions);
+        } else if (msg.type === 'NAVIGATE_PAGE' && msg.page) {
+          navigateTo(msg.page, false);
+          requestAnimationFrame(syncOverlayPositions);
+        } else if (msg.type === 'SET_EDITOR_UI') {
+          if (typeof msg.selectMode === 'boolean') uiState.selectMode = msg.selectMode;
+          if (typeof msg.gridSize === 'number') uiState.gridSize = msg.gridSize;
+          if (typeof msg.showColumns === 'boolean') uiState.showColumns = msg.showColumns;
+          if (typeof msg.snapToGrid === 'boolean') uiState.snapToGrid = msg.snapToGrid;
+          if (msg.selectedId !== undefined) {
+            uiState.selectedId = msg.selectedId;
+            if (msg.scrollIntoView && msg.selectedId) {
+              const target = document.querySelector(`[data-edit-id="${msg.selectedId}"]`);
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+          updateGridVisuals();
+          requestAnimationFrame(syncOverlayPositions);
+        }
+      });
+
+      window.parent.postMessage({ type: 'PREVIEW_READY' }, '*');
+    }
+
+    async function loadExternalSiteConfig() {
+      if (window.location.protocol === 'file:') {
+        applySiteConfig(DEFAULT_SITE_CONFIG);
+        return;
+      }
+      try {
+        const res = await fetch('./site-config.json', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          applySiteConfig(json);
+          return;
+        }
+      } catch {
+        // Fallback to inline defaults
+      }
+      applySiteConfig(DEFAULT_SITE_CONFIG);
+    }
+
+    // =========================================================================
     // 5. INITIALIZATION
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       initAudioDropzone();
-      recalculateEstimate();
+      await loadExternalSiteConfig();
       startCompareVisualizer();
       fetchCommissionStatus();
 
       const initialHash = window.location.hash.replace('#', '');
       navigateTo(VALID_PAGES.includes(initialHash) ? initialHash : 'top', false);
+      initEditorBridge();
     });
   </script>
 </body>

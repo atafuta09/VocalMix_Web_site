@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KS STUDIO EDITOR // 料金・デザインビジュアル編集アプリ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #121215;
+      --bg-panel: #1b1b20;
+      --bg-card: #24242b;
+      --bg-input: #141418;
+      --border-ui: #32323c;
+      --text-main: #f4f4f6;
+      --text-sub: #a1a1aa;
+      --accent: #ccff00;
+      --accent-ink: #0e0e0e;
+      --blue: #3b82f6;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #141418; }
+    ::-webkit-scrollbar-thumb { background: #3f3f4a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #5a5a68; }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: 54px 1fr;
+      height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: #16161b;
+      border-bottom: 1px solid var(--border-ui);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 24px;
+      background: var(--border-ui);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border-ui);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: #6b7280; background: #2e2e37; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn.blue-active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      padding: 0 14px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #d8ff3b;
+      border-color: #d8ff3b;
+    }
+    .btn-sm { height: 24px; padding: 0 7px; font-size: 11px; }
+    .btn-danger { color: #fca5a5; border-color: #5c2828; }
+    .btn-danger:hover:not(:disabled) { background: #7f1d1d; color: #fff; border-color: #ef4444; }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-ui);
+      background: #222229;
+      color: var(--text-sub);
+    }
+    .status-pill.dirty { border-color: #f59e0b; color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
+    .status-pill.saved { border-color: #84cc16; color: var(--accent); background: rgba(204, 255, 0, 0.1); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr 310px;
+      height: calc(100vh - 54px);
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-left { border-right: 1px solid var(--border-ui); }
+    .panel-right { border-left: 1px solid var(--border-ui); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--border-ui);
+      background: #16161b;
+    }
+    .tab-btn {
+      padding: 10px 4px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(204, 255, 0, 0.05);
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      space-y: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 7px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 9px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border-ui);
+    }
+    .card-title {
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #141418;
+      border: 1px solid #3f3f4a;
+      color: var(--accent);
+    }
+
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-ui);
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 54px; line-height: 1.45; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border-ui);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-row input { width: auto; accent-color: var(--accent); }
+
+    /* Center Artboard */
+    .canvas-stage {
+      background: radial-gradient(circle at 1px 1px, #26262e 1px, transparent 0);
+      background-size: 20px 20px;
+      background-color: #101014;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .artboard-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1280px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .artboard-frame-wrap {
+      background: #fff;
+      border: 1px solid #3f3f4a;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      transform-origin: top center;
+      transition: width 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    iframe#preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #f5f5f3;
+    }
+
+    /* Accordion inside Guide tab */
+    details.acc {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 7px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    details.acc summary {
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      background: #292931;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    details.acc[open] summary { border-bottom: 1px solid var(--border-ui); color: var(--accent); }
+    .acc-body { padding: 10px; }
+
+    .sub-box {
+      background: #1a1a20;
+      border: 1px solid var(--border-ui);
+      border-radius: 5px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inspector-section {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-ui);
+    }
+    .inspector-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+    .slider-val { font-family: 'JetBrains Mono', monospace; color: var(--text-main); font-weight: 700; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .html-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(9, 9, 12, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      padding: 18px;
+    }
+    .html-modal.open { display: flex; }
+    .html-modal-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #16161b;
+      border: 1px solid #3f3f4a;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+    .html-modal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #1e1e25;
+      border-bottom: 1px solid var(--border-ui);
+    }
+    #raw-html-textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      border-radius: 0;
+      padding: 14px 16px;
+      background: #0d0d11;
+      color: #e4e4e7;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      tab-size: 2;
+      resize: none;
+      outline: none;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace { grid-template-columns: 310px 1fr 270px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP TOOLBAR -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <span class="font-mono" style="background:var(--accent);color:#0e0e0e;padding:3px 7px;border-radius:4px;font-weight:800;font-size:11px;">KS</span>
+        <strong style="font-size:13px;">STUDIO EDITOR</strong>
+        <span id="save-status-pill" class="status-pill">読込中...</span>
+      </div>
+
+      <div class="topbar-group">
+        <span style="font-size:11px;color:var(--text-sub);">表示ページ:</span>
+        <button type="button" class="btn page-switch-btn active" data-page="top">01 TOP</button>
+        <button type="button" class="btn page-switch-btn" data-page="pricing">02 PRICING</button>
+        <button type="button" class="btn page-switch-btn" data-page="estimate">03 ESTIMATE</button>
+
+        <div class="divider-v"></div>
+
+        <button type="button" class="btn device-btn active" data-width="1280" data-label="PC 1280px">PC</button>
+        <button type="button" class="btn device-btn" data-width="768" data-label="Tablet 768px">Tablet</button>
+        <button type="button" class="btn device-btn" data-width="375" data-label="Mobile 375px">Mobile</button>
+        <select id="zoom-select" style="width:76px;height:30px;padding:0 6px;">
+          <option value="0.7">70%</option>
+          <option value="0.85" selected>85%</option>
+          <option value="1">100%</option>
+        </select>
+
+        <div class="divider-v"></div>
+
+        <span style="font-size:11px;color:var(--text-sub);">グリッド:</span>
+        <select id="grid-size-select" style="width:72px;height:30px;padding:0 6px;">
+          <option value="0">OFF</option>
+          <option value="8" selected>8px</option>
+          <option value="16">16px</option>
+          <option value="24">24px</option>
+        </select>
+        <button type="button" id="toggle-cols-btn" class="btn">12列ガイド</button>
+        <button type="button" id="toggle-snap-btn" class="btn active">8pxスナップ</button>
+        <button type="button" id="toggle-select-mode-btn" class="btn blue-active">選択＆移動モード</button>
+      </div>
+
+      <div class="topbar-group">
+        <button type="button" id="undo-btn" class="btn" title="元に戻す (Ctrl+Z)" disabled>↩ 戻す</button>
+        <button type="button" id="redo-btn" class="btn" title="やり直す (Ctrl+Y)" disabled>↪ やり直し</button>
+        <div class="divider-v"></div>
+        <label class="btn" style="cursor:pointer;">
+          読込
+          <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" />
+        </label>
+        <button type="button" id="export-json-btn" class="btn">JSON書出</button>
+        <button type="button" id="save-btn" class="btn btn-primary">💾 保存 (Ctrl+S)</button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-PANE WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT PANEL: PRICING / OPTIONS / CONTENT -->
+      <aside class="panel panel-left">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="plans">プラン</button>
+          <button type="button" class="tab-btn" data-tab="options">オプション</button>
+          <button type="button" class="tab-btn" data-tab="guide">ガイド</button>
+          <button type="button" class="tab-btn" data-tab="theme">基本・色</button>
+          <button type="button" class="tab-btn" data-tab="html">HTML</button>
+        </div>
+        <div id="left-panel-body" class="panel-body"></div>
+      </aside>
+
+      <!-- CENTER ARTBOARD -->
+      <main class="canvas-stage" id="canvas-stage">
+        <div class="artboard-meta">
+          <span id="artboard-info-text">プレビュー: PC 1280px ／ ズーム 85%</span>
+          <span>💡 プレビュー上の要素をクリックして選択 → 上部の「✥ ドラッグで位置調整」で移動できます</span>
+        </div>
+        <div id="artboard-wrap" class="artboard-frame-wrap" style="width:1280px;height:960px;transform:scale(0.85);">
+          <iframe id="preview-frame" src="./index.html?editor=1" title="Site Visual Preview"></iframe>
+        </div>
+      </main>
+
+      <!-- RIGHT PANEL: CANVA/PHOTOSHOP LAYOUT & TYPOGRAPHY INSPECTOR -->
+      <aside class="panel panel-right">
+        <div style="padding:10px 12px;border-bottom:1px solid var(--border-ui);background:#16161b;display:flex;align-items:center;justify-content:space-between;">
+          <strong style="font-size:12px;">📐 レイアウト・グリッド調整</strong>
+          <button type="button" id="reset-all-layout-btn" class="btn btn-sm btn-danger">全位置リセット</button>
+        </div>
+        <div id="right-panel-body" class="panel-body" style="padding:0;"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="html-editor-modal" class="html-modal" aria-hidden="true">
+    <div class="html-modal-box">
+      <div class="html-modal-bar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="tag">DIRECT SOURCE</span>
+          <strong style="font-size:13px;">index.html 直接編集エディタ</strong>
+          <span id="html-editor-stats" class="font-mono" style="font-size:11px;color:var(--text-sub);">0 行</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <input type="text" id="html-search-input" placeholder="コード内検索 (例: PRICING)" style="width:200px;height:30px;" />
+          <button type="button" id="html-search-next-btn" class="btn">次を検索</button>
+          <div class="divider-v"></div>
+          <button type="button" id="html-reload-btn" class="btn">再読込</button>
+          <button type="button" id="html-restore-bak-btn" class="btn btn-danger" disabled>直前のバックアップ復元</button>
+          <button type="button" id="html-save-btn" class="btn btn-primary">💾 index.html 保存＆反映</button>
+          <button type="button" id="html-close-btn" class="btn">閉じる (ESC)</button>
+        </div>
+      </div>
+      <textarea id="raw-html-textarea" spellcheck="false" placeholder="index.html のソースコードを読み込み中..."></textarea>
+    </div>
+  </div>
+
+  <div id="editor-toast" class="toast">保存しました</div>
+
+  <script>
+    const EDITABLE_ELEMENTS = [
+      { id: 'hero-section', page: 'top', label: '01 TOP / ヒーロー全体余白', isGrid: false },
+      { id: 'hero-badges', page: 'top', label: '01 TOP / ヒーロー上部バッジ', isGrid: false },
+      { id: 'hero-title', page: 'top', label: '01 TOP / メインタイトル', isGrid: false },
+      { id: 'hero-pricing-summary', page: 'top', label: '01 TOP / 料金サマリー文字', isGrid: false },
+      { id: 'hero-cta', page: 'top', label: '01 TOP / ボタン群', isGrid: false },
+      { id: 'top-directory-grid', page: 'top', label: '01 TOP / ページ案内カード (Grid)', isGrid: true },
+      { id: 'top-specs-section', page: 'top', label: '01 TOP / 品質スペック全体余白', isGrid: false },
+      { id: 'top-specs-grid', page: 'top', label: '01 TOP / 品質スペック3列 (Grid)', isGrid: true },
+      { id: 'custom-slot-top', page: 'top', label: '01 TOP / カスタムHTML枠', isGrid: false },
+      { id: 'pricing-base-header', page: 'pricing', label: '02 PRICING / 基本料金ヘッダー', isGrid: false },
+      { id: 'pricing-plans-grid', page: 'pricing', label: '02 PRICING / 基本プランカード (Grid)', isGrid: true },
+      { id: 'pricing-included-list', page: 'pricing', label: '02 PRICING / 基本に含まれる項目', isGrid: false },
+      { id: 'pricing-options-grid', page: 'pricing', label: '02 PRICING / オプションカード (Grid)', isGrid: true },
+      { id: 'pricing-export-grid', page: 'pricing', label: '02 PRICING / 書き出しルール (Grid)', isGrid: true },
+      { id: 'pricing-steps-grid', page: 'pricing', label: '02 PRICING / 納品ステップ (Grid)', isGrid: true },
+      { id: 'pricing-terms-box', page: 'pricing', label: '02 PRICING / 注意事項ボックス', isGrid: false },
+      { id: 'custom-slot-pricing', page: 'pricing', label: '02 PRICING / カスタムHTML枠', isGrid: false },
+      { id: 'estimate-step1-header', page: 'estimate', label: '03 ESTIMATE / STEP 1 ヘッダー', isGrid: false },
+      { id: 'estimate-options-container', page: 'estimate', label: '03 ESTIMATE / 見積もりカード群', isGrid: false },
+      { id: 'estimate-total-card', page: 'estimate', label: '03 ESTIMATE / 合計金額黒ボックス', isGrid: false },
+      { id: 'estimate-step2-header', page: 'estimate', label: '03 ESTIMATE / STEP 2 ヘッダー', isGrid: false },
+      { id: 'estimate-terms-box', page: 'estimate', label: '03 ESTIMATE / 注意事項ボックス', isGrid: false },
+      { id: 'custom-slot-estimate', page: 'estimate', label: '03 ESTIMATE / カスタムHTML枠', isGrid: false },
+    ];
+
+    const DEFAULT_THEME = { accent: '#CCFF00', paper: '#F5F5F3', pure: '#FFFFFF', ink: '#0E0E0E', sub: '#555555' };
+
+    const state = {
+      config: null,
+      activeTab: 'plans',
+      activePage: 'top',
+      previewWidth: 1280,
+      previewLabel: 'PC 1280px',
+      zoom: 0.85,
+      gridSize: 8,
+      showColumns: false,
+      snapToGrid: true,
+      selectMode: true,
+      selectedEditId: 'hero-title',
+      dirty: false,
+      localServerAvailable: false,
+      history: [],
+      historyIndex: -1,
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('editor-toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function updateStatusPill() {
+      const pill = document.getElementById('save-status-pill');
+      if (state.dirty) {
+        pill.textContent = '未保存の変更あり';
+        pill.className = 'status-pill dirty';
+      } else {
+        pill.textContent = state.localServerAvailable ? '保存済み (ローカル同期)' : '読込済み (JSON書き出し可)';
+        pill.className = 'status-pill saved';
+      }
+    }
+
+    function pushHistory(snapshot) {
+      const cloned = JSON.stringify(snapshot);
+      if (state.historyIndex >= 0 && state.history[state.historyIndex] === cloned) return;
+      state.history = state.history.slice(0, state.historyIndex + 1);
+      state.history.push(cloned);
+      if (state.history.length > 50) state.history.shift();
+      state.historyIndex = state.history.length - 1;
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      document.getElementById('undo-btn').disabled = state.historyIndex <= 0;
+      document.getElementById('redo-btn').disabled = state.historyIndex >= state.history.length - 1;
+    }
+
+    let historyDebounce = null;
+    function commitChange(reRenderLeft = false, immediateHistory = false) {
+      state.dirty = true;
+      updateStatusPill();
+      sendConfigToPreview();
+      if (reRenderLeft) renderLeftPanel();
+      if (immediateHistory) {
+        clearTimeout(historyDebounce);
+        pushHistory(state.config);
+      } else {
+        clearTimeout(historyDebounce);
+        historyDebounce = setTimeout(() => pushHistory(state.config), 450);
+      }
+    }
+
+    function postToPreview(msg) {
+      const frame = document.getElementById('preview-frame');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(msg, '*');
+      }
+    }
+
+    function sendConfigToPreview() {
+      if (!state.config) return;
+      postToPreview({ type: 'APPLY_CONFIG', config: state.config });
+    }
+
+    function sendEditorUiToPreview(scrollIntoView = false) {
+      postToPreview({
+        type: 'SET_EDITOR_UI',
+        selectMode: state.selectMode,
+        gridSize: state.gridSize,
+        showColumns: state.showColumns,
+        snapToGrid: state.snapToGrid,
+        selectedId: state.selectedEditId,
+        scrollIntoView,
+      });
+    }
+
+    function updateArtboardGeometry() {
+      const stage = document.getElementById('canvas-stage');
+      const wrap = document.getElementById('artboard-wrap');
+      const availH = Math.max(500, stage.clientHeight - 70);
+      const unscaledH = Math.round(availH / state.zoom);
+      wrap.style.width = `${state.previewWidth}px`;
+      wrap.style.height = `${unscaledH}px`;
+      wrap.style.transform = `scale(${state.zoom})`;
+      wrap.style.marginBottom = `${Math.round(unscaledH * (state.zoom - 1))}px`;
+      document.getElementById('artboard-info-text').textContent =
+        `プレビュー: ${state.previewLabel} ／ ズーム ${Math.round(state.zoom * 100)}%`;
+    }
+
+    function setByPath(obj, pathStr, value) {
+      const parts = pathStr.split('.');
+      let cur = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (cur[parts[i]] === undefined) cur[parts[i]] = {};
+        cur = cur[parts[i]];
+      }
+      cur[parts[parts.length - 1]] = value;
+    }
+
+    function renderLeftPanel() {
+      if (!state.config) return;
+      const root = document.getElementById('left-panel-body');
+      const cfg = state.config;
+
+      if (state.activeTab === 'plans') {
+        const minP = cfg.plans.length > 0 ? Math.min(...cfg.plans.map((p) => Number(p.price) || 0)) : 0;
+        root.innerHTML = `
+          <div class="card" style="display:flex;align-items:center;justify-content:space-between;background:#1e2318;border-color:#4b5e22;">
+            <div>
+              <div style="font-size:11px;color:var(--text-sub);">サイト上の自動表示（最低料金）</div>
+              <strong class="font-mono" style="font-size:16px;color:var(--accent);">¥${minP.toLocaleString()}〜</strong>
+            </div>
+            <span class="tag">${cfg.plans.length} プラン公開中</span>
+          </div>
+          ${cfg.plans.map((p, idx) => `
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title"><span class="tag">${escapeHtml(p.code || `PLAN 0${idx + 1}`)}</span> ${escapeHtml(p.name)}</span>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-sm" data-act="move-plan" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" class="btn btn-sm" data-act="move-plan" data-idx="${idx}" data-dir="1" ${idx === cfg.plans.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-act="del-plan" data-idx="${idx}" ${cfg.plans.length <= 1 ? 'disabled' : ''}>削除</button>
+                </div>
+              </div>
+              <div class="row-2 field">
+                <div>
+                  <label>プラン名（料金表用）</label>
+                  <input type="text" data-bind="plans.${idx}.name" value="${escapeHtml(p.name)}" />
+                </div>
+                <div>
+                  <label>短縮名（ボタン・TOP用）</label>
+                  <input type="text" data-bind="plans.${idx}.shortName" value="${escapeHtml(p.shortName || p.name)}" />
+                </div>
+              </div>
+              <div class="row-2 field">
+                <div>
+                  <label>価格（円・税込）</label>
+                  <input type="number" step="500" min="0" data-bind-num="plans.${idx}.price" value="${Number(p.price) || 0}" />
+                </div>
+                <div>
+                  <label>バッジ（例: STANDARD）</label>
+                  <input type="text" data-bind="plans.${idx}.badge" value="${escapeHtml(p.badge || '')}" placeholder="空欄なら非表示" />
+                </div>
+              </div>
+              <div class="field">
+                <label>説明文</label>
+                <textarea data-bind="plans.${idx}.description">${escapeHtml(p.description || '')}</textarea>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" data-bind-bool="plans.${idx}.featured" ${p.featured ? 'checked' : ''} />
+                <span>おすすめ強調枠（影付きフレーム）にする</span>
+              </label>
+            </div>
+          `).join('')}
+          <button type="button" id="add-plan-btn" class="btn btn-primary" style="width:100%;height:36px;">+ 新しい基本プランを追加</button>
+        `;
+      } else if (state.activeTab === 'options') {
+        root.innerHTML = `
+          <div style="font-size:11px;color:var(--text-sub);margin-bottom:10px;line-height:1.5;">
+            ここで追加・変更したオプションは <strong style="color:#fff;">02 / PRICING</strong>・<strong style="color:#fff;">03 / 自動見積もり</strong>・<strong style="color:#fff;">Discord通知</strong> にすべて自動連動します。
+          </div>
+          ${cfg.options.map((opt, idx) => {
+            let typeFields = '';
+            if (opt.type === 'toggle') {
+              typeFields = `
+                <div class="field">
+                  <label>追加料金（円）</label>
+                  <input type="number" step="500" min="0" data-bind-num="options.${idx}.price" value="${Number(opt.price) || 0}" />
+                </div>
+                <div class="row-2 field">
+                  <div>
+                    <label>OFF ボタン文字</label>
+                    <input type="text" data-bind="options.${idx}.offLabel" value="${escapeHtml(opt.offLabel || 'なし (¥0)')}" />
+                  </div>
+                  <div>
+                    <label>ON ボタン文字</label>
+                    <input type="text" data-bind="options.${idx}.onLabel" value="${escapeHtml(opt.onLabel || '')}" />
+                  </div>
+                </div>
+              `;
+            } else if (opt.type === 'counter') {
+              typeFields = `
+                <div class="row-2 field">
+                  <div>
+                    <label>1単位あたり加算（円）</label>
+                    <input type="number" step="500" min="0" data-bind-num="options.${idx}.unitPrice" value="${Number(opt.unitPrice) || 0}" />
+                  </div>
+                  <div>
+                    <label>単位（例: 名 / 本）</label>
+                    <input type="text" data-bind="options.${idx}.unitLabel" value="${escapeHtml(opt.unitLabel || '')}" />
+                  </div>
+                </div>
+                <div class="row-2 field">
+                  <div>
+                    <label>最小値</label>
+                    <input type="number" min="0" data-bind-num="options.${idx}.min" value="${Number(opt.min) || 0}" />
+                  </div>
+                  <div>
+                    <label>最大値</label>
+                    <input type="number" min="1" max="10" data-bind-num="options.${idx}.max" value="${Number(opt.max) || 3}" />
+                  </div>
+                </div>
+                <div class="row-2 field">
+                  <div>
+                    <label>0の時のラベル</label>
+                    <input type="text" data-bind="options.${idx}.zeroLabel" value="${escapeHtml(opt.zeroLabel || '')}" />
+                  </div>
+                  <div>
+                    <label>料金表の単位補足</label>
+                    <input type="text" data-bind="options.${idx}.priceSuffix" value="${escapeHtml(opt.priceSuffix || '')}" />
+                  </div>
+                </div>
+              `;
+            } else {
+              const choices = Array.isArray(opt.choices) ? opt.choices : [];
+              typeFields = `
+                <div class="field">
+                  <label>選択肢一覧（ラベル / 加算金額）</label>
+                  ${choices.map((c, cIdx) => `
+                    <div class="sub-box" style="display:grid;grid-template-columns:1fr 90px 26px;gap:6px;align-items:center;">
+                      <input type="text" data-bind="options.${idx}.choices.${cIdx}.label" value="${escapeHtml(c.label)}" placeholder="選択肢名" />
+                      <input type="number" step="500" min="0" data-bind-num="options.${idx}.choices.${cIdx}.price" value="${Number(c.price) || 0}" />
+                      <button type="button" class="btn btn-sm btn-danger" style="padding:0;" data-act="del-choice" data-idx="${idx}" data-cidx="${cIdx}" ${choices.length <= 1 ? 'disabled' : ''}>×</button>
+                    </div>
+                  `).join('')}
+                  <button type="button" class="btn btn-sm" style="width:100%;" data-act="add-choice" data-idx="${idx}">+ 選択肢を追加</button>
+                </div>
+              `;
+            }
+
+            const typeLabelMap = { toggle: 'ON/OFF型', counter: '数量加算型', select: '選択肢型' };
+            return `
+              <div class="card" style="${opt.enabled === false ? 'opacity:0.6;' : ''}">
+                <div class="card-header">
+                  <span class="card-title">
+                    <span class="tag">${typeLabelMap[opt.type] || opt.type}</span>
+                    ${escapeHtml(opt.name)}
+                  </span>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn btn-sm" data-act="move-opt" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                    <button type="button" class="btn btn-sm" data-act="move-opt" data-idx="${idx}" data-dir="1" ${idx === cfg.options.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-act="del-opt" data-idx="${idx}">削除</button>
+                  </div>
+                </div>
+                <div class="row-2 field">
+                  <label class="checkbox-row">
+                    <input type="checkbox" data-bind-bool="options.${idx}.enabled" ${opt.enabled !== false ? 'checked' : ''} />
+                    <span>公開・有効にする</span>
+                  </label>
+                  <div>
+                    <input type="text" data-bind="options.${idx}.code" value="${escapeHtml(opt.code || '')}" placeholder="OPTION 01" />
+                  </div>
+                </div>
+                <div class="row-2 field">
+                  <div>
+                    <label>オプション名</label>
+                    <input type="text" data-bind="options.${idx}.name" value="${escapeHtml(opt.name)}" />
+                  </div>
+                  <div>
+                    <label>見積もり欄見出し</label>
+                    <input type="text" data-bind="options.${idx}.simulatorTitle" value="${escapeHtml(opt.simulatorTitle || opt.name)}" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>料金表（02 PRICING）の説明文</label>
+                  <textarea data-bind="options.${idx}.pricingDescription">${escapeHtml(opt.pricingDescription || '')}</textarea>
+                </div>
+                <div class="field">
+                  <label>自動見積もり欄の補足文</label>
+                  <input type="text" data-bind="options.${idx}.simulatorSubtitle" value="${escapeHtml(opt.simulatorSubtitle || '')}" />
+                </div>
+                ${typeFields}
+              </div>
+            `;
+          }).join('')}
+          <div class="card">
+            <div style="font-weight:800;font-size:12px;margin-bottom:8px;">+ 新しいオプションを追加</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <button type="button" class="btn btn-primary" style="padding:0 4px;font-size:11px;" data-act="add-opt" data-type="toggle">ON/OFF型</button>
+              <button type="button" class="btn btn-primary" style="padding:0 4px;font-size:11px;" data-act="add-opt" data-type="select">選択肢型</button>
+              <button type="button" class="btn btn-primary" style="padding:0 4px;font-size:11px;" data-act="add-opt" data-type="counter">数量加算型</button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'guide') {
+        root.innerHTML = `
+          <details class="acc" open>
+            <summary><span>基本料金に含まれる項目（${cfg.includedItems.length}件）</span><span>▼</span></summary>
+            <div class="acc-body">
+              ${cfg.includedItems.map((it, idx) => `
+                <div class="sub-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                    <span class="tag">${String(idx + 1).padStart(2, '0')}</span>
+                    <button type="button" class="btn btn-sm btn-danger" data-act="del-inc" data-idx="${idx}">削除</button>
+                  </div>
+                  <div class="field"><input type="text" data-bind="includedItems.${idx}.title" value="${escapeHtml(it.title)}" placeholder="項目名" /></div>
+                  <div class="field"><input type="text" data-bind="includedItems.${idx}.description" value="${escapeHtml(it.description)}" placeholder="説明" /></div>
+                </div>
+              `).join('')}
+              <button type="button" class="btn btn-sm" style="width:100%;" data-act="add-inc">+ 項目を追加</button>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary><span>ご提出データ規定（${cfg.exportRules.length}件）</span><span>▼</span></summary>
+            <div class="acc-body">
+              ${cfg.exportRules.map((r, idx) => `
+                <div class="sub-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                    <input type="text" style="width:160px;" data-bind="exportRules.${idx}.code" value="${escapeHtml(r.code)}" />
+                    <button type="button" class="btn btn-sm btn-danger" data-act="del-rule" data-idx="${idx}">削除</button>
+                  </div>
+                  <div class="field"><input type="text" data-bind="exportRules.${idx}.title" value="${escapeHtml(r.title)}" /></div>
+                  <div class="field"><textarea data-bind="exportRules.${idx}.description">${escapeHtml(r.description)}</textarea></div>
+                  <div class="row-2">
+                    <label class="checkbox-row"><input type="checkbox" data-bind-bool="exportRules.${idx}.highlight" ${r.highlight ? 'checked' : ''} /><span>強調色背景</span></label>
+                    <label class="checkbox-row"><input type="checkbox" data-bind-bool="exportRules.${idx}.wide" ${r.wide ? 'checked' : ''} /><span>2列ワイド</span></label>
+                  </div>
+                </div>
+              `).join('')}
+              <button type="button" class="btn btn-sm" style="width:100%;" data-act="add-rule">+ ルールを追加</button>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary><span>納品までのステップ（${cfg.workflowSteps.length}件）</span><span>▼</span></summary>
+            <div class="acc-body">
+              ${cfg.workflowSteps.map((st, idx) => `
+                <div class="sub-box">
+                  <div class="row-2 field">
+                    <input type="text" data-bind="workflowSteps.${idx}.stepLabel" value="${escapeHtml(st.stepLabel)}" />
+                    <select data-bind="workflowSteps.${idx}.style">
+                      <option value="lime" ${st.style === 'lime' ? 'selected' : ''}>アクセント色</option>
+                      <option value="paper" ${st.style === 'paper' ? 'selected' : ''}>ライト背景</option>
+                      <option value="ink" ${st.style === 'ink' ? 'selected' : ''}>ブラック背景</option>
+                    </select>
+                  </div>
+                  <div class="field"><input type="text" data-bind="workflowSteps.${idx}.title" value="${escapeHtml(st.title)}" /></div>
+                  <div class="field"><textarea data-bind="workflowSteps.${idx}.description">${escapeHtml(st.description)}</textarea></div>
+                  <button type="button" class="btn btn-sm btn-danger" data-act="del-step" data-idx="${idx}">このステップを削除</button>
+                </div>
+              `).join('')}
+              <button type="button" class="btn btn-sm" style="width:100%;" data-act="add-step">+ ステップを追加</button>
+            </div>
+          </details>
+
+          <details class="acc" open>
+            <summary><span>注意事項・クレジット表記（両ページ連動）</span><span>▼</span></summary>
+            <div class="acc-body">
+              ${cfg.terms.map((t, idx) => `
+                <div class="sub-box">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span class="tag">項目 ${idx + 1}</span>
+                    <button type="button" class="btn btn-sm btn-danger" data-act="del-term" data-idx="${idx}">削除</button>
+                  </div>
+                  <textarea data-bind="terms.${idx}">${escapeHtml(t)}</textarea>
+                </div>
+              `).join('')}
+              <button type="button" class="btn btn-sm" style="width:100%;" data-act="add-term">+ 注意事項を追加</button>
+            </div>
+          </details>
+        `;
+      } else if (state.activeTab === 'theme') {
+        const b = cfg.brand;
+        const h = cfg.hero;
+        const th = cfg.theme;
+        root.innerHTML = `
+          <details class="acc" open>
+            <summary><span>配色テーマ（サイト全体リアルタイム反映）</span><span>▼</span></summary>
+            <div class="acc-body">
+              <div class="row-2 field">
+                <div>
+                  <label>アクセント色</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" data-bind="theme.accent" value="${escapeHtml(th.accent)}" />
+                    <input type="text" data-bind="theme.accent" value="${escapeHtml(th.accent)}" />
+                  </div>
+                </div>
+                <div>
+                  <label>ベース背景色</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" data-bind="theme.paper" value="${escapeHtml(th.paper)}" />
+                    <input type="text" data-bind="theme.paper" value="${escapeHtml(th.paper)}" />
+                  </div>
+                </div>
+              </div>
+              <div class="row-2 field">
+                <div>
+                  <label>文字・枠線黒</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" data-bind="theme.ink" value="${escapeHtml(th.ink)}" />
+                    <input type="text" data-bind="theme.ink" value="${escapeHtml(th.ink)}" />
+                  </div>
+                </div>
+                <div>
+                  <label>サブ文字グレー</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" data-bind="theme.sub" value="${escapeHtml(th.sub)}" />
+                    <input type="text" data-bind="theme.sub" value="${escapeHtml(th.sub)}" />
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="reset-theme-btn" class="btn btn-sm" style="width:100%;">初期配色にリセット</button>
+            </div>
+          </details>
+
+          <details class="acc" open>
+            <summary><span>TOP ヒーロー文言・CTA</span><span>▼</span></summary>
+            <div class="acc-body">
+              <div class="row-2 field">
+                <div><label>左上バッジ1</label><input type="text" data-bind="hero.badgePrimary" value="${escapeHtml(h.badgePrimary)}" /></div>
+                <div><label>左上バッジ2</label><input type="text" data-bind="hero.badgeSecondary" value="${escapeHtml(h.badgeSecondary)}" /></div>
+              </div>
+              <div class="row-2 field">
+                <div><label>見出し1行目</label><input type="text" data-bind="hero.line1" value="${escapeHtml(h.line1)}" /></div>
+                <div><label>見出し2行目</label><input type="text" data-bind="hero.line2" value="${escapeHtml(h.line2)}" /></div>
+              </div>
+              <div class="row-2 field">
+                <div><label>強調枠テキスト</label><input type="text" data-bind="hero.line3Highlight" value="${escapeHtml(h.line3Highlight)}" /></div>
+                <div><label>最終行テキスト</label><input type="text" data-bind="hero.line4" value="${escapeHtml(h.line4)}" /></div>
+              </div>
+              <div class="field"><label>料金サマリー直下の注釈</label><input type="text" data-bind="hero.subNote" value="${escapeHtml(h.subNote)}" /></div>
+              <div class="row-2 field">
+                <div><label>ボタン1</label><input type="text" data-bind="hero.ctaPrimary" value="${escapeHtml(h.ctaPrimary)}" /></div>
+                <div><label>ボタン2</label><input type="text" data-bind="hero.ctaSecondary" value="${escapeHtml(h.ctaSecondary)}" /></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary><span>スタジオ名・SNS・クレジット</span><span>▼</span></summary>
+            <div class="acc-body">
+              <div class="row-2 field">
+                <div><label>イニシャル</label><input type="text" data-bind="brand.initials" value="${escapeHtml(b.initials)}" /></div>
+                <div><label>ISSUE表記</label><input type="text" data-bind="brand.issueLabel" value="${escapeHtml(b.issueLabel)}" /></div>
+              </div>
+              <div class="field"><label>サイト名（//区切り対応）</label><input type="text" data-bind="brand.studioName" value="${escapeHtml(b.studioName)}" /></div>
+              <div class="row-2 field">
+                <div><label>推奨フォーマット</label><input type="text" data-bind="brand.formatSpec" value="${escapeHtml(b.formatSpec)}" /></div>
+                <div><label>X ハンドル</label><input type="text" data-bind="brand.xHandle" value="${escapeHtml(b.xHandle)}" /></div>
+              </div>
+              <div class="field"><label>X リンクURL</label><input type="text" data-bind="brand.xUrl" value="${escapeHtml(b.xUrl)}" /></div>
+              <div class="field"><label>コピーライト表記</label><input type="text" data-bind="brand.copyright" value="${escapeHtml(b.copyright)}" /></div>
+              <div class="field"><label>流れる帯テキスト（改行で複数指定）</label><textarea data-bind-lines="brand.marqueeItems">${escapeHtml((b.marqueeItems || []).join('\n'))}</textarea></div>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary><span>TOP 下部 品質スペック（3項目）</span><span>▼</span></summary>
+            <div class="acc-body">
+              ${cfg.specs.map((sp, idx) => `
+                <div class="sub-box">
+                  <div class="field"><input type="text" data-bind="specs.${idx}.code" value="${escapeHtml(sp.code)}" /></div>
+                  <div class="field"><input type="text" data-bind="specs.${idx}.title" value="${escapeHtml(sp.title)}" /></div>
+                  <div class="field"><textarea data-bind="specs.${idx}.description">${escapeHtml(sp.description)}</textarea></div>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        `;
+      } else {
+        if (!Array.isArray(cfg.customBlocks)) cfg.customBlocks = [];
+        root.innerHTML = `
+          <div class="card" style="background:#1c212b;border-color:#354a6b;">
+            <div class="card-header">
+              <span class="card-title"><span class="tag" style="color:#60a5fa;border-color:#2563eb;">直接編集</span> index.html 本体ソース</span>
+            </div>
+            <p style="font-size:11px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.55;">
+              ページ全体の HTML / CSS / JavaScript を大きな画面で直接書き換えられます。保存時に自動で <code style="color:#fff;">index.html.bak</code> を作成するため、いつでも直前の状態へ戻せます。
+            </p>
+            <button type="button" id="open-html-modal-btn" class="btn btn-primary" style="width:100%;height:34px;">
+              📝 index.html コードエディタを開く
+            </button>
+          </div>
+
+          <div style="font-weight:800;font-size:12px;margin:12px 0 6px 0;display:flex;justify-content:space-between;align-items:center;">
+            <span>カスタム HTML ブロック（安全・リアルタイム）</span>
+            <span class="tag">${cfg.customBlocks.length} 件</span>
+          </div>
+          <p style="font-size:11px;color:var(--text-sub);margin:0 0 10px 0;line-height:1.5;">
+            任意のページ最下部に HTML / Tailwind クラスの自由なブロックを差し込めます（入力と同時にプレビュー反映）。
+          </p>
+
+          ${cfg.customBlocks.map((blk, idx) => `
+            <div class="card" style="${blk.enabled === false ? 'opacity:0.6;' : ''}">
+              <div class="card-header">
+                <span class="card-title"><span class="tag">#${idx + 1}</span> ${escapeHtml(blk.title || 'カスタムHTML')}</span>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-sm" data-act="move-cblock" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" class="btn btn-sm" data-act="move-cblock" data-idx="${idx}" data-dir="1" ${idx === cfg.customBlocks.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-act="del-cblock" data-idx="${idx}">削除</button>
+                </div>
+              </div>
+              <div class="row-2 field">
+                <label class="checkbox-row">
+                  <input type="checkbox" data-bind-bool="customBlocks.${idx}.enabled" ${blk.enabled !== false ? 'checked' : ''} />
+                  <span>表示する</span>
+                </label>
+                <select data-bind="customBlocks.${idx}.page">
+                  <option value="top" ${blk.page === 'top' ? 'selected' : ''}>01 / TOP に挿入</option>
+                  <option value="pricing" ${blk.page === 'pricing' ? 'selected' : ''}>02 / PRICING に挿入</option>
+                  <option value="estimate" ${blk.page === 'estimate' ? 'selected' : ''}>03 / ESTIMATE に挿入</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>管理用タイトル</label>
+                <input type="text" data-bind="customBlocks.${idx}.title" value="${escapeHtml(blk.title || '')}" />
+              </div>
+              <div class="field">
+                <label>HTML コード（Tailwind CSS クラス使用可）</label>
+                <textarea class="font-mono" style="min-height:110px;font-size:11px;" data-bind="customBlocks.${idx}.html">${escapeHtml(blk.html || '')}</textarea>
+              </div>
+            </div>
+          `).join('')}
+
+          <div class="card">
+            <div style="font-weight:800;font-size:12px;margin-bottom:8px;">+ カスタム HTML ブロックを追加</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <button type="button" class="btn btn-sm" data-act="add-cblock" data-preset="banner">お知らせ帯</button>
+              <button type="button" class="btn btn-sm" data-act="add-cblock" data-preset="box">装飾カード</button>
+              <button type="button" class="btn btn-sm" data-act="add-cblock" data-preset="blank">空HTML</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderRightInspector() {
+      if (!state.config) return;
+      const body = document.getElementById('right-panel-body');
+      const meta = EDITABLE_ELEMENTS.find((e) => e.id === state.selectedEditId) || EDITABLE_ELEMENTS[0];
+      if (!state.config.layout) state.config.layout = {};
+      const cur = state.config.layout[meta.id] || {};
+      const step = state.snapToGrid ? 8 : 1;
+
+      const scale = Number.isFinite(Number(cur.fontSizeScale)) ? Number(cur.fontSizeScale) : 100;
+      const lh = Number.isFinite(Number(cur.lineHeight)) ? Number(cur.lineHeight) : 0;
+      const ls = Number.isFinite(Number(cur.letterSpacing)) ? Number(cur.letterSpacing) : 0;
+      const mt = Number.isFinite(Number(cur.marginTop)) ? Number(cur.marginTop) : '';
+      const py = Number.isFinite(Number(cur.paddingY)) ? Number(cur.paddingY) : '';
+      const ox = Number(cur.offsetX) || 0;
+      const oy = Number(cur.offsetY) || 0;
+      const gridCols = cur.gridCols || '';
+      const gap = cur.gap !== undefined ? cur.gap : '';
+
+      body.innerHTML = `
+        <div class="inspector-section">
+          <div class="inspector-title">選択中の要素</div>
+          <select id="inspector-element-select">
+            ${EDITABLE_ELEMENTS.map((el) => `
+              <option value="${el.id}" ${el.id === meta.id ? 'selected' : ''}>${escapeHtml(el.label)}</option>
+            `).join('')}
+          </select>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+            <span class="font-mono" style="font-size:10px;color:var(--text-sub);">#${escapeHtml(meta.id)}</span>
+            <button type="button" id="reset-el-layout-btn" class="btn btn-sm">この要素をリセット</button>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="inspector-title">文字揃え</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+            <button type="button" class="btn btn-sm align-btn ${!cur.textAlign ? 'active' : ''}" data-align="">自動</button>
+            <button type="button" class="btn btn-sm align-btn ${cur.textAlign === 'left' ? 'active' : ''}" data-align="left">左</button>
+            <button type="button" class="btn btn-sm align-btn ${cur.textAlign === 'center' ? 'active' : ''}" data-align="center">中央</button>
+            <button type="button" class="btn btn-sm align-btn ${cur.textAlign === 'right' ? 'active' : ''}" data-align="right">右</button>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="inspector-title">タイポグラフィ</div>
+          <div class="field">
+            <div class="slider-row"><span>文字サイズ倍率</span><span class="slider-val" id="val-scale">${scale}%</span></div>
+            <input type="range" min="70" max="150" step="5" data-layout="fontSizeScale" value="${scale}" />
+          </div>
+          <div class="field">
+            <div class="slider-row"><span>行間 (Line Height)</span><span class="slider-val" id="val-lh">${lh === 0 ? '標準' : lh}</span></div>
+            <input type="range" min="0" max="2.2" step="0.05" data-layout="lineHeight" value="${lh}" />
+          </div>
+          <div class="field">
+            <div class="slider-row"><span>字間 (Letter Spacing)</span><span class="slider-val" id="val-ls">${ls}px</span></div>
+            <input type="range" min="-2" max="8" step="0.5" data-layout="letterSpacing" value="${ls}" />
+          </div>
+        </div>
+
+        <div class="inspector-section" style="${meta.isGrid ? '' : 'opacity:0.55;'}">
+          <div class="inspector-title">グリッド列数・間隔 ${meta.isGrid ? '' : '(非グリッド要素)'}</div>
+          <div class="row-2">
+            <div>
+              <label style="font-size:11px;color:var(--text-sub);display:block;margin-bottom:4px;">PC列数</label>
+              <select id="layout-grid-cols" ${meta.isGrid ? '' : 'disabled'}>
+                <option value="" ${!gridCols ? 'selected' : ''}>自動</option>
+                <option value="1" ${gridCols == 1 ? 'selected' : ''}>1列</option>
+                <option value="2" ${gridCols == 2 ? 'selected' : ''}>2列</option>
+                <option value="3" ${gridCols == 3 ? 'selected' : ''}>3列</option>
+                <option value="4" ${gridCols == 4 ? 'selected' : ''}>4列</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;color:var(--text-sub);display:block;margin-bottom:4px;">要素間の隙間 (gap)</label>
+              <select id="layout-gap" ${meta.isGrid ? '' : 'disabled'}>
+                <option value="" ${gap === '' ? 'selected' : ''}>自動</option>
+                <option value="8" ${gap === 8 ? 'selected' : ''}>8px</option>
+                <option value="12" ${gap === 12 ? 'selected' : ''}>12px</option>
+                <option value="16" ${gap === 16 ? 'selected' : ''}>16px</option>
+                <option value="24" ${gap === 24 ? 'selected' : ''}>24px</option>
+                <option value="32" ${gap === 32 ? 'selected' : ''}>32px</option>
+                <option value="48" ${gap === 48 ? 'selected' : ''}>48px</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="inspector-title">余白・位置微調整（${state.snapToGrid ? '8pxスナップ' : '1px自由'}）</div>
+          <div class="field">
+            <div class="slider-row"><span>上余白 (Margin Top)</span><span class="slider-val" id="val-mt">${mt === '' ? '標準' : mt + 'px'}</span></div>
+            <input type="range" min="-32" max="96" step="${step}" data-layout="marginTop" value="${mt === '' ? 0 : mt}" />
+          </div>
+          <div class="field">
+            <div class="slider-row"><span>上下内側余白 (Padding Y)</span><span class="slider-val" id="val-py">${py === '' ? '標準' : py + 'px'}</span></div>
+            <input type="range" min="0" max="120" step="${step}" data-layout="paddingY" value="${py === '' ? 24 : py}" />
+          </div>
+          <div class="field">
+            <div class="slider-row"><span>X オフセット (左右位置)</span><span class="slider-val" id="val-ox">${ox}px</span></div>
+            <input type="range" min="-160" max="160" step="${step}" data-layout="offsetX" value="${ox}" />
+          </div>
+          <div class="field">
+            <div class="slider-row"><span>Y オフセット (上下位置)</span><span class="slider-val" id="val-oy">${oy}px</span></div>
+            <input type="range" min="-160" max="160" step="${step}" data-layout="offsetY" value="${oy}" />
+          </div>
+          <button type="button" id="reset-offset-btn" class="btn btn-sm" style="width:100%;margin-top:4px;">X / Y オフセットを 0 に戻す</button>
+        </div>
+      `;
+    }
+
+    function selectEditableElement(editId, navigateIfNeeded = true, scrollIntoView = true) {
+      const meta = EDITABLE_ELEMENTS.find((e) => e.id === editId);
+      if (!meta) return;
+      state.selectedEditId = editId;
+      if (navigateIfNeeded && meta.page !== state.activePage) {
+        switchPreviewPage(meta.page);
+      }
+      renderRightInspector();
+      sendEditorUiToPreview(scrollIntoView);
+    }
+
+    function switchPreviewPage(page) {
+      state.activePage = page;
+      document.querySelectorAll('.page-switch-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-page') === page);
+      });
+      postToPreview({ type: 'NAVIGATE_PAGE', page });
+      setTimeout(() => sendEditorUiToPreview(false), 80);
+    }
+
+    // Event Delegation for Left Panel Inputs & Actions
+    document.getElementById('left-panel-body').addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.dataset.bind) {
+        setByPath(state.config, t.dataset.bind, t.value);
+        // Sync matching color picker <-> hex text input if in theme tab
+        if (t.dataset.bind.startsWith('theme.')) {
+          const sibling = document.querySelectorAll(`[data-bind="${t.dataset.bind}"]`);
+          sibling.forEach((el) => { if (el !== t && /^#[0-9a-f]{6}$/i.test(t.value)) el.value = t.value; });
+        }
+        commitChange(false, false);
+      } else if (t.dataset.bindNum) {
+        const val = parseFloat(t.value);
+        setByPath(state.config, t.dataset.bindNum, Number.isFinite(val) ? val : 0);
+        commitChange(false, false);
+      } else if (t.dataset.bindLines) {
+        const lines = t.value.split('\n').map((s) => s.trim()).filter(Boolean);
+        setByPath(state.config, t.dataset.bindLines, lines);
+        commitChange(false, false);
+      }
+    });
+
+    document.getElementById('left-panel-body').addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.bindBool) {
+        setByPath(state.config, t.dataset.bindBool, Boolean(t.checked));
+        commitChange(t.dataset.bindBool.includes('options.'), true);
+      } else if (t.tagName === 'SELECT' && t.dataset.bind) {
+        setByPath(state.config, t.dataset.bind, t.value);
+        commitChange(false, true);
+      }
+    });
+
+    document.getElementById('left-panel-body').addEventListener('click', (e) => {
+      if (e.target.id === 'open-html-modal-btn') {
+        openHtmlModal();
+        return;
+      }
+      if (e.target.id === 'add-plan-btn') {
+        const nextNum = state.config.plans.length + 1;
+        state.config.plans.push({
+          id: `plan_${Date.now()}`,
+          code: `PLAN 0${nextNum}`,
+          badge: '',
+          featured: false,
+          name: '新規プラン',
+          shortName: '新規プラン',
+          description: '新しいプランの説明文を入力してください。',
+          price: 6000,
+        });
+        commitChange(true, true);
+        return;
+      }
+      if (e.target.id === 'reset-theme-btn') {
+        state.config.theme = { ...DEFAULT_THEME };
+        commitChange(true, true);
+        showToast('配色を初期状態にリセットしました');
+        return;
+      }
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const idx = parseInt(btn.dataset.idx, 10);
+
+      if (act === 'move-plan') {
+        const dir = parseInt(btn.dataset.dir, 10);
+        const arr = state.config.plans;
+        if (idx + dir >= 0 && idx + dir < arr.length) {
+          [arr[idx], arr[idx + dir]] = [arr[idx + dir], arr[idx]];
+          commitChange(true, true);
+        }
+      } else if (act === 'del-plan') {
+        if (state.config.plans.length > 1) {
+          state.config.plans.splice(idx, 1);
+          commitChange(true, true);
+        }
+      } else if (act === 'add-opt') {
+        const type = btn.dataset.type;
+        const nextCode = `OPTION ${String(state.config.options.length + 1).padStart(2, '0')}`;
+        const id = `opt_${Date.now()}`;
+        if (type === 'toggle') {
+          state.config.options.push({
+            id, enabled: true, type: 'toggle', code: nextCode,
+            name: '新規追加オプション', pricingDescription: '説明を入力してください。',
+            simulatorTitle: '新規追加オプション', simulatorSubtitle: 'ワンクリックで追加できます',
+            price: 2000, offLabel: 'なし (¥0)', onLabel: 'あり (+¥2,000)'
+          });
+        } else if (type === 'counter') {
+          state.config.options.push({
+            id, enabled: true, type: 'counter', code: nextCode,
+            name: 'トラック追加等', pricingDescription: '1単位ごとに加算されます。',
+            simulatorTitle: '数量加算オプション', simulatorSubtitle: '1つ追加ごとに ＋¥1,500',
+            unitPrice: 1500, unitLabel: '本', min: 0, max: 3, zeroLabel: '0本 (¥0)', priceSuffix: '/ 1本追加ごと'
+          });
+        } else {
+          state.config.options.push({
+            id, enabled: true, type: 'select', code: nextCode,
+            name: '選択式オプション', pricingDescription: '複数のグレードから選択できます。',
+            simulatorTitle: '選択式オプション', simulatorSubtitle: 'ご希望の内容をお選びください',
+            choices: [
+              { id: 'c0', label: '標準', price: 0 },
+              { id: 'c1', label: 'プレミアム', price: 3000 }
+            ]
+          });
+        }
+        commitChange(true, true);
+      } else if (act === 'move-opt') {
+        const dir = parseInt(btn.dataset.dir, 10);
+        const arr = state.config.options;
+        if (idx + dir >= 0 && idx + dir < arr.length) {
+          [arr[idx], arr[idx + dir]] = [arr[idx + dir], arr[idx]];
+          commitChange(true, true);
+        }
+      } else if (act === 'del-opt') {
+        state.config.options.splice(idx, 1);
+        commitChange(true, true);
+      } else if (act === 'add-choice') {
+        const opt = state.config.options[idx];
+        if (opt && Array.isArray(opt.choices)) {
+          opt.choices.push({ id: `ch_${Date.now()}`, label: '新規選択肢', price: 1000 });
+          commitChange(true, true);
+        }
+      } else if (act === 'del-choice') {
+        const cIdx = parseInt(btn.dataset.cidx, 10);
+        const opt = state.config.options[idx];
+        if (opt && opt.choices.length > 1) {
+          opt.choices.splice(cIdx, 1);
+          commitChange(true, true);
+        }
+      } else if (act === 'add-inc') {
+        state.config.includedItems.push({ title: '新規項目', description: '説明文を入力' });
+        commitChange(true, true);
+      } else if (act === 'del-inc') {
+        state.config.includedItems.splice(idx, 1);
+        commitChange(true, true);
+      } else if (act === 'add-rule') {
+        const num = String(state.config.exportRules.length + 1).padStart(2, '0');
+        state.config.exportRules.push({ code: `${num} / RULE`, title: '新規ルール', description: '説明文を入力', highlight: false, wide: false });
+        commitChange(true, true);
+      } else if (act === 'del-rule') {
+        state.config.exportRules.splice(idx, 1);
+        commitChange(true, true);
+      } else if (act === 'add-step') {
+        const num = String(state.config.workflowSteps.length + 1).padStart(2, '0');
+        state.config.workflowSteps.push({ stepLabel: `STEP ${num}`, title: '新規ステップ', description: '説明文を入力', style: 'paper' });
+        commitChange(true, true);
+      } else if (act === 'del-step') {
+        state.config.workflowSteps.splice(idx, 1);
+        commitChange(true, true);
+      } else if (act === 'add-term') {
+        state.config.terms.push('新しい注意事項を入力してください。');
+        commitChange(true, true);
+      } else if (act === 'del-term') {
+        state.config.terms.splice(idx, 1);
+        commitChange(true, true);
+      } else if (act === 'add-cblock') {
+        if (!Array.isArray(state.config.customBlocks)) state.config.customBlocks = [];
+        const preset = btn.dataset.preset;
+        let title = 'カスタムHTML';
+        let html = '<section class="px-6 sm:px-12 py-10 bg-pure">\n  <div class="max-w-5xl mx-auto p-6 border border-ink bg-paper rounded-sm">\n    <h3 class="font-jp font-black text-lg mb-2">見出し</h3>\n    <p class="font-jp text-sm text-sub">ここに自由なHTMLを入力できます。</p>\n  </div>\n</section>';
+        if (preset === 'banner') {
+          title = 'お知らせバナー';
+          html = '<section class="px-6 sm:px-12 py-6 bg-lime border-ink">\n  <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 font-jp text-sm font-bold text-ink">\n    <span>【お知らせ】今月のキャンペーンや最新情報をここに記載できます。</span>\n    <span class="font-mono text-xs bg-ink text-lime px-2.5 py-1 rounded-sm">INFO</span>\n  </div>\n</section>';
+        } else if (preset === 'blank') {
+          title = '空のHTMLブロック';
+          html = '<section class="px-6 sm:px-12 py-8 bg-paper">\n  \n</section>';
+        }
+        state.config.customBlocks.push({
+          id: `cblock_${Date.now()}`,
+          enabled: true,
+          page: state.activePage || 'top',
+          title,
+          html,
+        });
+        commitChange(true, true);
+      } else if (act === 'move-cblock') {
+        const dir = parseInt(btn.dataset.dir, 10);
+        const arr = state.config.customBlocks || [];
+        if (idx + dir >= 0 && idx + dir < arr.length) {
+          [arr[idx], arr[idx + dir]] = [arr[idx + dir], arr[idx]];
+          commitChange(true, true);
+        }
+      } else if (act === 'del-cblock') {
+        if (Array.isArray(state.config.customBlocks)) {
+          state.config.customBlocks.splice(idx, 1);
+          commitChange(true, true);
+        }
+      }
+    });
+
+    // Right Panel Inspector Listeners
+    document.getElementById('right-panel-body').addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.id === 'inspector-element-select') {
+        selectEditableElement(t.value, true, true);
+        return;
+      }
+      if (t.id === 'layout-grid-cols') {
+        if (!state.config.layout) state.config.layout = {};
+        const cur = state.config.layout[state.selectedEditId] || {};
+        if (t.value === '') delete cur.gridCols;
+        else cur.gridCols = parseInt(t.value, 10);
+        state.config.layout[state.selectedEditId] = cur;
+        commitChange(false, true);
+        sendEditorUiToPreview(false);
+        return;
+      }
+      if (t.id === 'layout-gap') {
+        if (!state.config.layout) state.config.layout = {};
+        const cur = state.config.layout[state.selectedEditId] || {};
+        if (t.value === '') delete cur.gap;
+        else cur.gap = parseInt(t.value, 10);
+        state.config.layout[state.selectedEditId] = cur;
+        commitChange(false, true);
+        sendEditorUiToPreview(false);
+      }
+    });
+
+    document.getElementById('right-panel-body').addEventListener('input', (e) => {
+      const t = e.target;
+      const key = t.dataset.layout;
+      if (!key) return;
+      if (!state.config.layout) state.config.layout = {};
+      const cur = state.config.layout[state.selectedEditId] || {};
+      const num = parseFloat(t.value);
+
+      if (key === 'fontSizeScale') {
+        if (num === 100) delete cur.fontSizeScale; else cur.fontSizeScale = num;
+        document.getElementById('val-scale').textContent = `${num}%`;
+      } else if (key === 'lineHeight') {
+        if (num === 0) delete cur.lineHeight; else cur.lineHeight = num;
+        document.getElementById('val-lh').textContent = num === 0 ? '標準' : String(num);
+      } else if (key === 'letterSpacing') {
+        if (num === 0) delete cur.letterSpacing; else cur.letterSpacing = num;
+        document.getElementById('val-ls').textContent = `${num}px`;
+      } else if (key === 'marginTop') {
+        cur.marginTop = num;
+        document.getElementById('val-mt').textContent = `${num}px`;
+      } else if (key === 'paddingY') {
+        cur.paddingY = num;
+        document.getElementById('val-py').textContent = `${num}px`;
+      } else if (key === 'offsetX') {
+        if (num === 0) delete cur.offsetX; else cur.offsetX = num;
+        document.getElementById('val-ox').textContent = `${num}px`;
+      } else if (key === 'offsetY') {
+        if (num === 0) delete cur.offsetY; else cur.offsetY = num;
+        document.getElementById('val-oy').textContent = `${num}px`;
+      }
+
+      state.config.layout[state.selectedEditId] = cur;
+      commitChange(false, false);
+      sendEditorUiToPreview(false);
+    });
+
+    document.getElementById('right-panel-body').addEventListener('click', (e) => {
+      const alignBtn = e.target.closest('.align-btn');
+      if (alignBtn) {
+        if (!state.config.layout) state.config.layout = {};
+        const cur = state.config.layout[state.selectedEditId] || {};
+        const val = alignBtn.dataset.align;
+        if (!val) delete cur.textAlign; else cur.textAlign = val;
+        state.config.layout[state.selectedEditId] = cur;
+        commitChange(false, true);
+        renderRightInspector();
+        sendEditorUiToPreview(false);
+        return;
+      }
+      if (e.target.id === 'reset-el-layout-btn') {
+        if (state.config.layout) delete state.config.layout[state.selectedEditId];
+        commitChange(false, true);
+        renderRightInspector();
+        sendEditorUiToPreview(false);
+        showToast('この要素のレイアウトをリセットしました');
+        return;
+      }
+      if (e.target.id === 'reset-offset-btn') {
+        if (state.config.layout && state.config.layout[state.selectedEditId]) {
+          delete state.config.layout[state.selectedEditId].offsetX;
+          delete state.config.layout[state.selectedEditId].offsetY;
+          commitChange(false, true);
+          renderRightInspector();
+          sendEditorUiToPreview(false);
+        }
+      }
+    });
+
+    document.getElementById('reset-all-layout-btn').addEventListener('click', () => {
+      state.config.layout = {};
+      commitChange(false, true);
+      renderRightInspector();
+      sendEditorUiToPreview(false);
+      showToast('全要素のレイアウト・グリッド調整をリセットしました');
+    });
+
+    // Top Toolbar Listeners
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderLeftPanel();
+      });
+    });
+
+    document.querySelectorAll('.page-switch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchPreviewPage(btn.dataset.page));
+    });
+
+    document.querySelectorAll('.device-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.previewWidth = parseInt(btn.dataset.width, 10);
+        state.previewLabel = btn.dataset.label;
+        document.querySelectorAll('.device-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        updateArtboardGeometry();
+        setTimeout(() => sendEditorUiToPreview(false), 220);
+      });
+    });
+
+    document.getElementById('zoom-select').addEventListener('change', (e) => {
+      state.zoom = parseFloat(e.target.value);
+      updateArtboardGeometry();
+    });
+
+    document.getElementById('grid-size-select').addEventListener('change', (e) => {
+      state.gridSize = parseInt(e.target.value, 10);
+      sendEditorUiToPreview(false);
+    });
+
+    document.getElementById('toggle-cols-btn').addEventListener('click', (e) => {
+      state.showColumns = !state.showColumns;
+      e.target.classList.toggle('active', state.showColumns);
+      sendEditorUiToPreview(false);
+    });
+
+    document.getElementById('toggle-snap-btn').addEventListener('click', (e) => {
+      state.snapToGrid = !state.snapToGrid;
+      e.target.classList.toggle('active', state.snapToGrid);
+      renderRightInspector();
+      sendEditorUiToPreview(false);
+    });
+
+    document.getElementById('toggle-select-mode-btn').addEventListener('click', (e) => {
+      state.selectMode = !state.selectMode;
+      e.target.classList.toggle('blue-active', state.selectMode);
+      e.target.textContent = state.selectMode ? '選択＆移動モード' : 'プレビュー操作モード';
+      sendEditorUiToPreview(false);
+    });
+
+    function undo() {
+      if (state.historyIndex <= 0) return;
+      state.historyIndex--;
+      state.config = JSON.parse(state.history[state.historyIndex]);
+      state.dirty = true;
+      updateStatusPill();
+      updateUndoRedoButtons();
+      renderLeftPanel();
+      renderRightInspector();
+      sendConfigToPreview();
+      sendEditorUiToPreview(false);
+    }
+
+    function redo() {
+      if (state.historyIndex >= state.history.length - 1) return;
+      state.historyIndex++;
+      state.config = JSON.parse(state.history[state.historyIndex]);
+      state.dirty = true;
+      updateStatusPill();
+      updateUndoRedoButtons();
+      renderLeftPanel();
+      renderRightInspector();
+      sendConfigToPreview();
+      sendEditorUiToPreview(false);
+    }
+
+    document.getElementById('undo-btn').addEventListener('click', undo);
+    document.getElementById('redo-btn').addEventListener('click', redo);
+
+    function downloadConfigJson() {
+      const blob = new Blob([JSON.stringify(state.config, null, 2) + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'site-config.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      downloadConfigJson();
+      showToast('site-config.json をダウンロードしました');
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.plans)) throw new Error('Invalid config');
+        state.config = parsed;
+        commitChange(true, true);
+        renderRightInspector();
+        showToast('JSONを読み込みました');
+      } catch {
+        showToast('JSONの形式が正しくありません');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    async function parseJsonSafe(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { ok: false, error: `HTTP ${res.status}${text ? ': ' + text.slice(0, 80) : ''}` };
+      }
+    }
+
+    async function checkLocalServerAvailable() {
+      try {
+        const pingRes = await fetch('/__editor/ping', { cache: 'no-store' });
+        if (pingRes.ok) {
+          const data = await parseJsonSafe(pingRes);
+          state.localServerAvailable = Boolean(data && data.ok);
+          return state.localServerAvailable;
+        }
+      } catch {}
+      state.localServerAvailable = false;
+      return false;
+    }
+
+    async function saveConfig() {
+      if (!state.config) return;
+      if (!state.localServerAvailable) {
+        await checkLocalServerAvailable();
+      }
+      if (state.localServerAvailable) {
+        try {
+          const res = await fetch('/__editor/save-config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state.config),
+          });
+          const data = await parseJsonSafe(res);
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Save failed');
+          state.dirty = false;
+          updateStatusPill();
+          showToast('site-config.json に保存しました！');
+          return;
+        } catch (err) {
+          showToast(`保存エラー: ${err.message}`);
+          return;
+        }
+      }
+
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'site-config.json',
+            types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
+          });
+          const writable = await handle.createWritable();
+          await writable.write(JSON.stringify(state.config, null, 2) + '\n');
+          await writable.close();
+          state.dirty = false;
+          updateStatusPill();
+          showToast('site-config.json を保存しました！');
+          return;
+        } catch {
+          return;
+        }
+      }
+
+      downloadConfigJson();
+      showToast('site-config.json をダウンロードしました（元ファイルに上書きしてください）');
+    }
+
+    document.getElementById('save-btn').addEventListener('click', saveConfig);
+
+    // =========================================================================
+    // DIRECT HTML SOURCE MODAL (index.html)
+    // =========================================================================
+    const htmlModal = document.getElementById('html-editor-modal');
+    const rawHtmlArea = document.getElementById('raw-html-textarea');
+    const htmlStatsEl = document.getElementById('html-editor-stats');
+    const htmlRestoreBtn = document.getElementById('html-restore-bak-btn');
+    let htmlSearchPos = 0;
+
+    function updateHtmlStats() {
+      const val = rawHtmlArea.value || '';
+      const lines = val ? val.split('\n').length : 0;
+      htmlStatsEl.textContent = `${lines.toLocaleString()} 行 / ${val.length.toLocaleString()} 文字`;
+    }
+
+    async function loadHtmlSource() {
+      if (!state.localServerAvailable) {
+        try {
+          const res = await fetch('./index.html', { cache: 'no-store' });
+          rawHtmlArea.value = await res.text();
+          htmlRestoreBtn.disabled = true;
+          updateHtmlStats();
+        } catch {
+          showToast('index.html の読み込みに失敗しました（open-editor.bat からの起動を推奨）');
+        }
+        return;
+      }
+      try {
+        const res = await fetch('/__editor/html', { cache: 'no-store' });
+        const data = await parseJsonSafe(res);
+        if (!res.ok || !data.ok) throw new Error(data.error || '読み込み失敗');
+        rawHtmlArea.value = data.html;
+        htmlRestoreBtn.disabled = !data.hasBackup;
+        updateHtmlStats();
+      } catch (err) {
+        showToast(`HTML読込エラー: ${err.message}`);
+      }
+    }
+
+    async function openHtmlModal() {
+      htmlModal.classList.add('open');
+      htmlModal.setAttribute('aria-hidden', 'false');
+      await checkLocalServerAvailable();
+      await loadHtmlSource();
+      rawHtmlArea.focus();
+    }
+
+    function closeHtmlModal() {
+      htmlModal.classList.remove('open');
+      htmlModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function reloadPreviewAfterHtmlSave() {
+      const frame = document.getElementById('preview-frame');
+      if (frame) {
+        frame.src = `./index.html?editor=1&t=${Date.now()}`;
+      }
+    }
+
+    async function saveRawHtml() {
+      const html = rawHtmlArea.value;
+      if (!/<html[\s>]/i.test(html) || !/<\/html>/i.test(html)) {
+        showToast('<html>〜</html> を含む有効なHTMLを入力してください');
+        return;
+      }
+      if (!state.localServerAvailable) {
+        await checkLocalServerAvailable();
+      }
+      if (!state.localServerAvailable) {
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('index.html をダウンロードしました');
+        return;
+      }
+      try {
+        const res = await fetch('/__editor/save-html', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ html }),
+        });
+        const data = await parseJsonSafe(res);
+        if (!res.ok || !data.ok) throw new Error(data.error || '保存失敗');
+        htmlRestoreBtn.disabled = !data.hasBackup;
+        reloadPreviewAfterHtmlSave();
+        showToast('index.html を保存しプレビューへ反映しました！');
+      } catch (err) {
+        showToast(`HTML保存エラー: ${err.message}`);
+      }
+    }
+
+    async function restoreHtmlBackup() {
+      if (!state.localServerAvailable) return;
+      try {
+        const res = await fetch('/__editor/restore-html-backup', { method: 'POST' });
+        const data = await parseJsonSafe(res);
+        if (!res.ok || !data.ok) throw new Error(data.error || '復元失敗');
+        rawHtmlArea.value = data.html;
+        updateHtmlStats();
+        reloadPreviewAfterHtmlSave();
+        showToast('直前のバックアップ（index.html.bak）から復元しました');
+      } catch (err) {
+        showToast(`復元エラー: ${err.message}`);
+      }
+    }
+
+    function searchInRawHtml() {
+      const query = document.getElementById('html-search-input').value;
+      if (!query) return;
+      const text = rawHtmlArea.value;
+      const lowerText = text.toLowerCase();
+      const lowerQuery = query.toLowerCase();
+      let idx = lowerText.indexOf(lowerQuery, htmlSearchPos);
+      if (idx === -1) idx = lowerText.indexOf(lowerQuery, 0);
+      if (idx === -1) {
+        showToast(`「${query}」は見つかりませんでした`);
+        return;
+      }
+      rawHtmlArea.focus();
+      rawHtmlArea.setSelectionRange(idx, idx + query.length);
+      const lineBefore = text.slice(0, idx).split('\n').length;
+      rawHtmlArea.scrollTop = Math.max(0, (lineBefore - 8) * 19.5);
+      htmlSearchPos = idx + query.length;
+    }
+
+    rawHtmlArea.addEventListener('input', updateHtmlStats);
+    rawHtmlArea.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = rawHtmlArea.selectionStart;
+        const end = rawHtmlArea.selectionEnd;
+        rawHtmlArea.value = rawHtmlArea.value.slice(0, start) + '  ' + rawHtmlArea.value.slice(end);
+        rawHtmlArea.selectionStart = rawHtmlArea.selectionEnd = start + 2;
+        updateHtmlStats();
+      }
+    });
+    document.getElementById('html-reload-btn').addEventListener('click', loadHtmlSource);
+    document.getElementById('html-save-btn').addEventListener('click', saveRawHtml);
+    document.getElementById('html-restore-bak-btn').addEventListener('click', restoreHtmlBackup);
+    document.getElementById('html-close-btn').addEventListener('click', closeHtmlModal);
+    document.getElementById('html-search-next-btn').addEventListener('click', searchInRawHtml);
+    document.getElementById('html-search-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        searchInRawHtml();
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && htmlModal.classList.contains('open')) {
+        e.preventDefault();
+        closeHtmlModal();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (htmlModal.classList.contains('open')) {
+          saveRawHtml();
+        } else {
+          saveConfig();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          undo();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          redo();
+        }
+      }
+    });
+
+    // Listen to Preview Frame Messages
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'PREVIEW_READY') {
+        sendConfigToPreview();
+        postToPreview({ type: 'NAVIGATE_PAGE', page: state.activePage });
+        sendEditorUiToPreview(false);
+      } else if (msg.type === 'ELEMENT_SELECTED' && msg.editId) {
+        selectEditableElement(msg.editId, false, false);
+      } else if (msg.type === 'ELEMENT_OFFSET_DRAG' && msg.editId) {
+        if (!state.config.layout) state.config.layout = {};
+        state.config.layout[msg.editId] = {
+          ...(state.config.layout[msg.editId] || {}),
+          offsetX: msg.offsetX,
+          offsetY: msg.offsetY,
+        };
+        if (state.selectedEditId === msg.editId) {
+          const oxEl = document.getElementById('val-ox');
+          const oyEl = document.getElementById('val-oy');
+          const oxRange = document.querySelector('input[data-layout="offsetX"]');
+          const oyRange = document.querySelector('input[data-layout="offsetY"]');
+          if (oxEl) oxEl.textContent = `${msg.offsetX}px`;
+          if (oyEl) oyEl.textContent = `${msg.offsetY}px`;
+          if (oxRange) oxRange.value = msg.offsetX;
+          if (oyRange) oyRange.value = msg.offsetY;
+        }
+      } else if (msg.type === 'ELEMENT_OFFSET_COMMIT' && msg.editId) {
+        state.dirty = true;
+        updateStatusPill();
+        pushHistory(state.config);
+        renderRightInspector();
+      }
+    });
+
+    async function bootstrap() {
+      updateArtboardGeometry();
+      window.addEventListener('resize', updateArtboardGeometry);
+
+      await checkLocalServerAvailable();
+
+      // Keep hidden background server alive while editor tab is open
+      setInterval(() => {
+        if (state.localServerAvailable) {
+          fetch('/__editor/ping', { cache: 'no-store' }).catch(() => {});
+        }
+      }, 30000);
+
+      try {
+        const cfgRes = await fetch('./site-config.json', { cache: 'no-store' });
+        if (!cfgRes.ok) throw new Error('HTTP ' + cfgRes.status);
+        state.config = await cfgRes.json();
+      } catch {
+        showToast('site-config.json の自動読込に失敗しました（open-editor.bat からの起動を推奨します）');
+        state.config = {
+          brand: { initials: 'KS', studioName: 'KITAGAWA-SUNAME // VOCAL MIX ARCHIVE', issueLabel: 'ISSUE 2026', formatSpec: '48kHz / 24bit WAV', xUrl: 'https://x.com/kitagawasuname', xHandle: '@kitagawasuname', copyright: '© 2026 KITAGAWA-SUNAME SOUND ENGINEERING. ALL RIGHTS RESERVED.', marqueeItems: [] },
+          theme: { ...DEFAULT_THEME },
+          hero: { badgePrimary: '01 / EDITORIAL SOUND LOOKBOOK', badgeSecondary: 'COMMERCIAL QUALITY MIXING', line1: 'VOCAL MIX &', line2: 'MASTERING', line3Highlight: 'COMMERCIAL', line4: 'SOUND DESIGN', subNote: '（ハモリ生成・補正込み）', ctaPrimary: '03 / 自動見積もり・依頼する', ctaSecondary: '02 / 料金表・ご依頼ガイド' },
+          specs: [],
+          plans: [{ id: 'full', code: 'PLAN 01', badge: 'STANDARD', featured: true, name: 'フルコーラス', shortName: 'フルコーラス', description: '', price: 10000 }],
+          includedItems: [],
+          options: [],
+          exportRules: [],
+          workflowSteps: [],
+          terms: [],
+          customBlocks: [],
+          layout: {},
+        };
+      }
+
+      pushHistory(state.config);
+      updateStatusPill();
+      renderLeftPanel();
+      renderRightInspector();
+      sendConfigToPreview();
+      sendEditorUiToPreview(false);
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

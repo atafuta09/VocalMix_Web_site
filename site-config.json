@@ -1,0 +1,236 @@
+{
+  "brand": {
+    "initials": "KS",
+    "studioName": "KITAGAWA-SUNAME // VOCAL MIX ARCHIVE",
+    "issueLabel": "ISSUE 2026",
+    "formatSpec": "48kHz / 24bit WAV",
+    "xUrl": "https://x.com/kitagawasuname",
+    "xHandle": "@kitagawasuname",
+    "copyright": "© 2026 KITAGAWA-SUNAME SOUND ENGINEERING. ALL RIGHTS RESERVED.",
+    "marqueeItems": [
+      "KITAGAWA-SUNAME VOCAL MIX ARCHIVE // FULL CHORUS ¥10,000 // KEY CHANGE FREE // MANUAL PITCH & TIMING //",
+      "HARMONY GENERATION // LOUDNESS MASTERING -14 LUFS // COMMERCIAL GRADE AUDIO //"
+    ]
+  },
+  "theme": {
+    "accent": "#CCFF00",
+    "paper": "#F5F5F3",
+    "pure": "#FFFFFF",
+    "ink": "#0E0E0E",
+    "sub": "#555555"
+  },
+  "hero": {
+    "badgePrimary": "01 / EDITORIAL SOUND LOOKBOOK",
+    "badgeSecondary": "COMMERCIAL QUALITY MIXING",
+    "line1": "VOCAL MIX &",
+    "line2": "MASTERING",
+    "line3Highlight": "COMMERCIAL",
+    "line4": "SOUND DESIGN",
+    "subNote": "（ハモリ生成・補正込み）",
+    "ctaPrimary": "03 / 自動見積もり・依頼する",
+    "ctaSecondary": "02 / 料金表・ご依頼ガイド"
+  },
+  "specs": [
+    {
+      "code": "SPEC 01 // NOISE & BREATH CONTROL",
+      "title": "徹底した整音・ノイズ処理",
+      "description": "環境ノイズ・リップノイズ・歯擦音を丁寧に除去。ブレス（息遣い）の音量バランスまで最適化し、ヘッドホン視聴でも耳に刺さらない丸くクリアな質感へ整えます。"
+    },
+    {
+      "code": "SPEC 02 // MANUAL PITCH & TIMING",
+      "title": "手作業ピッチ・リズム補正",
+      "description": "1音ずつ手作業でピッチとタイミングを精密補正。歌い手様本来のニュアンスや感情表現を残しつつ、商業音源水準の安定感を実現します。"
+    },
+    {
+      "code": "SPEC 03 // LOUDNESS OPTIMIZATION",
+      "title": "サブスク基準ラウドネス最適化",
+      "description": "YouTubeや各種ストリーミングサービスのラウドネス正規化基準を見据えたダイナミクス設計。スマートフォンからモニター環境まで、迫力と立体感を両立したマスタリングを行います。"
+    }
+  ],
+  "plans": [
+    {
+      "id": "full",
+      "code": "PLAN 01",
+      "badge": "STANDARD",
+      "featured": true,
+      "name": "フルコーラス",
+      "shortName": "フルコーラス",
+      "description": "1曲フル尺のMIX＆マスタリング。通常の歌ってみた投稿に最適です。",
+      "price": 10000
+    },
+    {
+      "id": "one_chorus",
+      "code": "PLAN 02",
+      "badge": "",
+      "featured": false,
+      "name": "ワンコーラス",
+      "shortName": "ワンコーラス",
+      "description": "1番のみ・ハーフ尺のMIX＆マスタリング。歌ってみたのショート版に。",
+      "price": 5000
+    },
+    {
+      "id": "short",
+      "code": "PLAN 03",
+      "badge": "",
+      "featured": false,
+      "name": "ショート尺（Shorts等）",
+      "shortName": "ショート尺",
+      "description": "YouTube Shorts・TikTok・X投稿用の短尺音源向けMIX＆マスタリング。",
+      "price": 4000
+    }
+  ],
+  "includedItems": [
+    {
+      "title": "徹底した整音処理",
+      "description": "背景ノイズ・リップノイズ除去、ブレス音量最適化"
+    },
+    {
+      "title": "ピッチ・タイミング補正",
+      "description": "手作業による自然かつ緻密な音程・リズム補正"
+    },
+    {
+      "title": "ハモリ生成・調整",
+      "description": "3度上・下などのハモリ生成、または録音済みハモリの馴染ませ処理"
+    },
+    {
+      "title": "音質・空間デザイン",
+      "description": "声質・楽曲ジャンルに合わせたEQ・コンプ・サチュレーション・空間処理"
+    },
+    {
+      "title": "マスタリング",
+      "description": "YouTube・各種サブスク基準のラウドネス最適化"
+    },
+    {
+      "title": "リテイク（修正）対応",
+      "description": "1回まで無料（2回目以降は1回につき ¥1,000）"
+    }
+  ],
+  "options": [
+    {
+      "id": "collab",
+      "enabled": true,
+      "type": "counter",
+      "code": "OPTION 01",
+      "name": "コラボ・複数人歌唱",
+      "pricingDescription": "デュエットや合唱など、歌唱メンバー1名追加ごとに加算されます。",
+      "simulatorTitle": "コラボ・複数人歌唱人数",
+      "simulatorSubtitle": "1名追加ごとに ＋¥8,000",
+      "unitPrice": 8000,
+      "unitLabel": "名",
+      "min": 0,
+      "max": 3,
+      "zeroLabel": "0名 (ソロ ¥0)",
+      "priceSuffix": "/ 1名追加ごと"
+    },
+    {
+      "id": "para",
+      "enabled": true,
+      "type": "toggle",
+      "code": "OPTION 02",
+      "name": "パラデータ納品",
+      "pricingDescription": "処理済みボーカルのみ／オケのみ等の個別トラック書き出し納品に対応します。",
+      "simulatorTitle": "パラデータ納品",
+      "simulatorSubtitle": "ボーカルのみ／オケのみ等の個別書き出し",
+      "price": 3000,
+      "offLabel": "なし (¥0)",
+      "onLabel": "あり (+¥3,000)"
+    },
+    {
+      "id": "express",
+      "enabled": true,
+      "type": "select",
+      "code": "OPTION 03",
+      "name": "特急納品",
+      "pricingDescription": "72時間以内〜の短納期対応（スケジュール状況により要相談となります）。",
+      "simulatorTitle": "特急納品オプション",
+      "simulatorSubtitle": "72時間以内〜の短納期対応（要相談）",
+      "choices": [
+        {
+          "id": "normal",
+          "label": "通常 7〜10日",
+          "price": 0
+        },
+        {
+          "id": "72h",
+          "label": "72h以内",
+          "price": 3000
+        },
+        {
+          "id": "24h",
+          "label": "24h以内",
+          "price": 6000
+        }
+      ]
+    }
+  ],
+  "exportRules": [
+    {
+      "code": "01 / FORMAT",
+      "title": "WAV（48kHz / 24bit推奨）",
+      "description": "44.1kHz / 16bit、FLAC、ZIP圧縮も対応。非圧縮WAV形式を推奨します。",
+      "highlight": false,
+      "wide": false
+    },
+    {
+      "code": "02 / START POSITION",
+      "title": "頭出し（0秒揃え）",
+      "description": "オケと全ボーカルトラックの開始位置（0秒地点）を必ず揃えてください。",
+      "highlight": false,
+      "wide": false
+    },
+    {
+      "code": "03 / DRY SIGNAL",
+      "title": "エフェクトOFF（素の状態）",
+      "description": "リバーブやコンプレッサー等のエフェクトはすべてOFFで書き出してください。",
+      "highlight": false,
+      "wide": false
+    },
+    {
+      "code": "04 / FILE NAMING",
+      "title": "ファイル名指定",
+      "description": "内容が分かる名称をつけてください（例：main.wav, hamori_up.wav, inst.wav）。",
+      "highlight": false,
+      "wide": false
+    },
+    {
+      "code": "05 / DIRECT WEB UPLOAD",
+      "title": "サイト内ダイレクトアップロード対応（外部サービス不要）",
+      "description": "ギガファイル便等の外部サービスは不要です。「03 / ESTIMATE & CONTACT」ページから直接音声ファイルをドラッグ＆ドロップしてご依頼いただけます。",
+      "highlight": true,
+      "wide": true
+    }
+  ],
+  "workflowSteps": [
+    {
+      "stepLabel": "STEP 01",
+      "title": "見積もり・音源送信",
+      "description": "自動見積もりページでオプションを選択し、音声データ（WAV等）を直接添付して送信します。",
+      "style": "lime"
+    },
+    {
+      "stepLabel": "STEP 02",
+      "title": "データ確認・お支払い",
+      "description": "データ内容を確認後、正式なお見積もりをご案内（クレジット決済・PayPal決済対応）。ご入金確認後に作業を開始します。",
+      "style": "paper"
+    },
+    {
+      "stepLabel": "STEP 03",
+      "title": "仮MIX提出・確認",
+      "description": "7〜10日程度で仮MIXを提出します。修正点があればお申し付けください（1回まで無料）。",
+      "style": "paper"
+    },
+    {
+      "stepLabel": "STEP 04",
+      "title": "最終納品",
+      "description": "修正完了後、マスタリング済みの最終マスターWAVデータを納品いたします。",
+      "style": "ink"
+    }
+  ],
+  "terms": [
+    "動画投稿時は、概要欄等にミックス担当（北川スナメ（KITAGAWA-SUNAME））としてのクレジット表記をお願いいたします。(英語表記、日本語表記どちらでも大丈夫です。)",
+    "制作した音源はポートフォリオとしてSNSやWebサイト等で紹介させていただく場合がございます（掲載不可の場合は事前にお知らせください。）",
+    "ご入金・作業開始後のキャンセルおよび返金は原則としてお受けできかねます。"
+  ],
+  "customBlocks": [],
+  "layout": {}
+}

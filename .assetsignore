@@ -10,3 +10,7 @@ functions
 src
 wrangler.toml
 *.md
+studio-editor.html
+editor-server.mjs
+open-editor.bat
+index.html.bak
