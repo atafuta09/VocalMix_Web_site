@@ -32,6 +32,9 @@ export async function onRequestPost(context) {
   }
 
   const currentStatus = await getCommissionStatus(env);
+  if (currentStatus.status === 'maintenance') {
+    return jsonResponse({ error: '現在メンテナンス中のため、ご依頼を受け付けておりません。' }, 503, request, env);
+  }
   if (currentStatus.status === 'closed') {
     return jsonResponse({ error: '現在新規のご依頼受付を休止しております。' }, 403, request, env);
   }

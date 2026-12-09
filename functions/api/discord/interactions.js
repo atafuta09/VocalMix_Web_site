@@ -8,6 +8,7 @@ const STATUS_LABELS = {
   open: '受付中 / OPEN',
   limited: '残りわずか / LIMITED',
   closed: '受付休止中 / CLOSED',
+  maintenance: 'メンテナンス中 / MAINTENANCE',
 };
 
 function hexToBytes(hex) {
@@ -139,7 +140,7 @@ export async function onRequestPost(context) {
       return discordJson({
         type: 4,
         data: {
-          content: '⚠️ 無効なステータスです（`open` / `limited` / `closed` を指定してください）。',
+          content: '⚠️ 無効なステータスです（`open` / `limited` / `closed` / `maintenance` を指定してください）。',
           flags: 64,
         },
       });
@@ -148,10 +149,12 @@ export async function onRequestPost(context) {
     try {
       await setCommissionStatus(env, nextStatus, userId);
       const label = STATUS_LABELS[nextStatus];
-      const note =
-        nextStatus === 'closed'
-          ? '\n（サイトの送信ボタンも「受付休止中」としてロックされました）'
-          : '\n（サイトの依頼受付は有効です）';
+      let note = '\n（サイトの依頼受付は有効です）';
+      if (nextStatus === 'closed') {
+        note = '\n（サイトの送信ボタンも「受付休止中」としてロックされました）';
+      } else if (nextStatus === 'maintenance') {
+        note = '\n（Webサイト全体にメンテナンス画面が表示され、依頼APIも停止しました）';
+      }
 
       return discordJson({
         type: 4,

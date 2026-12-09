@@ -2,6 +2,106 @@ import * as uploadInit from '../functions/api/upload/init.js';
 import * as uploadComplete from '../functions/api/upload/complete.js';
 import * as siteStatus from '../functions/api/status.js';
 import * as discordInteractions from '../functions/api/discord/interactions.js';
+import { getCommissionStatus } from '../functions/_lib/r2-presign.js';
+
+const MAINTENANCE_HTML = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNDER MAINTENANCE // KITAGAWA-SUNAME VOCAL MIX ARCHIVE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;900&family=Syne:wght@800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #F5F5F3;
+      color: #0E0E0E;
+      font-family: 'Noto Sans JP', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 680px;
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #0E0E0E;
+      box-shadow: 8px 8px 0 #0E0E0E;
+    }
+    .bar {
+      background: #0E0E0E;
+      color: #CCFF00;
+      padding: 12px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .body { padding: 36px 28px; }
+    .badge {
+      display: inline-block;
+      background: #CCFF00;
+      border: 1px solid #0E0E0E;
+      padding: 4px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      line-height: 1.05;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #555555;
+      margin-bottom: 24px;
+    }
+    .cta {
+      display: inline-block;
+      background: #0E0E0E;
+      color: #CCFF00;
+      text-decoration: none;
+      padding: 12px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #0E0E0E;
+    }
+    .cta:hover { background: #CCFF00; color: #0E0E0E; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="bar">
+      <span>KITAGAWA-SUNAME // VOCAL MIX ARCHIVE</span>
+      <span>STATUS: MAINTENANCE</span>
+    </div>
+    <div class="body">
+      <div class="badge">503 // UNDER MAINTENANCE</div>
+      <h1>MAINTENANCE<br />IN PROGRESS</h1>
+      <p>
+        現在、サイトおよび受付システムのメンテナンスを行っております。<br />
+        作業完了までしばらくお待ちください。お急ぎのご相談は X（@kitagawasuname）の DM にて承っております。
+      </p>
+      <a class="cta" href="https://x.com/kitagawasuname" target="_blank" rel="noopener noreferrer">
+        X (@kitagawasuname) ↗
+      </a>
+    </div>
+  </main>
+</body>
+</html>`;
 
 const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -78,6 +178,20 @@ export default {
     }
 
     if (env.ASSETS) {
+      if (url.pathname === '/' || url.pathname === '/index.html') {
+        const currentStatus = await getCommissionStatus(env);
+        if (currentStatus.status === 'maintenance') {
+          const maintRes = new Response(MAINTENANCE_HTML, {
+            status: 503,
+            headers: {
+              'Content-Type': 'text/html; charset=utf-8',
+              'Cache-Control': 'no-store, no-cache, must-revalidate',
+              'Retry-After': '1800',
+            },
+          });
+          return applySecurityHeaders(maintRes, true);
+        }
+      }
       const assetRes = await env.ASSETS.fetch(request);
       const contentType = assetRes.headers.get('Content-Type') || '';
       return applySecurityHeaders(assetRes, contentType.includes('text/html'));

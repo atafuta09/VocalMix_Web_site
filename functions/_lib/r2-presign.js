@@ -193,7 +193,7 @@ export async function createR2PresignedUrl({
   return `https://${host}${canonicalUri}?${canonicalQueryString}&X-Amz-Signature=${signature}`;
 }
 
-export const VALID_COMMISSION_STATUSES = new Set(['open', 'limited', 'closed']);
+export const VALID_COMMISSION_STATUSES = new Set(['open', 'limited', 'closed', 'maintenance']);
 const STATUS_OBJECT_KEY = 'config/status.json';
 
 function hasR2Config(env) {
