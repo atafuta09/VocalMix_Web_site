@@ -2106,6 +2106,15 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function renderUploadedFilesList() {
       const wrapper = document.getElementById('uploaded-files-wrapper');
       const listEl = document.getElementById('uploaded-files-list');
@@ -2127,6 +2136,8 @@
       listEl.innerHTML = attachedAudioFiles
         .map((file, idx) => {
           const ext = file.name.split('.').pop().toUpperCase();
+          const safeExt = escapeHtml(ext);
+          const safeFileName = escapeHtml(file.name);
           const badgeClass =
             ext === 'WAV'
               ? 'bg-lime text-ink border-ink'
@@ -2135,10 +2146,10 @@
             <li class="px-4 py-3 flex items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="px-1.5 py-0.5 border ${badgeClass} font-mono text-[10px] font-bold rounded-sm shrink-0">
-                  ${ext}
+                  ${safeExt}
                 </span>
-                <span class="font-mono font-bold truncate" title="${file.name}">
-                  ${file.name}
+                <span class="font-mono font-bold truncate" title="${safeFileName}">
+                  ${safeFileName}
                 </span>
               </div>
               <div class="flex items-center gap-3 shrink-0">
@@ -2624,6 +2635,7 @@
       try {
         const apiBase = UPLOAD_API_BASE.replace(/\/$/, '');
         const isFileProtocol = window.location.protocol === 'file:';
+        let finalOrderId = orderId;
 
         if (isFileProtocol) {
           await runDemoUploadSimulation(progressBar, progressPct, progressLabel, signal);
@@ -2670,6 +2682,8 @@
             const initData = await initRes.json();
             const target = Array.isArray(initData.uploads) ? initData.uploads[0] : null;
             const resolvedOrderId = initData.orderId || orderId;
+            const uploadToken = initData.uploadToken || '';
+            finalOrderId = resolvedOrderId;
             if (!target || !target.uploadUrl) {
               throw new Error('Invalid upload target returned from server');
             }
@@ -2693,6 +2707,7 @@
               signal,
               body: JSON.stringify({
                 orderId: resolvedOrderId,
+                uploadToken,
                 name,
                 contact,
                 song,
@@ -2723,7 +2738,7 @@
 
         // Show Receipt Screen
         showOrderReceipt({
-          orderId,
+          orderId: finalOrderId,
           name,
           contact,
           song,
@@ -2767,17 +2782,17 @@
         .join(' / ');
 
       const detailsHtml = `
-        <div><span class="font-bold">受付番号：</span><span class="font-mono">${data.orderId}</span></div>
-        <div><span class="font-bold">お名前（活動名）：</span>${data.name}</div>
-        <div><span class="font-bold">ご連絡先：</span>${data.contact}</div>
-        <div><span class="font-bold">楽曲名・URL：</span>${data.song}</div>
-        <div><span class="font-bold">楽曲のBPM：</span>${data.bpm}</div>
-        <div><span class="font-bold">ご希望の納期：</span>${data.deadline}</div>
-        <div><span class="font-bold">キー変更：</span>${data.keyText}</div>
-        <div><span class="font-bold">オプション：</span>${data.optText}</div>
+        <div><span class="font-bold">受付番号：</span><span class="font-mono">${escapeHtml(data.orderId)}</span></div>
+        <div><span class="font-bold">お名前（活動名）：</span>${escapeHtml(data.name)}</div>
+        <div><span class="font-bold">ご連絡先：</span>${escapeHtml(data.contact)}</div>
+        <div><span class="font-bold">楽曲名・URL：</span>${escapeHtml(data.song)}</div>
+        <div><span class="font-bold">楽曲のBPM：</span>${escapeHtml(data.bpm)}</div>
+        <div><span class="font-bold">ご希望の納期：</span>${escapeHtml(data.deadline)}</div>
+        <div><span class="font-bold">キー変更：</span>${escapeHtml(data.keyText)}</div>
+        <div><span class="font-bold">オプション：</span>${escapeHtml(data.optText)}</div>
         <div><span class="font-bold">概算お見積もり：</span><span class="font-mono font-bold">¥${data.total.toLocaleString()}（税込）</span></div>
-        <div><span class="font-bold">送信ファイル（${data.files.length}件）：</span><span class="font-mono text-xs">${fileNamesList}</span></div>
-        <div><span class="font-bold">ご要望：</span>${data.notes}</div>
+        <div><span class="font-bold">送信ファイル（${data.files.length}件）：</span><span class="font-mono text-xs">${escapeHtml(fileNamesList)}</span></div>
+        <div><span class="font-bold">ご要望：</span>${escapeHtml(data.notes)}</div>
       `;
       document.getElementById('receipt-details-body').innerHTML = detailsHtml;
 

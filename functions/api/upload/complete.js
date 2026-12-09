@@ -1,8 +1,15 @@
 import {
+  MAX_TOTAL_BYTES,
   corsHeaders,
   createR2PresignedUrl,
+  getAllowedOrigin,
+  getCommissionStatus,
+  headR2Object,
+  isValidOrderObjectKey,
   jsonResponse,
+  readJsonWithLimit,
   sanitizeOrderId,
+  verifyUploadToken,
 } from '../../_lib/r2-presign.js';
 
 const DOWNLOAD_EXPIRES_SECONDS = 7 * 24 * 60 * 60; // 7 days
@@ -15,6 +22,12 @@ function formatSize(bytes) {
   return `${(num / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function sanitizeMarkdownLabel(str) {
+  return String(str || '')
+    .replace(/[\[\]()\r\n*`]/g, '_')
+    .slice(0, 140);
+}
+
 function buildTrackListFields(files, totalBytes) {
   const fields = [];
   let chunk = '';
@@ -22,7 +35,7 @@ function buildTrackListFields(files, totalBytes) {
   const headerTitle = `収録音源（${files.length}件 / 元データ合計 ${formatSize(totalBytes)}）`;
 
   for (const entry of files) {
-    const line = `• ${entry.name} (${formatSize(entry.size)})\n`;
+    const line = `• ${sanitizeMarkdownLabel(entry.name)} (${formatSize(entry.size)})\n`;
     if ((chunk + line).length > 980 && chunk.length > 0) {
       fields.push({
         name: part === 1 ? headerTitle : `収録音源（続き ${part}）`,
@@ -53,8 +66,13 @@ function encodeRfc5987(str) {
   );
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: corsHeaders() });
+export async function onRequestOptions(context) {
+  const { request, env } = context;
+  const reqOrigin = request.headers.get('Origin');
+  if (reqOrigin && !getAllowedOrigin(request, env)) {
+    return new Response(null, { status: 403, headers: { Vary: 'Origin' } });
+  }
+  return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 }
 
 export async function onRequestPost(context) {
@@ -69,18 +87,22 @@ export async function onRequestPost(context) {
   } = env;
 
   if (!DISCORD_WEBHOOK_URL) {
-    return jsonResponse({ error: 'DISCORD_WEBHOOK_URL is not configured.' }, 500);
+    return jsonResponse({ error: 'DISCORD_WEBHOOK_URL is not configured.' }, 500, request, env);
   }
   if (!R2_ACCOUNT_ID || !R2_BUCKET_NAME || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) {
-    return jsonResponse({ error: 'R2 environment variables are not configured.' }, 500);
+    return jsonResponse({ error: 'R2 environment variables are not configured.' }, 500, request, env);
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
+  const currentStatus = await getCommissionStatus(env);
+  if (currentStatus.status === 'closed') {
+    return jsonResponse({ error: '現在新規のご依頼受付を休止しております。' }, 403, request, env);
   }
+
+  const parsed = await readJsonWithLimit(request, 65536);
+  if (!parsed.ok) {
+    return jsonResponse({ error: parsed.error }, parsed.status, request, env);
+  }
+  const body = parsed.data;
 
   const orderId = sanitizeOrderId(body?.orderId);
   const name = String(body?.name || '').trim();
@@ -96,14 +118,34 @@ export async function onRequestPost(context) {
   const zipFile = body?.zipFile && body.zipFile.key ? body.zipFile : null;
 
   if (!name || !contact || !song || (files.length === 0 && !zipFile)) {
-    return jsonResponse({ error: 'Missing required order fields.' }, 400);
+    return jsonResponse({ error: 'Missing required order fields.' }, 400, request, env);
   }
+
+  // Verify HMAC-signed uploadToken issued by /api/upload/init
+  const tokenCheck = await verifyUploadToken(env, body?.uploadToken);
+  if (!tokenCheck.ok) {
+    return jsonResponse({ error: tokenCheck.error }, 403, request, env);
+  }
+  const tokenPayload = tokenCheck.payload;
+  if (tokenPayload.orderId !== orderId || !Array.isArray(tokenPayload.keys)) {
+    return jsonResponse({ error: 'Upload token order mismatch.' }, 403, request, env);
+  }
+  const allowedKeys = new Set(tokenPayload.keys);
 
   let fileFields = [];
 
   if (zipFile) {
+    const zipKey = String(zipFile.key);
+    if (!isValidOrderObjectKey(zipKey, orderId) || !allowedKeys.has(zipKey)) {
+      return jsonResponse({ error: 'Unauthorized or invalid object key.' }, 403, request, env);
+    }
+
+    const headInfo = await headR2Object(env, zipKey);
+    if (!headInfo.exists || headInfo.size <= 0 || headInfo.size > MAX_TOTAL_BYTES) {
+      return jsonResponse({ error: 'Uploaded file was not found in storage.' }, 400, request, env);
+    }
+
     const zipName = String(zipFile.name || `${orderId}.zip`);
-    const zipSize = Number(zipFile.size) || 0;
     const asciiFallback = zipName.replace(/[^\x20-\x7E]/g, '_').replace(/"/g, '') || `${orderId}.zip`;
     const disposition = `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeRfc5987(zipName)}`;
 
@@ -113,7 +155,7 @@ export async function onRequestPost(context) {
       bucketName: R2_BUCKET_NAME,
       accessKeyId: R2_ACCESS_KEY_ID,
       secretAccessKey: R2_SECRET_ACCESS_KEY,
-      objectKey: String(zipFile.key),
+      objectKey: zipKey,
       expiresSeconds: DOWNLOAD_EXPIRES_SECONDS,
       extraQueryParams: [['response-content-disposition', disposition]],
     });
@@ -122,7 +164,7 @@ export async function onRequestPost(context) {
     fileFields = [
       {
         name: '一括ダウンロード（ZIP・7日間有効）',
-        value: `📦 [${zipName} (${formatSize(zipSize)})](${zipDownloadUrl})`,
+        value: `📦 [${sanitizeMarkdownLabel(zipName)} (${formatSize(headInfo.size)})](${zipDownloadUrl})`,
         inline: false,
       },
       ...buildTrackListFields(
@@ -131,34 +173,46 @@ export async function onRequestPost(context) {
       ),
     ];
   } else {
-    const fileEntries = await Promise.all(
-      files.map(async (file) => {
-        const objectKey = String(file?.key || '');
-        const downloadUrl = await createR2PresignedUrl({
-          method: 'GET',
-          accountId: R2_ACCOUNT_ID,
-          bucketName: R2_BUCKET_NAME,
-          accessKeyId: R2_ACCESS_KEY_ID,
-          secretAccessKey: R2_SECRET_ACCESS_KEY,
-          objectKey,
-          expiresSeconds: DOWNLOAD_EXPIRES_SECONDS,
-        });
-        return {
-          name: String(file?.name || objectKey.split('/').pop() || 'audio'),
-          size: Number(file?.size) || 0,
-          downloadUrl,
-        };
-      })
-    );
-    const totalBytes = fileEntries.reduce((acc, f) => acc + f.size, 0);
+    const verifiedEntries = [];
+    let verifiedTotalBytes = 0;
+
+    for (const file of files) {
+      const objectKey = String(file?.key || '');
+      if (!isValidOrderObjectKey(objectKey, orderId) || !allowedKeys.has(objectKey)) {
+        return jsonResponse({ error: 'Unauthorized or invalid object key.' }, 403, request, env);
+      }
+      const headInfo = await headR2Object(env, objectKey);
+      if (!headInfo.exists || headInfo.size <= 0) {
+        return jsonResponse({ error: 'Uploaded file was not found in storage.' }, 400, request, env);
+      }
+      verifiedTotalBytes += headInfo.size;
+      if (verifiedTotalBytes > MAX_TOTAL_BYTES) {
+        return jsonResponse({ error: 'Total upload size exceeds 1 GB limit.' }, 400, request, env);
+      }
+      const downloadUrl = await createR2PresignedUrl({
+        method: 'GET',
+        accountId: R2_ACCOUNT_ID,
+        bucketName: R2_BUCKET_NAME,
+        accessKeyId: R2_ACCESS_KEY_ID,
+        secretAccessKey: R2_SECRET_ACCESS_KEY,
+        objectKey,
+        expiresSeconds: DOWNLOAD_EXPIRES_SECONDS,
+      });
+      verifiedEntries.push({
+        name: String(file?.name || objectKey.split('/').pop() || 'audio'),
+        size: headInfo.size,
+        downloadUrl,
+      });
+    }
+
     fileFields = [
       {
         name: 'ファイル合計',
-        value: `${fileEntries.length}件 / ${formatSize(totalBytes)}`,
+        value: `${verifiedEntries.length}件 / ${formatSize(verifiedTotalBytes)}`,
         inline: false,
       },
-      ...fileEntries.map((entry) => ({
-        name: entry.name.slice(0, 256),
+      ...verifiedEntries.map((entry) => ({
+        name: sanitizeMarkdownLabel(entry.name).slice(0, 256),
         value: `[ダウンロード (${formatSize(entry.size)})](${entry.downloadUrl})`,
         inline: false,
       })),
@@ -189,17 +243,14 @@ export async function onRequestPost(context) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       username: 'KITAGAWA-SUNAME // ORDER SYSTEM',
+      allowed_mentions: { parse: [] },
       embeds: [embed],
     }),
   });
 
   if (!discordRes.ok) {
-    const errText = await discordRes.text().catch(() => '');
-    return jsonResponse(
-      { error: `Discord webhook failed (${discordRes.status})`, detail: errText.slice(0, 200) },
-      502
-    );
+    return jsonResponse({ error: 'Notification delivery failed.' }, 502, request, env);
   }
 
-  return jsonResponse({ ok: true, orderId });
+  return jsonResponse({ ok: true, orderId }, 200, request, env);
 }
