@@ -347,8 +347,8 @@
         <div class="px-6 py-3.5 flex items-center justify-between">
           <span class="text-sub">STATUS</span>
           <span class="font-bold flex items-center gap-1.5">
-            <span id="top-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-ink"></span>
-            <span id="top-status-text" class="text-emerald-700">受付中 / OPEN</span>
+            <span id="top-status-dot" class="w-2.5 h-2.5 rounded-full bg-lime border border-ink"></span>
+            <span id="top-status-text" class="text-ink">受付中 / OPEN</span>
           </span>
         </div>
       </div>
@@ -2476,9 +2476,9 @@
       const submitBtn = document.getElementById('submit-direct-order-btn');
 
       if (normalized === 'open') {
-        if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 border border-ink';
+        if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-lime border border-ink';
         if (textEl) {
-          textEl.className = 'text-emerald-700';
+          textEl.className = 'text-ink';
           textEl.textContent = '受付中 / OPEN';
         }
         if (mobileEl) mobileEl.textContent = 'COMMISSION STATUS: OPEN';
