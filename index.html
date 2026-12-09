@@ -11,7 +11,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="KITAGAWA-SUNAME // VOCAL MIX ARCHIVE — 歌ってみたMIX・マスタリング依頼" />
   <meta property="og:description"
-    content="基本料金 ¥10,000（ハモリ生成・ピッチ/リズム補正・キー変更込み）。音源比較・自動見積もり＆ダイレクト送信に対応したポートフォリオ＆依頼受付サイト。" />
+    content="基本料金 ¥10,000（ハモリ生成・ピッチ/リズム補正込み）。自動見積もり＆ダイレクト送信に対応したポートフォリオ＆依頼受付サイト。" />
   <meta property="og:site_name" content="KITAGAWA-SUNAME // VOCAL MIX ARCHIVE" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="KITAGAWA-SUNAME // VOCAL MIX ARCHIVE — 歌ってみたMIX・マスタリング依頼" />
@@ -251,7 +251,7 @@
           02 / PRICING
         </button>
         <button type="button" onclick="navigateTo('compare')" data-nav="compare"
-          class="nav-btn px-3.5 py-2 font-mono text-xs font-bold uppercase border border-transparent rounded-sm transition-colors">
+          class="hidden nav-btn px-3.5 py-2 font-mono text-xs font-bold uppercase border border-transparent rounded-sm transition-colors">
           03 / COMPARE
         </button>
         <button type="button" onclick="navigateTo('estimate')" data-nav="estimate"
@@ -301,7 +301,7 @@
       </button>
 
       <button type="button" onclick="navigateTo('compare'); toggleMobileMenu(false);" data-mobile-nav="compare"
-        class="mobile-nav-btn w-full text-left p-5 border border-paper/25 rounded-sm flex items-baseline justify-between transition-colors">
+        class="hidden mobile-nav-btn w-full text-left p-5 border border-paper/25 rounded-sm flex items-baseline justify-between transition-colors">
         <div>
           <div class="font-mono text-xs text-lime font-bold">03 / SOUND STUDIO</div>
           <div class="font-syne font-extrabold text-2xl sm:text-3xl uppercase mt-1">COMPARE</div>
@@ -397,15 +397,15 @@
 
           <!-- Primary CTA Buttons -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-            <button type="button" onclick="navigateTo('compare')"
-              class="px-8 py-5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
-              <span>03 / 音源比較を聴く</span>
-              <span>▶</span>
-            </button>
             <button type="button" onclick="navigateTo('estimate')"
-              class="px-8 py-5 bg-paper text-ink hover:bg-ink hover:text-paper border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
+              class="px-8 py-5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
               <span>04 / 自動見積もり・依頼する</span>
               <span>→</span>
+            </button>
+            <button type="button" onclick="navigateTo('pricing')"
+              class="px-8 py-5 bg-paper text-ink hover:bg-ink hover:text-paper border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
+              <span>02 / 料金表・ご依頼ガイド</span>
+              <span>↗</span>
             </button>
           </div>
         </div>
@@ -436,7 +436,7 @@
           <span class="font-mono text-xs text-sub">SELECT SECTION TO EXPLORE</span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-ink bg-paper">
+        <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-ink bg-paper">
           <!-- Card 02 -->
           <button type="button" onclick="navigateTo('pricing')"
             class="editorial-card text-left p-8 sm:p-12 flex flex-col justify-between min-h-[280px] group">
@@ -452,7 +452,7 @@
                 料金表・ご依頼ガイド
               </h2>
               <p class="card-sub font-jp text-sm text-sub leading-relaxed">
-                基本料金¥10,000の全部入り7項目、コラボ・パラデータ・特急オプション、書き出し方法、納品までの4ステップを掲載。
+                基本料金¥10,000の全部入り6項目、コラボ・パラデータ・特急オプション、書き出し方法、納品までの4ステップを掲載。
               </p>
             </div>
             <div
@@ -462,9 +462,9 @@
             </div>
           </button>
 
-          <!-- Card 03 -->
+          <!-- Card 03 (Temporarily Hidden) -->
           <button type="button" onclick="navigateTo('compare')"
-            class="editorial-card text-left p-8 sm:p-12 flex flex-col justify-between min-h-[280px] group">
+            class="hidden editorial-card text-left p-8 sm:p-12 flex flex-col justify-between min-h-[280px] group">
             <div>
               <div class="flex items-center justify-between mb-6">
                 <span
@@ -1423,7 +1423,7 @@
           02 / PRICING
         </button>
         <button type="button" onclick="navigateTo('compare')"
-          class="px-3 py-1.5 border border-paper/25 hover:border-lime hover:text-lime rounded-sm transition-colors">
+          class="hidden px-3 py-1.5 border border-paper/25 hover:border-lime hover:text-lime rounded-sm transition-colors">
           03 / COMPARE
         </button>
         <button type="button" onclick="navigateTo('estimate')"
@@ -1447,7 +1447,7 @@
     // =========================================================================
     // 1. 4-PAGE VIEW ROUTER (Hash Synced: #top, #pricing, #compare, #estimate)
     // =========================================================================
-    const VALID_PAGES = ['top', 'pricing', 'compare', 'estimate'];
+    const VALID_PAGES = ['top', 'pricing', 'estimate'];
     const PAGE_NUMBERS = { top: '01', pricing: '02', compare: '03', estimate: '04' };
 
     function navigateTo(pageId, updateHash = true) {
