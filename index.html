@@ -28,6 +28,9 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap"
     rel="stylesheet" />
 
+  <!-- Cloudflare Turnstile -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -1295,6 +1298,22 @@
               </label>
             </div>
 
+            <!-- Cloudflare Turnstile Human Verification -->
+            <div id="turnstile-wrapper"
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-paper border border-ink rounded-sm">
+              <div>
+                <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
+                  SECURITY CHECK // BOT 対策認証
+                </div>
+                <p class="font-jp text-xs text-sub mt-0.5">
+                  自動送信防止の確認です。認証完了後に送信ボタンを押してください。
+                </p>
+              </div>
+              <div class="cf-turnstile shrink-0" data-sitekey="0x4AAAAAAGnWfSesCo4xICA9" data-theme="light"
+                data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired"
+                data-error-callback="onTurnstileError"></div>
+            </div>
+
             <!-- Primary Submit Button -->
             <button type="button" id="submit-direct-order-btn" onclick="submitDirectOrder()"
               class="w-full py-5 px-6 bg-lime text-ink hover:bg-ink hover:text-lime border border-ink font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider rounded-sm shadow-[4px_4px_0px_#0E0E0E] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-between">
@@ -2486,6 +2505,28 @@
     }
 
     let commissionStatus = 'open';
+    let turnstileToken = '';
+
+    function onTurnstileSuccess(token) {
+      turnstileToken = token || '';
+    }
+
+    function onTurnstileExpired() {
+      turnstileToken = '';
+    }
+
+    function onTurnstileError() {
+      turnstileToken = '';
+    }
+
+    function resetTurnstileWidget() {
+      turnstileToken = '';
+      if (window.turnstile && typeof window.turnstile.reset === 'function') {
+        try {
+          window.turnstile.reset();
+        } catch {}
+      }
+    }
 
     function applyCommissionStatus(status) {
       const normalized = ['open', 'limited', 'closed'].includes(status) ? status : 'open';
@@ -2495,6 +2536,7 @@
       const textEl = document.getElementById('top-status-text');
       const mobileEl = document.getElementById('mobile-commission-status');
       const closedNotice = document.getElementById('closed-status-notice');
+      const turnstileWrapper = document.getElementById('turnstile-wrapper');
       const submitBtn = document.getElementById('submit-direct-order-btn');
 
       if (normalized === 'open') {
@@ -2522,6 +2564,7 @@
 
       if (normalized === 'closed') {
         if (closedNotice) closedNotice.classList.remove('hidden');
+        if (turnstileWrapper) turnstileWrapper.classList.add('hidden');
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.className =
@@ -2530,6 +2573,7 @@
         }
       } else {
         if (closedNotice) closedNotice.classList.add('hidden');
+        if (turnstileWrapper) turnstileWrapper.classList.remove('hidden');
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.className =
@@ -2596,6 +2640,18 @@
       if (agreeCheckbox && !agreeCheckbox.checked) {
         showToast('注意事項・クレジット表記をご確認のうえチェックを入れてください');
         agreeCheckbox.focus();
+        return;
+      }
+
+      const isLocalPreview =
+        window.location.protocol === 'file:' ||
+        ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const activeTurnstileToken =
+        turnstileToken ||
+        document.querySelector('input[name="cf-turnstile-response"]')?.value ||
+        '';
+      if (!isLocalPreview && !activeTurnstileToken) {
+        showToast('ボット対策の認証完了をお待ちいただくか、チェックを入れてください');
         return;
       }
 
@@ -2666,6 +2722,7 @@
             signal,
             body: JSON.stringify({
               orderId,
+              turnstileToken: activeTurnstileToken,
               files: [{ name: zipFileName, size: uploadBlob.size }],
             }),
           });
@@ -2759,6 +2816,7 @@
         }
       } finally {
         activeUploadAbortController = null;
+        resetTurnstileWidget();
         if (commissionStatus !== 'closed') {
           submitBtn.disabled = false;
           submitBtn.classList.remove('opacity-50', 'pointer-events-none');
@@ -2828,6 +2886,7 @@
     function resetDirectOrderForm() {
       attachedAudioFiles = [];
       renderUploadedFilesList();
+      resetTurnstileWidget();
       document.getElementById('order-receipt-screen').classList.add('hidden');
       document.getElementById('direct-order-form-container').classList.remove('hidden');
       syncTemplateOutput();
