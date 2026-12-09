@@ -341,7 +341,7 @@
         </div>
         <div class="px-6 py-3.5 md:border-r border-b md:border-b-0 border-ink flex items-center justify-between">
           <span class="text-sub">BASE PLAN</span>
-          <span class="font-bold bg-lime px-1.5 text-ink">¥10,000 ALL-IN</span>
+          <span class="font-bold bg-lime px-1.5 text-ink">¥4,000〜 ALL-IN</span>
         </div>
         <div class="px-6 py-3.5 border-r border-ink flex items-center justify-between">
           <span class="text-sub">FORMAT</span>
@@ -583,14 +583,59 @@
                 SECTION A // BASE PLAN
               </span>
               <h2 class="font-jp font-black text-2xl sm:text-3xl">
-                フルコーラス MIX＆マスタリング（1曲）
+                基本料金プラン（全3種・1曲）
               </h2>
               <p class="font-jp text-sm text-sub mt-1">
-                追加料金を気にせずご依頼いただける「全部入り」の基本パッケージです。
+                楽曲の尺に合わせてお選びいただける「全部入り」の基本パッケージです。
               </p>
             </div>
             <div class="font-mono font-extrabold text-4xl sm:text-6xl tracking-tight text-ink">
-              ¥10,000<span class="text-sm sm:text-base font-bold text-sub ml-1.5">(税込)</span>
+              ¥4,000〜<span class="text-sm sm:text-base font-bold text-sub ml-1.5">(税込)</span>
+            </div>
+          </div>
+
+          <!-- 3 Base Plan Tiers -->
+          <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-6 bg-pure border-2 border-ink rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-xs font-bold text-sub">PLAN 01</span>
+                  <span class="font-mono text-[10px] font-bold bg-lime border border-ink px-2 py-0.5 rounded-sm">STANDARD</span>
+                </div>
+                <h3 class="font-jp font-black text-lg mb-1.5">フルコーラス</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  1曲フル尺のMIX＆マスタリング。通常の歌ってみた投稿に最適です。
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-ink font-mono font-extrabold text-2xl">
+                ¥10,000 <span class="text-xs font-normal text-sub">(税込)</span>
+              </div>
+            </div>
+
+            <div class="p-6 bg-pure border border-ink rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-xs font-bold text-sub mb-2">PLAN 02</div>
+                <h3 class="font-jp font-black text-lg mb-1.5">ワンコーラス</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  1番のみ・ハーフ尺のMIX＆マスタリング。歌ってみたのショート版に。
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-ink font-mono font-extrabold text-2xl">
+                ¥5,000 <span class="text-xs font-normal text-sub">(税込)</span>
+              </div>
+            </div>
+
+            <div class="p-6 bg-pure border border-ink rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-xs font-bold text-sub mb-2">PLAN 03</div>
+                <h3 class="font-jp font-black text-lg mb-1.5">ショート尺（Shorts等）</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  YouTube Shorts・TikTok・X投稿用の短尺音源向けMIX＆マスタリング。
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-ink font-mono font-extrabold text-2xl">
+                ¥4,000 <span class="text-xs font-normal text-sub">(税込)</span>
+              </div>
             </div>
           </div>
 
@@ -1000,13 +1045,29 @@
             </div>
 
             <div class="space-y-5 font-jp text-sm">
-              <!-- Base Plan (Fixed) -->
-              <div class="p-5 bg-pure border border-ink rounded-sm flex items-center justify-between">
-                <div>
-                  <div class="font-bold text-base">フルコーラス MIX＆マスタリング</div>
-                  <div class="text-xs text-sub mt-0.5">基本料金（キー変更無料・修正1回無料込み）</div>
+              <!-- Base Plan Selector -->
+              <div class="p-5 bg-pure border border-ink rounded-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <div class="font-bold text-base">基本プラン（楽曲の尺）</div>
+                    <div class="text-xs text-sub">キー変更無料・修正1回無料込み</div>
+                  </div>
+                  <span id="est-base-price" class="font-mono font-bold text-sm text-ink">¥10,000</span>
                 </div>
-                <div class="font-mono font-extrabold text-lg">¥10,000</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs">
+                  <button type="button" onclick="setEstPlan('full', 10000, 'フルコーラス')" data-est-plan="full"
+                    class="est-plan-btn py-2.5 px-2 border border-ink bg-ink text-lime font-bold rounded-sm">
+                    フル (¥10,000)
+                  </button>
+                  <button type="button" onclick="setEstPlan('one_chorus', 5000, 'ワンコーラス')" data-est-plan="one_chorus"
+                    class="est-plan-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                    ワンコーラス (¥5,000)
+                  </button>
+                  <button type="button" onclick="setEstPlan('short', 4000, 'ショート尺（Shorts等）')" data-est-plan="short"
+                    class="est-plan-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                    ショート尺 (¥4,000)
+                  </button>
+                </div>
               </div>
 
               <!-- Collab / Multi-singer -->
@@ -2031,6 +2092,8 @@
     // 4. PAGE 4: AUTO ESTIMATE, DIRECT AUDIO UPLOAD & REQUEST TEMPLATE GENERATOR
     // =========================================================================
     const estimateState = {
+      planKey: 'full', // 'full' | 'one_chorus' | 'short'
+      planLabel: 'フルコーラス',
       basePrice: 10000,
       collabAdd: 0, // 0, 1, 2, 3
       paraData: false,
@@ -2672,6 +2735,7 @@
       if (expCost === 3000) optArr.push('特急納品（72時間以内）');
       if (expCost === 6000) optArr.push('特急納品（24時間以内）');
       const optText = optArr.length > 0 ? optArr.join(' ／ ') : 'なし';
+      const planText = `${estimateState.planLabel}（¥${estimateState.basePrice.toLocaleString()}）`;
 
       const orderId = `KS-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
 
@@ -2770,6 +2834,7 @@
                 song,
                 bpm,
                 deadline,
+                plan: planText,
                 keyText,
                 options: optText,
                 totalPrice: total,
@@ -2801,6 +2866,7 @@
           song,
           bpm,
           deadline,
+          planText,
           keyText,
           optText,
           total,
@@ -2846,6 +2912,7 @@
         <div><span class="font-bold">楽曲名・URL：</span>${escapeHtml(data.song)}</div>
         <div><span class="font-bold">楽曲のBPM：</span>${escapeHtml(data.bpm)}</div>
         <div><span class="font-bold">ご希望の納期：</span>${escapeHtml(data.deadline)}</div>
+        <div><span class="font-bold">ご希望のプラン：</span>${escapeHtml(data.planText)}</div>
         <div><span class="font-bold">キー変更：</span>${escapeHtml(data.keyText)}</div>
         <div><span class="font-bold">オプション：</span>${escapeHtml(data.optText)}</div>
         <div><span class="font-bold">概算お見積もり：</span><span class="font-mono font-bold">¥${data.total.toLocaleString()}（税込）</span></div>
@@ -2861,6 +2928,7 @@
 ■ 楽曲名・本家様URL：${data.song}
 ■ 楽曲のBPM：${data.bpm}
 ■ ご希望の納期：${data.deadline}
+■ ご希望のプラン：${data.planText}
 ■ キー変更の有無：${data.keyText}
 ■ ご希望のオプション：${data.optText}
 ■ 概算お見積もり金額：¥${data.total.toLocaleString()}（税込）
@@ -2904,6 +2972,23 @@
         drawer.classList.add('hidden');
         if (arrow) arrow.textContent = '▼';
       }
+    }
+
+    function setEstPlan(planKey, price, label) {
+      estimateState.planKey = planKey;
+      estimateState.basePrice = price;
+      estimateState.planLabel = label;
+      document.querySelectorAll('.est-plan-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-est-plan');
+        if (key === planKey) {
+          btn.classList.add('bg-ink', 'text-lime', 'font-bold');
+          btn.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
+        } else {
+          btn.classList.remove('bg-ink', 'text-lime', 'font-bold');
+          btn.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
+        }
+      });
+      recalculateEstimate();
     }
 
     function setEstCollab(count) {
@@ -2976,6 +3061,8 @@
       const expCost = estimateState.expressCost;
       const total = estimateState.basePrice + collabCost + paraCost + expCost;
 
+      document.getElementById('est-base-price').textContent =
+        `¥${estimateState.basePrice.toLocaleString()}`;
       document.getElementById('est-collab-price').textContent =
         collabCost > 0 ? `+¥${collabCost.toLocaleString()}` : '¥0';
       document.getElementById('est-para-price').textContent =
@@ -2985,7 +3072,7 @@
 
       document.getElementById('est-total-amount').textContent = `¥${total.toLocaleString()}`;
 
-      const parts = ['基本料金 ¥10,000'];
+      const parts = [`${estimateState.planLabel} ¥${estimateState.basePrice.toLocaleString()}`];
       if (collabCost > 0) parts.push(`コラボ(+${estimateState.collabAdd}名) ¥${collabCost.toLocaleString()}`);
       if (paraCost > 0) parts.push('パラデータ納品 ¥3,000');
       if (expCost > 0) parts.push(`特急納品 ¥${expCost.toLocaleString()}`);
@@ -3021,6 +3108,7 @@
       if (expCost === 3000) optArr.push('特急納品（72時間以内）');
       if (expCost === 6000) optArr.push('特急納品（24時間以内）');
       const optText = optArr.length > 0 ? optArr.join(' ／ ') : 'なし';
+      const planText = `${estimateState.planLabel}（¥${estimateState.basePrice.toLocaleString()}）`;
 
       const attachedInfo = attachedAudioFiles.length > 0
         ? `${attachedAudioFiles.length}ファイル選択済（${attachedAudioFiles.map((f) => f.name).join(', ')}）`
@@ -3032,6 +3120,7 @@
 ■ 楽曲名・本家様URL：${song}
 ■ 楽曲のBPM：${bpm}
 ■ ご希望の納期：${deadline}
+■ ご希望のプラン：${planText}
 ■ キー変更の有無：${keyText}
 ■ ご希望のオプション：${optText}
 ■ 概算お見積もり金額：¥${total.toLocaleString()}（税込）
