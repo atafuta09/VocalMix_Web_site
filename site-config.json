@@ -134,9 +134,9 @@
       "type": "toggle",
       "code": "OPTION 02",
       "name": "パラデータ納品",
-      "pricingDescription": "処理済みボーカルのみ等の個別トラック書き出し納品に対応します。",
+      "pricingDescription": "ボーカルのみ等の個別書き出し",
       "simulatorTitle": "パラデータ納品",
-      "simulatorSubtitle": "ボーカルのみ／オケのみ等の個別書き出し",
+      "simulatorSubtitle": "ボーカルのみ等の個別書き出し",
       "price": 3000,
       "offLabel": "なし (¥0)",
       "onLabel": "あり (+¥3,000)"
