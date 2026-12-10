@@ -11,6 +11,12 @@ import {
   sanitizeOrderId,
   verifyUploadToken,
 } from '../../_lib/r2-presign.js';
+import {
+  evaluateCoupon,
+  loadCouponsFromR2,
+  normalizeCouponCode,
+  saveCouponsToR2,
+} from '../../_lib/coupons.js';
 
 const DOWNLOAD_EXPIRES_SECONDS = 7 * 24 * 60 * 60; // 7 days
 const TICKET_ID_REGEX = /^KS-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
@@ -123,12 +129,37 @@ export async function onRequestPost(context) {
   const keyText = String(body?.keyText || 'なし（原曲キー）').trim();
   const options = String(body?.options || 'なし').trim();
   const totalPrice = Number(body?.totalPrice) || 0;
+  const planId = String(body?.planId || '').trim();
+  const basePrice = Number(body?.basePrice) || 0;
+  const optionsPrice = Number(body?.optionsPrice) || 0;
+  const rawCouponCode = String(body?.couponCode || '').trim();
   const notes = String(body?.notes || '特になし').trim();
   const files = Array.isArray(body?.files) ? body.files : [];
   const zipFile = body?.zipFile && body.zipFile.key ? body.zipFile : null;
 
   if (isTicketUse && !TICKET_ID_REGEX.test(ticketId)) {
     return jsonResponse({ error: '有効な回数券チケットID（KS-YYMM-XXXX）を入力してください。' }, 400, request, env);
+  }
+
+  let appliedCoupon = null;
+  let couponListCache = null;
+  let couponIndex = -1;
+  if (rawCouponCode) {
+    const normalizedCode = normalizeCouponCode(rawCouponCode);
+    if (!normalizedCode) {
+      return jsonResponse({ error: '無効なクーポンコード形式です。' }, 400, request, env);
+    }
+    couponListCache = await loadCouponsFromR2(env);
+    couponIndex = couponListCache.findIndex((c) => String(c?.code || '').toUpperCase() === normalizedCode);
+    const evalResult = evaluateCoupon(couponIndex >= 0 ? couponListCache[couponIndex] : null, {
+      planId,
+      basePrice,
+      optionsPrice,
+    });
+    if (!evalResult.valid) {
+      return jsonResponse({ error: evalResult.error }, 400, request, env);
+    }
+    appliedCoupon = evalResult;
   }
 
   if (isTicketPurchase && files.length === 0 && !zipFile) {
@@ -253,14 +284,27 @@ export async function onRequestPost(context) {
     ? [{ name: '🎟️ 利用チケットID', value: `${ticketId}（回数券 1回分消化）`, inline: false }]
     : [];
 
+  const extraCouponFields = appliedCoupon
+    ? [{
+        name: '🏷️ 適用クーポン',
+        value: `${appliedCoupon.code}（${appliedCoupon.badgeText} / -¥${appliedCoupon.discountAmount.toLocaleString()} / ${appliedCoupon.targetLabel}）`,
+        inline: false,
+      }]
+    : [];
+
+  const finalEstimateValue = appliedCoupon
+    ? `¥${appliedCoupon.finalTotal.toLocaleString()} (税込 / 割引前 ¥${appliedCoupon.subtotal.toLocaleString()})`
+    : `¥${totalPrice.toLocaleString()} (税込)`;
+
   const embed = {
     title: embedTitle,
     color: 0xccff00,
     fields: [
       { name: 'お名前 / 活動名', value: name.slice(0, 256), inline: true },
       { name: 'ご連絡先', value: contact.slice(0, 256), inline: true },
-      { name: '概算お見積もり', value: `¥${totalPrice.toLocaleString()} (税込)`, inline: true },
+      { name: '概算お見積もり', value: finalEstimateValue, inline: true },
       ...extraTicketFields,
+      ...extraCouponFields,
       { name: '楽曲名・本家様URL', value: song.slice(0, 1000), inline: false },
       { name: '楽曲のBPM', value: bpm.slice(0, 128), inline: true },
       { name: 'ご希望の納期', value: deadline.slice(0, 256), inline: true },
@@ -288,5 +332,24 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: 'Notification delivery failed.' }, 502, request, env);
   }
 
-  return jsonResponse({ ok: true, orderId }, 200, request, env);
+  if (appliedCoupon && couponListCache && couponIndex >= 0) {
+    try {
+      const target = couponListCache[couponIndex];
+      target.used_count = (Number(target.used_count) || 0) + 1;
+      target.updated_at = new Date().toISOString();
+      if (!Array.isArray(target.usage_logs)) target.usage_logs = [];
+      target.usage_logs.unshift({
+        used_at: new Date().toISOString().slice(0, 10),
+        order_id: orderId,
+        client_name: name.slice(0, 80),
+        plan_id: planId || plan.slice(0, 64),
+        discount_amount: appliedCoupon.discountAmount,
+      });
+      await saveCouponsToR2(env, couponListCache);
+    } catch (err) {
+      console.error('Failed to update coupon usage count:', err);
+    }
+  }
+
+  return jsonResponse({ ok: true, orderId, appliedCoupon }, 200, request, env);
 }

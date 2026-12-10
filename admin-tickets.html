@@ -96,6 +96,11 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0 font-mono text-xs font-bold">
+          <button type="button" id="api-settings-btn"
+            class="px-3 py-1.5 border border-paper/30 hover:border-lime hover:text-lime rounded-sm transition-colors flex items-center gap-1.5">
+            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-paper/40"></span>
+            <span>API接続</span>
+          </button>
           <button type="button" id="discord-settings-btn"
             class="px-3 py-1.5 border border-paper/30 hover:border-lime hover:text-lime rounded-sm transition-colors flex items-center gap-1.5">
             <span id="discord-status-dot" class="w-2 h-2 rounded-full bg-paper/40"></span>
@@ -122,6 +127,21 @@
     </header>
 
     <main class="flex-1 max-w-[1400px] w-full mx-auto border-x border-ink bg-paper">
+      <!-- TOP NAVIGATION TABS -->
+      <div class="grid grid-cols-2 border-b border-ink bg-ink font-mono text-xs sm:text-sm font-bold">
+        <button type="button" id="tab-btn-tickets"
+          class="py-3.5 px-4 bg-lime text-ink border-r border-ink flex items-center justify-center gap-2 transition-colors">
+          <span>🎟️ 回数券管理</span>
+          <span class="hidden sm:inline text-[11px] opacity-80">// SHORT MIX PASS</span>
+        </button>
+        <button type="button" id="tab-btn-coupons"
+          class="py-3.5 px-4 bg-ink text-paper hover:text-lime flex items-center justify-center gap-2 transition-colors">
+          <span>🏷️ クーポン管理</span>
+          <span class="hidden sm:inline text-[11px] opacity-60">// COUPON SYSTEM</span>
+        </button>
+      </div>
+
+      <div id="section-tickets">
       <!-- STATS BAR -->
       <section class="grid grid-cols-2 lg:grid-cols-4 border-b border-ink bg-pure font-mono">
         <div class="p-4 sm:p-5 border-r border-b lg:border-b-0 border-ink">
@@ -247,6 +267,282 @@
           <div id="ticket-list" class="space-y-3"></div>
         </div>
       </section>
+      </div>
+
+      <!-- COUPONS MANAGEMENT SECTION -->
+      <div id="section-coupons" class="hidden">
+        <!-- COUPON STATS BAR -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 border-b border-ink bg-pure font-mono">
+          <div class="p-4 sm:p-5 border-r border-b lg:border-b-0 border-ink">
+            <div class="text-[11px] font-bold text-sub uppercase">TOTAL COUPONS // 総クーポン数</div>
+            <div id="coupon-stat-total" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
+          </div>
+          <div class="p-4 sm:p-5 lg:border-r border-b lg:border-b-0 border-ink">
+            <div class="text-[11px] font-bold text-sub uppercase">ACTIVE // 有効中</div>
+            <div id="coupon-stat-active" class="text-2xl sm:text-3xl font-extrabold mt-1 text-ink">0</div>
+          </div>
+          <div class="p-4 sm:p-5 border-r border-ink">
+            <div class="text-[11px] font-bold text-amber-700 uppercase">TIME LIMITED // 期間限定・予定</div>
+            <div id="coupon-stat-limited" class="text-2xl sm:text-3xl font-extrabold mt-1 text-amber-700">0</div>
+          </div>
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-sub uppercase">TOTAL USES // 累計利用</div>
+              <div id="coupon-stat-uses" class="text-2xl sm:text-3xl font-extrabold mt-1 text-sub">0</div>
+            </div>
+            <button type="button" id="coupon-sync-btn"
+              class="px-3 py-2 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-[11px] font-bold rounded-sm transition-colors shrink-0">
+              再読込 ↻
+            </button>
+          </div>
+        </section>
+
+        <!-- PRESETS BAR -->
+        <section class="border-b border-ink bg-paper p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs font-bold text-sub uppercase">QUICK PRESETS // ワンクリック設定プリセット</span>
+              <p class="font-jp text-xs text-sub mt-0.5">よく使う条件をフォームに即座に反映できます。現在の入力内容をマイプリセットとして保存も可能です。</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="custom-preset-name" placeholder="マイプリセット名"
+                class="w-40 sm:w-48 px-3 py-1.5 bg-pure border border-ink rounded-sm font-jp text-xs focus:outline-none" />
+              <button type="button" id="save-custom-preset-btn"
+                class="px-3 py-1.5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-[11px] font-bold rounded-sm transition-colors shrink-0">
+                + 現在の設定を保存
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="builtin-presets-bar"></div>
+          <div id="custom-presets-wrap" class="hidden pt-2 border-t border-ink/20">
+            <div class="font-mono text-[10px] font-bold text-sub uppercase mb-1.5">MY PRESETS // 保存済みプリセット</div>
+            <div id="custom-presets-bar" class="flex flex-wrap gap-2"></div>
+          </div>
+        </section>
+
+        <!-- COUPON 2-COLUMN WORKSPACE -->
+        <section class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- LEFT: CREATE / EDIT COUPON FORM -->
+          <div class="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-ink p-6 sm:p-8 bg-paper">
+            <div class="pb-4 border-b border-ink mb-6 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-mono text-xs font-bold text-sub uppercase">ISSUE / EDIT COUPON</span>
+                <h2 class="font-grotesk font-bold text-xl uppercase mt-0.5">クーポン作成・編集</h2>
+              </div>
+              <button type="button" id="coupon-form-reset-btn"
+                class="px-2.5 py-1 bg-pure hover:bg-silver border border-ink font-mono text-[11px] font-bold rounded-sm transition-colors">
+                リセット
+              </button>
+            </div>
+
+            <form id="coupon-form" class="space-y-4">
+              <!-- Code generation mode -->
+              <div class="p-3.5 bg-pure border border-ink rounded-sm space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-xs">クーポンコード作成方法</span>
+                  <div class="flex gap-1.5 font-mono text-[11px] font-bold">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="coupon-code-mode" value="auto" checked class="peer hidden" />
+                      <span class="inline-block px-2.5 py-1 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">自動生成</span>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="coupon-code-mode" value="custom" class="peer hidden" />
+                      <span class="inline-block px-2.5 py-1 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">自分で作成</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="flex gap-2">
+                  <input type="text" id="coupon-code-input" required maxlength="32"
+                    placeholder="KS-CPN-XXXX または WELCOME1000"
+                    class="flex-1 px-3 py-2 bg-paper border border-ink rounded-sm font-mono text-sm font-extrabold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-ink" />
+                  <button type="button" id="regen-coupon-code-btn"
+                    class="px-3 py-2 bg-paper hover:bg-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors shrink-0">
+                    再生成 ↻
+                  </button>
+                </div>
+                <p class="font-jp text-[11px] text-sub">半角英数字・ハイフン（-）・アンダースコア（_）の3〜32文字（自動で大文字化）。</p>
+              </div>
+
+              <div>
+                <label for="coupon-title-input" class="block font-bold text-xs mb-1">キャンペーン名 / ラベル（任意）</label>
+                <input type="text" id="coupon-title-input" maxlength="80" placeholder="例：初回ご依頼応援キャンペーン / リピーター特典"
+                  class="w-full px-3.5 py-2 bg-pure border border-ink rounded-sm text-xs focus:outline-none focus:ring-2 focus:ring-ink" />
+              </div>
+
+              <!-- Discount Type & Value -->
+              <div class="p-3.5 bg-pure border border-ink rounded-sm space-y-3">
+                <span class="block font-bold text-xs">割引タイプ・金額設定</span>
+                <div class="grid grid-cols-2 gap-2 font-mono text-xs font-bold">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="coupon-discount-type" value="fixed" checked class="peer hidden" />
+                    <span class="block text-center py-2 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">定額割引 (¥ OFF)</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="coupon-discount-type" value="percent" class="peer hidden" />
+                    <span class="block text-center py-2 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">割引率 (% OFF)</span>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="coupon-discount-value" id="coupon-discount-value-label" class="block font-bold text-[11px] mb-1">割引額（円） *</label>
+                    <input type="number" id="coupon-discount-value" min="1" step="1" value="1000" required
+                      class="w-full px-3 py-2 bg-paper border border-ink rounded-sm font-mono text-sm font-bold focus:outline-none" />
+                  </div>
+                  <div id="coupon-max-discount-wrap" class="hidden">
+                    <label for="coupon-max-discount" class="block font-bold text-[11px] mb-1">割引上限額（円・0=無制限）</label>
+                    <input type="number" id="coupon-max-discount" min="0" step="100" value="0"
+                      class="w-full px-3 py-2 bg-paper border border-ink rounded-sm font-mono text-sm font-bold focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="coupon-min-order" class="block font-bold text-[11px] mb-1">最低利用金額（円・0=なし）</label>
+                    <input type="number" id="coupon-min-order" min="0" step="500" value="0"
+                      class="w-full px-3 py-2 bg-paper border border-ink rounded-sm font-mono text-sm font-bold focus:outline-none" />
+                  </div>
+                </div>
+
+                <!-- Discount Calculation Target -->
+                <div class="pt-2 border-t border-ink/15">
+                  <span class="block font-bold text-[11px] mb-1.5">割引の計算対象（どちらにするか選択）</span>
+                  <div class="grid grid-cols-2 gap-2 font-jp text-xs font-bold">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="coupon-apply-target" value="total" checked class="peer hidden" />
+                      <span class="block text-center py-2 px-2 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">基本＋オプション合計</span>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="coupon-apply-target" value="base_only" class="peer hidden" />
+                      <span class="block text-center py-2 px-2 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">基本料金のみ</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Allowed Plans -->
+              <div class="p-3.5 bg-pure border border-ink rounded-sm space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-xs">適用対象プラン</span>
+                  <div class="flex gap-1.5 font-mono text-[10px]">
+                    <button type="button" id="coupon-plans-normal-btn" class="px-2 py-0.5 border border-ink bg-paper hover:bg-lime rounded-sm">通常3プラン</button>
+                    <button type="button" id="coupon-plans-all-btn" class="px-2 py-0.5 border border-ink bg-paper hover:bg-lime rounded-sm">すべて</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 font-jp text-xs">
+                  <label class="flex items-center gap-1.5 p-1.5 border border-ink/20 rounded-sm cursor-pointer">
+                    <input type="checkbox" name="coupon-plan" value="full" checked class="accent-ink" />
+                    <span>フルコーラス</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 p-1.5 border border-ink/20 rounded-sm cursor-pointer">
+                    <input type="checkbox" name="coupon-plan" value="one_chorus" checked class="accent-ink" />
+                    <span>ワンコーラス</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 p-1.5 border border-ink/20 rounded-sm cursor-pointer">
+                    <input type="checkbox" name="coupon-plan" value="short" checked class="accent-ink" />
+                    <span>ショート尺</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 p-1.5 border border-ink/20 rounded-sm cursor-pointer">
+                    <input type="checkbox" name="coupon-plan" value="ticket_short_5" class="accent-ink" />
+                    <span>回数券 5回券購入</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 p-1.5 border border-ink/20 rounded-sm cursor-pointer">
+                    <input type="checkbox" name="coupon-plan" value="ticket_short_10" class="accent-ink" />
+                    <span>回数券 10回券購入</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 p-1.5 border border-ink/20 rounded-sm cursor-pointer">
+                    <input type="checkbox" name="coupon-plan" value="ticket_use" class="accent-ink" />
+                    <span>回数券利用(オプション)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Usage Limit -->
+              <div class="p-3.5 bg-pure border border-ink rounded-sm space-y-2.5">
+                <span class="block font-bold text-xs">利用回数制限</span>
+                <div class="grid grid-cols-3 gap-1.5 font-mono text-xs font-bold">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="coupon-uses-mode" value="one" checked class="peer hidden" />
+                    <span class="block text-center py-2 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">1回限り</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="coupon-uses-mode" value="limited" class="peer hidden" />
+                    <span class="block text-center py-2 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">回数指定</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="coupon-uses-mode" value="unlimited" class="peer hidden" />
+                    <span class="block text-center py-2 border border-ink rounded-sm bg-paper peer-checked:bg-ink peer-checked:text-lime">無制限</span>
+                  </label>
+                </div>
+                <div id="coupon-max-uses-wrap" class="hidden">
+                  <label for="coupon-max-uses" class="block font-bold text-[11px] mb-1">最大利用可能回数</label>
+                  <input type="number" id="coupon-max-uses" min="1" value="10"
+                    class="w-full px-3 py-2 bg-paper border border-ink rounded-sm font-mono text-xs font-bold focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Time Period (Starts / Expires) -->
+              <div class="p-3.5 bg-pure border border-ink rounded-sm space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-xs">期間限定設定（任意・JST）</span>
+                  <div class="flex gap-1 font-mono text-[10px]">
+                    <button type="button" data-period-days="7" class="coupon-period-quick px-2 py-0.5 border border-ink bg-paper hover:bg-lime rounded-sm">7日間</button>
+                    <button type="button" data-period-days="30" class="coupon-period-quick px-2 py-0.5 border border-ink bg-paper hover:bg-lime rounded-sm">30日間</button>
+                    <button type="button" data-period-days="0" class="coupon-period-quick px-2 py-0.5 border border-ink bg-paper hover:bg-lime rounded-sm">無期限</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="coupon-starts-at" class="block font-bold text-[11px] mb-1">開始日時（空欄=即時）</label>
+                    <input type="datetime-local" id="coupon-starts-at"
+                      class="w-full px-2.5 py-1.5 bg-paper border border-ink rounded-sm font-mono text-[11px] focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="coupon-expires-at" class="block font-bold text-[11px] mb-1">終了日時（空欄=無期限）</label>
+                    <input type="datetime-local" id="coupon-expires-at"
+                      class="w-full px-2.5 py-1.5 bg-paper border border-ink rounded-sm font-mono text-[11px] focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label for="coupon-notes" class="block font-bold text-xs mb-1">管理メモ（任意）</label>
+                <textarea id="coupon-notes" rows="2" placeholder="配布対象・企画名など"
+                  class="w-full px-3 py-2 bg-pure border border-ink rounded-sm text-xs focus:outline-none focus:ring-2 focus:ring-ink"></textarea>
+              </div>
+
+              <button type="submit" id="coupon-submit-btn"
+                class="w-full py-4 px-5 bg-lime text-ink hover:bg-ink hover:text-lime border border-ink font-mono text-xs font-extrabold uppercase tracking-wider rounded-sm shadow-[4px_4px_0px_#0E0E0E] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-between">
+                <span>クーポンを作成して保存</span>
+                <span>→</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- RIGHT: COUPON LIST -->
+          <div class="lg:col-span-7 p-6 sm:p-8 bg-pure flex flex-col">
+            <div class="pb-4 border-b border-ink mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="font-mono text-xs font-bold text-sub uppercase">COUPON REPOSITORY</span>
+                <h2 class="font-grotesk font-bold text-xl uppercase mt-0.5">発行済みクーポン一覧</h2>
+              </div>
+              <div class="w-full sm:w-64">
+                <input type="text" id="coupon-search-input" placeholder="コードまたはキャンペーン名で検索"
+                  class="w-full px-3.5 py-2 bg-paper border border-ink rounded-sm font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ink" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-6 font-mono text-xs font-bold" id="coupon-filter-tabs">
+              <button type="button" data-cfilter="ALL" class="cfilter-btn px-3 py-1.5 border border-ink bg-ink text-lime rounded-sm">すべて</button>
+              <button type="button" data-cfilter="ACTIVE" class="cfilter-btn px-3 py-1.5 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">有効</button>
+              <button type="button" data-cfilter="SCHEDULED" class="cfilter-btn px-3 py-1.5 border border-ink bg-paper text-amber-800 hover:bg-silver rounded-sm">開始前</button>
+              <button type="button" data-cfilter="ENDED" class="cfilter-btn px-3 py-1.5 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">期限切れ/上限</button>
+              <button type="button" data-cfilter="DISABLED" class="cfilter-btn px-3 py-1.5 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">停止中</button>
+            </div>
+
+            <div id="coupon-list" class="space-y-3"></div>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -368,6 +664,133 @@
     </div>
   </div>
 
+  <!-- API CONNECTION SETTINGS MODAL -->
+  <div id="api-settings-modal" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-paper border border-ink shadow-[10px_10px_0px_#CCFF00] rounded-sm overflow-hidden">
+      <div class="bg-ink text-paper px-6 py-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] text-lime uppercase font-bold">CLOUDFLARE R2 SYNC</div>
+          <h2 class="font-jp font-bold text-sm sm:text-base">API接続・管理者シークレット設定</h2>
+        </div>
+        <button type="button" id="close-api-modal-btn"
+          class="px-3 py-1 border border-paper/40 hover:bg-lime hover:text-ink hover:border-lime font-mono text-xs font-bold rounded-sm transition-colors">
+          CLOSE [✕]
+        </button>
+      </div>
+
+      <form id="api-settings-form" class="p-6 space-y-4">
+        <p class="font-jp text-xs text-sub leading-relaxed">
+          作成したクーポンを本番Webサイトの見積もり欄へ即時反映するため、Cloudflare の接続先と環境変数 <code class="font-mono font-bold text-ink">ADMIN_SECRET</code> を設定します（このブラウザ内のみ保存）。
+        </p>
+
+        <div>
+          <label for="api-base-input" class="block font-bold text-xs mb-1">API ベース URL</label>
+          <input type="url" id="api-base-input" required placeholder="https://kitagawa-suname-studio.mixing.workers.dev"
+            class="w-full px-3.5 py-2 bg-pure border border-ink rounded-sm font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ink" />
+        </div>
+
+        <div>
+          <label for="api-secret-input" class="block font-bold text-xs mb-1">ADMIN_SECRET（管理者シークレットキー）</label>
+          <div class="flex gap-2">
+            <input type="password" id="api-secret-input" autocomplete="off" placeholder="Cloudflareに設定したADMIN_SECRETを入力"
+              class="flex-1 px-3.5 py-2 bg-pure border border-ink rounded-sm font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ink" />
+            <button type="button" id="toggle-api-secret-btn"
+              class="px-3 py-2 bg-pure border border-ink hover:bg-lime font-mono text-xs font-bold rounded-sm transition-colors shrink-0">
+              表示
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ink/20">
+          <div class="flex gap-2">
+            <button type="button" id="test-api-btn"
+              class="px-3.5 py-2 bg-pure hover:bg-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+              接続テスト
+            </button>
+            <button type="button" id="clear-api-btn"
+              class="px-3.5 py-2 border border-red-600 text-red-700 hover:bg-red-600 hover:text-white font-mono text-xs font-bold rounded-sm transition-colors">
+              クリア
+            </button>
+          </div>
+          <button type="submit"
+            class="px-5 py-2.5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-extrabold rounded-sm transition-colors">
+            保存して同期
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- COUPON DETAIL / JPEG CARD MODAL -->
+  <div id="coupon-modal" class="fixed inset-0 z-40 hidden bg-ink/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto bg-paper border border-ink shadow-[10px_10px_0px_#CCFF00] rounded-sm overflow-hidden my-4">
+      <div class="bg-ink text-paper px-6 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="cmodal-code" class="px-2.5 py-1 bg-lime text-ink font-mono text-xs font-extrabold rounded-sm shrink-0">CODE</span>
+          <span id="cmodal-title" class="font-jp font-bold text-sm sm:text-base truncate">クーポン名</span>
+        </div>
+        <button type="button" id="close-coupon-modal-btn"
+          class="px-3 py-1 border border-paper/40 hover:bg-lime hover:text-ink hover:border-lime font-mono text-xs font-bold rounded-sm transition-colors">
+          CLOSE [✕]
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Digital Coupon Card Preview -->
+        <div class="bg-pure border border-ink p-4 rounded-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-xs font-bold uppercase text-sub">DIGITAL COUPON CARD // JPEG 1200×630</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="copy-coupon-notice-btn"
+                class="px-3 py-1.5 bg-paper hover:bg-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                配布案内文をコピー
+              </button>
+              <button type="button" id="download-coupon-jpeg-btn"
+                class="px-3 py-1.5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                JPEG画像を保存 ↓
+              </button>
+              <button type="button" id="send-coupon-discord-btn"
+                class="px-3 py-1.5 bg-pure text-ink hover:bg-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                Discordへ送信 ↗
+              </button>
+            </div>
+          </div>
+          <canvas id="coupon-canvas" width="1200" height="630" class="w-full h-auto border border-ink rounded-sm block bg-ink"></canvas>
+        </div>
+
+        <!-- Coupon Status, Notice Preview & Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-pure border border-ink p-5 rounded-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-ink pb-2.5">
+              <span class="font-mono text-xs font-bold uppercase">COUPON DETAILS</span>
+              <span id="cmodal-status-badge" class="px-2 py-0.5 font-mono text-[11px] font-bold rounded-sm border border-ink">ACTIVE</span>
+            </div>
+            <div id="cmodal-meta-body" class="space-y-1.5 font-jp text-xs text-ink"></div>
+            <div class="pt-3 border-t border-ink/20 flex flex-wrap gap-2">
+              <button type="button" id="coupon-duplicate-btn"
+                class="px-3 py-1.5 bg-paper hover:bg-lime border border-ink font-mono text-[11px] font-bold rounded-sm transition-colors">
+                フォームに複製して編集
+              </button>
+              <button type="button" id="coupon-toggle-btn"
+                class="px-3 py-1.5 bg-paper hover:bg-silver border border-ink font-mono text-[11px] font-bold rounded-sm transition-colors">
+                停止/再開切替
+              </button>
+              <button type="button" id="coupon-delete-btn"
+                class="px-3 py-1.5 border border-red-600 text-red-700 hover:bg-red-600 hover:text-white font-mono text-[11px] font-bold rounded-sm transition-colors">
+                削除
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-pure border border-ink p-5 rounded-sm space-y-3">
+            <div class="font-mono text-xs font-bold uppercase text-sub">USAGE LOGS // 利用履歴</div>
+            <div id="cmodal-usage-logs" class="max-h-56 overflow-y-auto space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- DISCORD WEBHOOK SETTINGS MODAL -->
   <div id="discord-settings-modal" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-paper border border-ink shadow-[10px_10px_0px_#CCFF00] rounded-sm overflow-hidden">
@@ -438,6 +861,11 @@
     const STORAGE_KEY_PASSCODE = 'ks_ticket_admin_passcode_v1';
     const STORAGE_KEY_DISCORD_WEBHOOK = 'ks_ticket_discord_webhook_v1';
     const STORAGE_KEY_DISCORD_AUTOSEND = 'ks_ticket_discord_autosend_v1';
+    const STORAGE_KEY_API_BASE = 'ks_admin_api_base_v1';
+    const STORAGE_KEY_API_SECRET = 'ks_admin_api_secret_v1';
+    const STORAGE_KEY_COUPONS_LOCAL = 'ks_coupons_cache_v1';
+    const STORAGE_KEY_COUPON_PRESETS = 'ks_coupon_presets_v1';
+    const DEFAULT_API_BASE = 'https://kitagawa-suname-studio.mixing.workers.dev';
     const SESSION_KEY_UNLOCKED = 'ks_ticket_admin_unlocked_v1';
     const DEFAULT_PASSCODE = '2026';
 
@@ -955,6 +1383,7 @@
       document.getElementById('lock-screen').classList.add('hidden');
       document.getElementById('admin-app').classList.remove('hidden');
       reloadAndRender();
+      loadCouponsAndRender();
     }
 
     document.getElementById('unlock-form').addEventListener('submit', (e) => {
@@ -1408,8 +1837,1002 @@
       }
     });
 
-    // Init dates, Discord status & check session unlock
+    // =========================================================================
+    // 6. COUPON MANAGEMENT SYSTEM (Presets, Custom/Auto Code, R2 Sync, JPEG)
+    // =========================================================================
+    const PLAN_DISPLAY_LABELS = {
+      full: 'フルコーラス',
+      one_chorus: 'ワンコーラス',
+      short: 'ショート尺',
+      ticket_short_5: '回数券5回券',
+      ticket_short_10: '回数券10回券',
+      ticket_use: '回数券利用時',
+    };
+
+    const BUILTIN_COUPON_PRESETS = [
+      {
+        id: 'welcome_1000',
+        label: '初回限定 ¥1,000 OFF',
+        data: {
+          title: '初回ご依頼限定 ¥1,000 OFF',
+          discount_type: 'fixed',
+          discount_value: 1000,
+          max_discount: 0,
+          apply_target: 'total',
+          allowed_plans: ['full', 'one_chorus', 'short'],
+          min_order_amount: 0,
+          uses_mode: 'one',
+          max_uses: 1,
+          period_days: 0,
+        },
+      },
+      {
+        id: 'limited_10pct',
+        label: '期間限定 10% OFF (7日間・先着10名)',
+        data: {
+          title: '期間限定 10% OFF キャンペーン',
+          discount_type: 'percent',
+          discount_value: 10,
+          max_discount: 0,
+          apply_target: 'total',
+          allowed_plans: ['full', 'one_chorus', 'short'],
+          min_order_amount: 0,
+          uses_mode: 'limited',
+          max_uses: 10,
+          period_days: 7,
+        },
+      },
+      {
+        id: 'full_2000',
+        label: 'フル限定 ¥2,000 OFF (30日)',
+        data: {
+          title: 'フルコーラス限定 ¥2,000 OFF',
+          discount_type: 'fixed',
+          discount_value: 2000,
+          max_discount: 0,
+          apply_target: 'base_only',
+          allowed_plans: ['full'],
+          min_order_amount: 0,
+          uses_mode: 'unlimited',
+          max_uses: 0,
+          period_days: 30,
+        },
+      },
+      {
+        id: 'repeater_20pct',
+        label: 'リピーター 20% OFF (基本料金)',
+        data: {
+          title: 'リピーター様限定 20% OFF',
+          discount_type: 'percent',
+          discount_value: 20,
+          max_discount: 3000,
+          apply_target: 'base_only',
+          allowed_plans: ['full', 'one_chorus', 'short'],
+          min_order_amount: 0,
+          uses_mode: 'one',
+          max_uses: 1,
+          period_days: 30,
+        },
+      },
+      {
+        id: 'vip_free',
+        label: '無料招待 100% OFF (1回限り)',
+        data: {
+          title: '特別ご招待 100% OFF (基本料金無料)',
+          discount_type: 'percent',
+          discount_value: 100,
+          max_discount: 0,
+          apply_target: 'base_only',
+          allowed_plans: ['full', 'one_chorus', 'short'],
+          min_order_amount: 0,
+          uses_mode: 'one',
+          max_uses: 1,
+          period_days: 30,
+        },
+      },
+    ];
+
+    let couponsCache = [];
+    let currentCouponFilter = 'ALL';
+    let selectedCouponCode = null;
+
+    function getApiBaseUrl() {
+      const stored = (localStorage.getItem(STORAGE_KEY_API_BASE) || DEFAULT_API_BASE).trim().replace(/\/+$/, '');
+      return stored || DEFAULT_API_BASE;
+    }
+
+    function getApiSecret() {
+      return (localStorage.getItem(STORAGE_KEY_API_SECRET) || '').trim();
+    }
+
+    function updateApiBadge() {
+      const dot = document.getElementById('api-status-dot');
+      if (!dot) return;
+      dot.className = getApiSecret()
+        ? 'w-2 h-2 rounded-full bg-lime'
+        : 'w-2 h-2 rounded-full bg-paper/40';
+    }
+
+    function switchAdminTab(tabName) {
+      const isTickets = tabName === 'tickets';
+      const secTickets = document.getElementById('section-tickets');
+      const secCoupons = document.getElementById('section-coupons');
+      const btnTickets = document.getElementById('tab-btn-tickets');
+      const btnCoupons = document.getElementById('tab-btn-coupons');
+      if (secTickets) secTickets.classList.toggle('hidden', !isTickets);
+      if (secCoupons) secCoupons.classList.toggle('hidden', isTickets);
+      if (btnTickets) {
+        btnTickets.className = isTickets
+          ? 'py-3.5 px-4 bg-lime text-ink border-r border-ink flex items-center justify-center gap-2 transition-colors'
+          : 'py-3.5 px-4 bg-ink text-paper hover:text-lime border-r border-ink flex items-center justify-center gap-2 transition-colors';
+      }
+      if (btnCoupons) {
+        btnCoupons.className = !isTickets
+          ? 'py-3.5 px-4 bg-lime text-ink flex items-center justify-center gap-2 transition-colors'
+          : 'py-3.5 px-4 bg-ink text-paper hover:text-lime flex items-center justify-center gap-2 transition-colors';
+      }
+      if (!isTickets) {
+        renderCouponsView();
+      }
+    }
+
+    function generateCouponCodeCandidate(existingSet) {
+      for (let attempt = 0; attempt < 200; attempt++) {
+        let suffix = '';
+        for (let i = 0; i < 4; i++) {
+          suffix += ID_ALPHABET[Math.floor(Math.random() * ID_ALPHABET.length)];
+        }
+        const candidate = `KS-CPN-${suffix}`;
+        if (!existingSet || !existingSet.has(candidate)) return candidate;
+      }
+      return `KS-CPN-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+    }
+
+    function toLocalDatetimeInputValue(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      const hh = String(dateObj.getHours()).padStart(2, '0');
+      const mm = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${d}T${hh}:${mm}`;
+    }
+
+    function applyCouponPeriodDays(days) {
+      const startEl = document.getElementById('coupon-starts-at');
+      const endEl = document.getElementById('coupon-expires-at');
+      if (!startEl || !endEl) return;
+      if (!days || days <= 0) {
+        startEl.value = '';
+        endEl.value = '';
+        return;
+      }
+      const now = new Date();
+      const end = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+      end.setHours(23, 59, 0, 0);
+      startEl.value = toLocalDatetimeInputValue(now);
+      endEl.value = toLocalDatetimeInputValue(end);
+    }
+
+    function syncCouponFormModeUI() {
+      const codeMode = document.querySelector('input[name="coupon-code-mode"]:checked')?.value || 'auto';
+      const regenBtn = document.getElementById('regen-coupon-code-btn');
+      if (regenBtn) regenBtn.classList.toggle('hidden', codeMode !== 'auto');
+
+      const discType = document.querySelector('input[name="coupon-discount-type"]:checked')?.value || 'fixed';
+      const valLabel = document.getElementById('coupon-discount-value-label');
+      const valInput = document.getElementById('coupon-discount-value');
+      const maxWrap = document.getElementById('coupon-max-discount-wrap');
+      if (discType === 'percent') {
+        if (valLabel) valLabel.textContent = '割引率（%） *';
+        if (valInput) { valInput.max = '100'; if (Number(valInput.value) > 100) valInput.value = '20'; }
+        if (maxWrap) maxWrap.classList.remove('hidden');
+      } else {
+        if (valLabel) valLabel.textContent = '割引額（円） *';
+        if (valInput) valInput.removeAttribute('max');
+        if (maxWrap) maxWrap.classList.add('hidden');
+      }
+
+      const usesMode = document.querySelector('input[name="coupon-uses-mode"]:checked')?.value || 'one';
+      const maxUsesWrap = document.getElementById('coupon-max-uses-wrap');
+      if (maxUsesWrap) maxUsesWrap.classList.toggle('hidden', usesMode !== 'limited');
+    }
+
+    function collectCouponPresetDataFromForm() {
+      const discount_type = document.querySelector('input[name="coupon-discount-type"]:checked')?.value || 'fixed';
+      const discount_value = Math.max(1, parseInt(document.getElementById('coupon-discount-value').value, 10) || 1000);
+      const max_discount = Math.max(0, parseInt(document.getElementById('coupon-max-discount').value, 10) || 0);
+      const apply_target = document.querySelector('input[name="coupon-apply-target"]:checked')?.value || 'total';
+      const allowed_plans = Array.from(document.querySelectorAll('input[name="coupon-plan"]:checked')).map((el) => el.value);
+      const min_order_amount = Math.max(0, parseInt(document.getElementById('coupon-min-order').value, 10) || 0);
+      const uses_mode = document.querySelector('input[name="coupon-uses-mode"]:checked')?.value || 'one';
+      const max_uses = uses_mode === 'one' ? 1 : (uses_mode === 'unlimited' ? 0 : Math.max(1, parseInt(document.getElementById('coupon-max-uses').value, 10) || 10));
+      return {
+        title: document.getElementById('coupon-title-input').value.trim(),
+        discount_type,
+        discount_value,
+        max_discount,
+        apply_target,
+        allowed_plans: allowed_plans.length > 0 ? allowed_plans : ['full', 'one_chorus', 'short'],
+        min_order_amount,
+        uses_mode,
+        max_uses,
+        starts_at: document.getElementById('coupon-starts-at').value || '',
+        expires_at: document.getElementById('coupon-expires-at').value || '',
+        notes: document.getElementById('coupon-notes').value.trim(),
+      };
+    }
+
+    function applyPresetDataToForm(data) {
+      if (!data) return;
+      document.getElementById('coupon-title-input').value = data.title || '';
+      const typeRadio = document.querySelector(`input[name="coupon-discount-type"][value="${data.discount_type === 'percent' ? 'percent' : 'fixed'}"]`);
+      if (typeRadio) typeRadio.checked = true;
+      document.getElementById('coupon-discount-value').value = String(data.discount_value ?? 1000);
+      document.getElementById('coupon-max-discount').value = String(data.max_discount ?? 0);
+      document.getElementById('coupon-min-order').value = String(data.min_order_amount ?? 0);
+
+      const targetRadio = document.querySelector(`input[name="coupon-apply-target"][value="${data.apply_target === 'base_only' ? 'base_only' : 'total'}"]`);
+      if (targetRadio) targetRadio.checked = true;
+
+      const allowedSet = new Set(Array.isArray(data.allowed_plans) ? data.allowed_plans : ['full', 'one_chorus', 'short']);
+      document.querySelectorAll('input[name="coupon-plan"]').forEach((cb) => {
+        cb.checked = allowedSet.has(cb.value);
+      });
+
+      const usesMode = data.uses_mode || (data.max_uses === 0 ? 'unlimited' : (data.max_uses === 1 ? 'one' : 'limited'));
+      const usesRadio = document.querySelector(`input[name="coupon-uses-mode"][value="${usesMode}"]`);
+      if (usesRadio) usesRadio.checked = true;
+      if (usesMode === 'limited') {
+        document.getElementById('coupon-max-uses').value = String(data.max_uses || 10);
+      }
+
+      if (typeof data.period_days === 'number') {
+        applyCouponPeriodDays(data.period_days);
+      } else {
+        document.getElementById('coupon-starts-at').value = data.starts_at || '';
+        document.getElementById('coupon-expires-at').value = data.expires_at || '';
+      }
+
+      if (data.notes !== undefined) {
+        document.getElementById('coupon-notes').value = data.notes || '';
+      }
+      syncCouponFormModeUI();
+    }
+
+    function getCustomPresets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_COUPON_PRESETS);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderPresetBars() {
+      const builtinBar = document.getElementById('builtin-presets-bar');
+      if (builtinBar) {
+        builtinBar.innerHTML = BUILTIN_COUPON_PRESETS.map((p) => `
+          <button type="button" data-builtin-preset="${escapeHtml(p.id)}"
+            class="px-3 py-1.5 bg-pure hover:bg-lime border border-ink font-jp text-xs font-bold rounded-sm transition-colors">
+            ⚡ ${escapeHtml(p.label)}
+          </button>
+        `).join('');
+        builtinBar.querySelectorAll('[data-builtin-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const preset = BUILTIN_COUPON_PRESETS.find((p) => p.id === btn.getAttribute('data-builtin-preset'));
+            if (preset) {
+              applyPresetDataToForm(preset.data);
+              showToast(`プリセット「${preset.label}」を反映しました`);
+            }
+          });
+        });
+      }
+
+      const customWrap = document.getElementById('custom-presets-wrap');
+      const customBar = document.getElementById('custom-presets-bar');
+      const customs = getCustomPresets();
+      if (customWrap && customBar) {
+        customWrap.classList.toggle('hidden', customs.length === 0);
+        customBar.innerHTML = customs.map((cp, idx) => `
+          <div class="inline-flex items-center border border-ink bg-pure rounded-sm overflow-hidden">
+            <button type="button" data-apply-custom="${idx}"
+              class="px-2.5 py-1 hover:bg-lime font-jp text-xs font-bold transition-colors">
+              ★ ${escapeHtml(cp.label)}
+            </button>
+            <button type="button" data-del-custom="${idx}" title="削除"
+              class="px-2 py-1 border-l border-ink/20 hover:bg-red-600 hover:text-white font-mono text-[10px] font-bold transition-colors">
+              ✕
+            </button>
+          </div>
+        `).join('');
+        customBar.querySelectorAll('[data-apply-custom]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = customs[Number(btn.getAttribute('data-apply-custom'))];
+            if (item) {
+              applyPresetDataToForm(item.data);
+              showToast(`マイプリセット「${item.label}」を反映しました`);
+            }
+          });
+        });
+        customBar.querySelectorAll('[data-del-custom]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-del-custom'));
+            const next = customs.filter((_, i) => i !== idx);
+            localStorage.setItem(STORAGE_KEY_COUPON_PRESETS, JSON.stringify(next));
+            renderPresetBars();
+            showToast('マイプリセットを削除しました');
+          });
+        });
+      }
+    }
+
+    function computeCouponState(c) {
+      if (!c || c.enabled === false) return 'DISABLED';
+      const now = Date.now();
+      if (c.starts_at) {
+        const s = new Date(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(c.starts_at) ? `${c.starts_at}:00+09:00` : c.starts_at);
+        if (!Number.isNaN(s.getTime()) && now < s.getTime()) return 'SCHEDULED';
+      }
+      if (c.expires_at) {
+        const e = new Date(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(c.expires_at) ? `${c.expires_at}:00+09:00` : c.expires_at);
+        if (!Number.isNaN(e.getTime()) && now > e.getTime()) return 'ENDED';
+      }
+      const maxU = Number(c.max_uses) || 0;
+      const usedC = Number(c.used_count) || 0;
+      if (maxU > 0 && usedC >= maxU) return 'ENDED';
+      return 'ACTIVE';
+    }
+
+    function formatCouponDiscountLabel(c) {
+      if (c.discount_type === 'percent') {
+        const cap = Number(c.max_discount) > 0 ? ` (上限¥${Number(c.max_discount).toLocaleString()})` : '';
+        return `${c.discount_value}% OFF${cap}`;
+      }
+      return `¥${Number(c.discount_value || 0).toLocaleString()} OFF`;
+    }
+
+    async function loadCouponsAndRender() {
+      const secret = getApiSecret();
+      if (secret) {
+        try {
+          const res = await fetch(`${getApiBaseUrl()}/api/coupons/admin`, {
+            method: 'GET',
+            headers: { 'X-Admin-Secret': secret },
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok && Array.isArray(data.coupons)) {
+            couponsCache = data.coupons;
+            localStorage.setItem(STORAGE_KEY_COUPONS_LOCAL, JSON.stringify(couponsCache));
+            renderCouponsView();
+            return;
+          }
+        } catch (err) {
+          console.warn('Cloud coupon sync fallback to local cache:', err);
+        }
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_COUPONS_LOCAL);
+        const parsed = raw ? JSON.parse(raw) : [];
+        couponsCache = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        couponsCache = [];
+      }
+      renderCouponsView();
+    }
+
+    function renderCouponsView() {
+      const listEl = document.getElementById('coupon-list');
+      if (!listEl) return;
+
+      let activeCount = 0;
+      let limitedCount = 0;
+      let totalUses = 0;
+      couponsCache.forEach((c) => {
+        const st = computeCouponState(c);
+        if (st === 'ACTIVE') activeCount++;
+        if (st === 'SCHEDULED' || c.starts_at || c.expires_at) limitedCount++;
+        totalUses += Number(c.used_count) || 0;
+      });
+
+      const elTotal = document.getElementById('coupon-stat-total');
+      const elActive = document.getElementById('coupon-stat-active');
+      const elLimited = document.getElementById('coupon-stat-limited');
+      const elUses = document.getElementById('coupon-stat-uses');
+      if (elTotal) elTotal.textContent = String(couponsCache.length);
+      if (elActive) elActive.textContent = String(activeCount);
+      if (elLimited) elLimited.textContent = String(limitedCount);
+      if (elUses) elUses.textContent = String(totalUses);
+
+      const query = (document.getElementById('coupon-search-input')?.value || '').trim().toUpperCase();
+      const filtered = couponsCache.filter((c) => {
+        const st = computeCouponState(c);
+        if (currentCouponFilter !== 'ALL' && st !== currentCouponFilter) return false;
+        if (query) {
+          const hay = `${c.code} ${c.title || ''} ${c.notes || ''}`.toUpperCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-10 border border-dashed border-ink/40 bg-paper rounded-sm text-center">
+            <div class="font-mono text-xs font-bold text-sub">NO COUPONS FOUND</div>
+            <p class="font-jp text-xs text-sub mt-1">左のフォームまたはプリセットからクーポンを作成してください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadgeMap = {
+        ACTIVE: '<span class="px-2 py-0.5 bg-lime text-ink border border-ink font-mono text-[10px] font-bold rounded-sm">有効</span>',
+        SCHEDULED: '<span class="px-2 py-0.5 bg-amber-200 text-amber-900 border border-ink font-mono text-[10px] font-bold rounded-sm">開始前</span>',
+        ENDED: '<span class="px-2 py-0.5 bg-silver text-ink border border-ink font-mono text-[10px] font-bold rounded-sm">終了/上限</span>',
+        DISABLED: '<span class="px-2 py-0.5 bg-paper text-sub border border-ink font-mono text-[10px] font-bold rounded-sm">停止中</span>',
+      };
+
+      listEl.innerHTML = filtered.map((c) => {
+        const st = computeCouponState(c);
+        const maxU = Number(c.max_uses) || 0;
+        const usedC = Number(c.used_count) || 0;
+        const usesText = maxU > 0 ? `${usedC} / ${maxU}回` : `${usedC}回 / 無制限`;
+        const targetLabel = c.apply_target === 'base_only' ? '基本料金のみ' : '合計金額';
+        const periodText = c.expires_at ? `〜${c.expires_at.replace('T', ' ')}` : '無期限';
+        const plansLabel = (c.allowed_plans || []).map((p) => PLAN_DISPLAY_LABELS[p] || p).join('・');
+
+        return `
+          <div class="p-4 border border-ink bg-paper rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-paper/80 transition-colors">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 bg-ink text-lime font-mono text-xs font-extrabold rounded-sm">${escapeHtml(c.code)}</span>
+                ${statusBadgeMap[st] || ''}
+                <span class="px-2 py-0.5 bg-pure border border-ink font-mono text-[11px] font-extrabold rounded-sm">${escapeHtml(formatCouponDiscountLabel(c))}</span>
+              </div>
+              <div class="font-jp font-bold text-sm text-ink truncate">${escapeHtml(c.title || 'キャンペーン未設定')}</div>
+              <div class="font-mono text-[11px] text-sub">
+                対象: ${escapeHtml(targetLabel)} (${escapeHtml(plansLabel)}) ｜ 期限: ${escapeHtml(periodText)}
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-ink/15">
+              <div class="text-left sm:text-right">
+                <div class="font-mono text-[10px] text-sub uppercase">USED / LIMIT</div>
+                <div class="font-mono font-extrabold text-sm text-ink">${escapeHtml(usesText)}</div>
+              </div>
+              <button type="button" data-open-coupon="${escapeHtml(c.code)}"
+                class="open-coupon-btn px-4 py-2.5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                管理・JPEG →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.open-coupon-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openCouponModal(btn.getAttribute('data-open-coupon')));
+      });
+
+      if (selectedCouponCode) {
+        const updated = couponsCache.find((c) => c.code === selectedCouponCode);
+        if (updated) renderCouponModalContent(updated);
+      }
+    }
+
+    function renderCouponPassCanvas(coupon) {
+      const canvas = document.getElementById('coupon-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1200;
+      const H = 630;
+
+      ctx.fillStyle = '#0E0E0E';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(245, 245, 243, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 60) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += 60) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#CCFF00';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      ctx.fillStyle = '#CCFF00';
+      ctx.fillRect(24, 24, W - 48, 76);
+
+      ctx.fillStyle = '#0E0E0E';
+      ctx.font = '800 26px "JetBrains Mono", monospace';
+      ctx.fillText('KITAGAWA-SUNAME // SPECIAL COUPON PASS', 54, 72);
+
+      const periodBadge = coupon.expires_at ? `EXP: ${coupon.expires_at.slice(0, 10)}` : 'NO EXPIRY';
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      const rw = ctx.measureText(periodBadge).width;
+      ctx.fillText(periodBadge, W - 54 - rw, 71);
+
+      ctx.fillStyle = '#CCFF00';
+      ctx.font = '800 72px "Syne", "JetBrains Mono", sans-serif';
+      ctx.fillText(formatCouponDiscountLabel(coupon), 56, 200);
+
+      ctx.fillStyle = '#F5F5F3';
+      ctx.font = '700 32px "Noto Sans JP", sans-serif';
+      ctx.fillText(coupon.title || 'ボーカルMIX・マスタリング割引クーポン', 56, 260);
+
+      // Coupon Code Box
+      ctx.fillStyle = '#181818';
+      ctx.fillRect(56, 300, W - 112, 130);
+      ctx.strokeStyle = '#CCFF00';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 300, W - 112, 130);
+
+      ctx.fillStyle = '#A0A09E';
+      ctx.font = '700 16px "JetBrains Mono", monospace';
+      ctx.fillText('COUPON CODE (ENTER AT ESTIMATE FORM)', 84, 336);
+
+      ctx.fillStyle = '#CCFF00';
+      ctx.font = '800 56px "JetBrains Mono", monospace';
+      ctx.fillText(coupon.code, 84, 402);
+
+      // Meta Grid
+      ctx.strokeStyle = 'rgba(245, 245, 243, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(56, 466); ctx.lineTo(W - 56, 466); ctx.stroke();
+
+      const plansStr = (coupon.allowed_plans || []).map((p) => PLAN_DISPLAY_LABELS[p] || p).join(' / ');
+      const targetStr = coupon.apply_target === 'base_only' ? '基本料金のみ対象' : '合計金額対象';
+      const limitStr = Number(coupon.max_uses) > 0 ? `最大 ${coupon.max_uses}回まで` : '回数制限なし';
+      const minStr = Number(coupon.min_order_amount) > 0 ? `¥${Number(coupon.min_order_amount).toLocaleString()}以上` : '最低金額なし';
+
+      ctx.fillStyle = '#A0A09E';
+      ctx.font = '700 15px "JetBrains Mono", monospace';
+      ctx.fillText('TARGET PLANS & CALCULATION', 56, 502);
+      ctx.fillText('CONDITIONS', 760, 502);
+
+      ctx.fillStyle = '#F5F5F3';
+      ctx.font = '700 20px "Noto Sans JP", sans-serif';
+      ctx.fillText(`${plansStr}（${targetStr}）`.slice(0, 42), 56, 536);
+      ctx.fillText(`${limitStr} / ${minStr}`, 760, 536);
+
+      ctx.fillStyle = '#777777';
+      ctx.font = '600 14px "JetBrains Mono", monospace';
+      ctx.fillText('https://kitagawa-suname-studio.mixing.workers.dev/', 56, 582);
+    }
+
+    function buildCouponNoticeText(coupon) {
+      const plansStr = (coupon.allowed_plans || []).map((p) => PLAN_DISPLAY_LABELS[p] || p).join('・');
+      const targetStr = coupon.apply_target === 'base_only' ? '基本料金のみ対象' : '基本料金＋オプション合計対象';
+      const periodStr = coupon.expires_at ? `${coupon.expires_at.replace('T', ' ')} まで` : '無期限';
+      const limitStr = Number(coupon.max_uses) > 0 ? `${coupon.max_uses}回限定` : '回数制限なし';
+      const minStr = Number(coupon.min_order_amount) > 0 ? `¥${Number(coupon.min_order_amount).toLocaleString()}以上のご依頼` : '指定なし';
+      return `【北川スナメ MIX割引クーポン】
+■ クーポンコード：${coupon.code}
+■ 割引内容：${formatCouponDiscountLabel(coupon)}（${targetStr}）
+■ 対象プラン：${plansStr}
+■ 有効期限：${periodStr}（${limitStr}）
+■ 適用条件：${minStr}
+Webサイトの「03 / 自動見積もり・ご依頼」内にあるクーポン入力欄へ上記コードをご入力ください。`;
+    }
+
+    function renderCouponModalContent(coupon) {
+      const st = computeCouponState(coupon);
+      document.getElementById('cmodal-code').textContent = coupon.code;
+      document.getElementById('cmodal-title').textContent = coupon.title || formatCouponDiscountLabel(coupon);
+      const badge = document.getElementById('cmodal-status-badge');
+      badge.textContent = st;
+      badge.className = st === 'ACTIVE'
+        ? 'px-2 py-0.5 font-mono text-[11px] font-bold rounded-sm border border-ink bg-lime text-ink'
+        : 'px-2 py-0.5 font-mono text-[11px] font-bold rounded-sm border border-ink bg-silver text-ink';
+
+      const plansStr = (coupon.allowed_plans || []).map((p) => PLAN_DISPLAY_LABELS[p] || p).join('・');
+      const maxU = Number(coupon.max_uses) || 0;
+      const usedC = Number(coupon.used_count) || 0;
+      document.getElementById('cmodal-meta-body').innerHTML = `
+        <div><strong>割引：</strong>${escapeHtml(formatCouponDiscountLabel(coupon))}（${coupon.apply_target === 'base_only' ? '基本料金のみ' : '合計金額'}）</div>
+        <div><strong>対象プラン：</strong>${escapeHtml(plansStr)}</div>
+        <div><strong>利用回数：</strong>${maxU > 0 ? `${usedC} / ${maxU}回` : `${usedC}回（無制限）`}</div>
+        <div><strong>開始日時：</strong>${escapeHtml(coupon.starts_at ? coupon.starts_at.replace('T', ' ') : '即時')}</div>
+        <div><strong>終了日時：</strong>${escapeHtml(coupon.expires_at ? coupon.expires_at.replace('T', ' ') : '無期限')}</div>
+        <div><strong>最低金額：</strong>${Number(coupon.min_order_amount) > 0 ? `¥${Number(coupon.min_order_amount).toLocaleString()}以上` : 'なし'}</div>
+        ${coupon.notes ? `<div><strong>メモ：</strong>${escapeHtml(coupon.notes)}</div>` : ''}
+      `;
+
+      const logsEl = document.getElementById('cmodal-usage-logs');
+      const logs = Array.isArray(coupon.usage_logs) ? coupon.usage_logs : [];
+      logsEl.innerHTML = logs.length === 0
+        ? '<div class="p-3 bg-paper border border-ink/20 rounded-sm text-sub">まだ利用履歴はありません。</div>'
+        : logs.map((l) => `
+          <div class="p-2.5 bg-paper border border-ink/30 rounded-sm">
+            <div class="flex justify-between font-mono text-[11px] font-bold">
+              <span>${escapeHtml(l.used_at || '-')} // ${escapeHtml(l.order_id || '-')}</span>
+              <span>-¥${Number(l.discount_amount || 0).toLocaleString()}</span>
+            </div>
+            <div class="text-xs mt-0.5">${escapeHtml(l.client_name || '-')}（${escapeHtml(PLAN_DISPLAY_LABELS[l.plan_id] || l.plan_id || '-')}）</div>
+          </div>
+        `).join('');
+
+      renderCouponPassCanvas(coupon);
+    }
+
+    function openCouponModal(code) {
+      const coupon = couponsCache.find((c) => c.code === code);
+      if (!coupon) return;
+      selectedCouponCode = code;
+      renderCouponModalContent(coupon);
+      document.getElementById('coupon-modal').classList.remove('hidden');
+    }
+
+    async function sendCouponPassToDiscord(coupon, blob) {
+      const webhookUrl = getStoredDiscordWebhookUrl();
+      if (!webhookUrl) return { ok: false, reason: 'unconfigured' };
+      const fileName = `${coupon.code}_COUPON.jpg`;
+      const payload = {
+        username: 'KITAGAWA-SUNAME // COUPON LEDGER',
+        content: `\`\`\`\n${coupon.code}\n\`\`\``,
+        embeds: [
+          {
+            title: `🏷️ クーポンカード発行 // ${coupon.code}`,
+            color: 0xccff00,
+            fields: [
+              { name: 'クーポンコード（コピー用）', value: `\`${coupon.code}\``, inline: false },
+              { name: 'キャンペーン', value: coupon.title || '-', inline: true },
+              { name: '割引内容', value: formatCouponDiscountLabel(coupon), inline: true },
+              { name: '有効期限', value: coupon.expires_at ? coupon.expires_at.replace('T', ' ') : '無期限', inline: true },
+            ],
+            image: { url: `attachment://${fileName}` },
+            footer: { text: 'KITAGAWA-SUNAME COUPON SYSTEM' },
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      };
+      const formData = new FormData();
+      formData.append('payload_json', JSON.stringify(payload));
+      formData.append('files[0]', blob, fileName);
+      const res = await fetch(webhookUrl, { method: 'POST', body: formData });
+      if (!res.ok) throw new Error(`Discord HTTP ${res.status}`);
+      return { ok: true };
+    }
+
+    // Event bindings for Tabs, API modal, Presets, Form & Coupon Modal
+    document.getElementById('tab-btn-tickets').addEventListener('click', () => switchAdminTab('tickets'));
+    document.getElementById('tab-btn-coupons').addEventListener('click', () => switchAdminTab('coupons'));
+
+    document.getElementById('api-settings-btn').addEventListener('click', () => {
+      document.getElementById('api-base-input').value = getApiBaseUrl();
+      document.getElementById('api-secret-input').value = getApiSecret();
+      document.getElementById('api-secret-input').type = 'password';
+      document.getElementById('toggle-api-secret-btn').textContent = '表示';
+      document.getElementById('api-settings-modal').classList.remove('hidden');
+    });
+    document.getElementById('close-api-modal-btn').addEventListener('click', () => {
+      document.getElementById('api-settings-modal').classList.add('hidden');
+    });
+    document.getElementById('api-settings-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'api-settings-modal') e.target.classList.add('hidden');
+    });
+    document.getElementById('toggle-api-secret-btn').addEventListener('click', () => {
+      const inp = document.getElementById('api-secret-input');
+      const btn = document.getElementById('toggle-api-secret-btn');
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '隠す'; }
+      else { inp.type = 'password'; btn.textContent = '表示'; }
+    });
+    document.getElementById('clear-api-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY_API_SECRET);
+      document.getElementById('api-secret-input').value = '';
+      updateApiBadge();
+      showToast('APIシークレット設定をクリアしました');
+    });
+    document.getElementById('test-api-btn').addEventListener('click', async () => {
+      const base = document.getElementById('api-base-input').value.trim().replace(/\/+$/, '') || DEFAULT_API_BASE;
+      const secret = document.getElementById('api-secret-input').value.trim();
+      if (!secret) { showToast('ADMIN_SECRET を入力してください'); return; }
+      const btn = document.getElementById('test-api-btn');
+      btn.disabled = true; btn.textContent = '確認中...';
+      try {
+        const res = await fetch(`${base}/api/coupons/admin`, { headers: { 'X-Admin-Secret': secret } });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        showToast(`接続成功！（登録済みクーポン ${data.coupons.length}件）`);
+      } catch (err) {
+        showToast(`接続テスト失敗: ${err.message}`);
+      } finally {
+        btn.disabled = false; btn.textContent = '接続テスト';
+      }
+    });
+    document.getElementById('api-settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const base = document.getElementById('api-base-input').value.trim().replace(/\/+$/, '') || DEFAULT_API_BASE;
+      const secret = document.getElementById('api-secret-input').value.trim();
+      localStorage.setItem(STORAGE_KEY_API_BASE, base);
+      if (secret) localStorage.setItem(STORAGE_KEY_API_SECRET, secret);
+      else localStorage.removeItem(STORAGE_KEY_API_SECRET);
+      updateApiBadge();
+      document.getElementById('api-settings-modal').classList.add('hidden');
+      await loadCouponsAndRender();
+      showToast('API接続設定を保存し、同期しました');
+    });
+
+    document.getElementById('coupon-sync-btn').addEventListener('click', async () => {
+      await loadCouponsAndRender();
+      showToast('クーポン一覧を更新しました');
+    });
+
+    document.querySelectorAll('input[name="coupon-code-mode"]').forEach((r) => r.addEventListener('change', () => {
+      syncCouponFormModeUI();
+      if (r.value === 'auto' && r.checked) {
+        const set = new Set(couponsCache.map((c) => c.code));
+        document.getElementById('coupon-code-input').value = generateCouponCodeCandidate(set);
+      }
+    }));
+    document.querySelectorAll('input[name="coupon-discount-type"]').forEach((r) => r.addEventListener('change', syncCouponFormModeUI));
+    document.querySelectorAll('input[name="coupon-uses-mode"]').forEach((r) => r.addEventListener('change', syncCouponFormModeUI));
+
+    document.getElementById('regen-coupon-code-btn').addEventListener('click', () => {
+      const set = new Set(couponsCache.map((c) => c.code));
+      document.getElementById('coupon-code-input').value = generateCouponCodeCandidate(set);
+    });
+
+    document.getElementById('coupon-plans-normal-btn').addEventListener('click', () => {
+      const normalSet = new Set(['full', 'one_chorus', 'short']);
+      document.querySelectorAll('input[name="coupon-plan"]').forEach((cb) => { cb.checked = normalSet.has(cb.value); });
+    });
+    document.getElementById('coupon-plans-all-btn').addEventListener('click', () => {
+      document.querySelectorAll('input[name="coupon-plan"]').forEach((cb) => { cb.checked = true; });
+    });
+
+    document.querySelectorAll('.coupon-period-quick').forEach((btn) => {
+      btn.addEventListener('click', () => applyCouponPeriodDays(Number(btn.getAttribute('data-period-days')) || 0));
+    });
+
+    document.getElementById('coupon-form-reset-btn').addEventListener('click', () => {
+      document.getElementById('coupon-form').reset();
+      const set = new Set(couponsCache.map((c) => c.code));
+      document.getElementById('coupon-code-input').value = generateCouponCodeCandidate(set);
+      syncCouponFormModeUI();
+    });
+
+    document.getElementById('save-custom-preset-btn').addEventListener('click', () => {
+      const nameInput = document.getElementById('custom-preset-name');
+      const label = (nameInput?.value || '').trim();
+      if (!label) { showToast('マイプリセット名を入力してください'); nameInput?.focus(); return; }
+      const list = getCustomPresets();
+      list.unshift({ label, data: collectCouponPresetDataFromForm() });
+      localStorage.setItem(STORAGE_KEY_COUPON_PRESETS, JSON.stringify(list));
+      nameInput.value = '';
+      renderPresetBars();
+      showToast(`マイプリセット「${label}」を保存しました`);
+    });
+
+    document.getElementById('coupon-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('coupon-code-input').value.trim().toUpperCase();
+      document.getElementById('coupon-code-input').value = code;
+      if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+        showToast('コードは3〜32文字の半角英数字・-・_で入力してください');
+        return;
+      }
+      const formData = collectCouponPresetDataFromForm();
+      const allowed_plans = Array.from(document.querySelectorAll('input[name="coupon-plan"]:checked')).map((el) => el.value);
+      if (allowed_plans.length === 0) {
+        showToast('対象プランを1つ以上選択してください');
+        return;
+      }
+
+      const existing = couponsCache.find((c) => c.code === code);
+      const couponObj = {
+        code,
+        title: formData.title,
+        discount_type: formData.discount_type,
+        discount_value: formData.discount_value,
+        max_discount: formData.discount_type === 'percent' ? formData.max_discount : 0,
+        apply_target: formData.apply_target,
+        allowed_plans,
+        min_order_amount: formData.min_order_amount,
+        max_uses: formData.max_uses,
+        used_count: existing ? Number(existing.used_count) || 0 : 0,
+        starts_at: formData.starts_at,
+        expires_at: formData.expires_at,
+        enabled: existing ? existing.enabled !== false : true,
+        notes: formData.notes,
+        created_at: existing?.created_at || new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        usage_logs: existing?.usage_logs || [],
+      };
+
+      const secret = getApiSecret();
+      const submitBtn = document.getElementById('coupon-submit-btn');
+      submitBtn.disabled = true;
+      try {
+        if (secret) {
+          const res = await fetch(`${getApiBaseUrl()}/api/coupons/admin`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Admin-Secret': secret,
+            },
+            body: JSON.stringify({ action: 'upsert', coupon: couponObj }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          couponsCache = data.coupons || couponsCache;
+          localStorage.setItem(STORAGE_KEY_COUPONS_LOCAL, JSON.stringify(couponsCache));
+          renderCouponsView();
+          openCouponModal(couponObj.code);
+          showToast(`クーポン「${couponObj.code}」をクラウドへ保存しました！`);
+        } else {
+          const idx = couponsCache.findIndex((c) => c.code === couponObj.code);
+          if (idx >= 0) couponsCache[idx] = couponObj;
+          else couponsCache.unshift(couponObj);
+          localStorage.setItem(STORAGE_KEY_COUPONS_LOCAL, JSON.stringify(couponsCache));
+          renderCouponsView();
+          openCouponModal(couponObj.code);
+          showToast(`ローカルに保存しました（Webサイトへ反映するには「API接続」でADMIN_SECRETを設定してください）`);
+        }
+        const set = new Set(couponsCache.map((c) => c.code));
+        if (document.querySelector('input[name="coupon-code-mode"]:checked')?.value === 'auto') {
+          document.getElementById('coupon-code-input').value = generateCouponCodeCandidate(set);
+        }
+      } catch (err) {
+        showToast(`保存エラー: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('coupon-search-input').addEventListener('input', renderCouponsView);
+    document.getElementById('coupon-filter-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cfilter-btn');
+      if (!btn) return;
+      currentCouponFilter = btn.getAttribute('data-cfilter') || 'ALL';
+      document.querySelectorAll('.cfilter-btn').forEach((b) => {
+        const active = b.getAttribute('data-cfilter') === currentCouponFilter;
+        b.classList.toggle('bg-ink', active);
+        b.classList.toggle('text-lime', active);
+        b.classList.toggle('bg-paper', !active);
+      });
+      renderCouponsView();
+    });
+
+    document.getElementById('close-coupon-modal-btn').addEventListener('click', () => {
+      document.getElementById('coupon-modal').classList.add('hidden');
+      selectedCouponCode = null;
+    });
+    document.getElementById('coupon-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'coupon-modal') {
+        e.target.classList.add('hidden');
+        selectedCouponCode = null;
+      }
+    });
+    document.getElementById('copy-coupon-notice-btn').addEventListener('click', () => {
+      const coupon = couponsCache.find((c) => c.code === selectedCouponCode);
+      if (coupon) copyToClipboard(buildCouponNoticeText(coupon), '配布案内文をコピーしました！');
+    });
+    document.getElementById('download-coupon-jpeg-btn').addEventListener('click', async () => {
+      const coupon = couponsCache.find((c) => c.code === selectedCouponCode);
+      const canvas = document.getElementById('coupon-canvas');
+      if (!coupon || !canvas) return;
+      const btn = document.getElementById('download-coupon-jpeg-btn');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '処理中...';
+      try {
+        const blob = await canvasToJpegBlob(canvas, 0.9);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${coupon.code}_COUPON.jpg`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (isDiscordAutoSendEnabled() && getStoredDiscordWebhookUrl()) {
+          btn.textContent = 'Discord送信中...';
+          await sendCouponPassToDiscord(coupon, blob);
+          showToast('クーポンJPEGを保存し、Discordにも送信しました！');
+        } else {
+          showToast('クーポンJPEG画像を保存しました！');
+        }
+      } catch (err) {
+        showToast(`処理エラー: ${err.message}`);
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    });
+    document.getElementById('send-coupon-discord-btn').addEventListener('click', async () => {
+      const coupon = couponsCache.find((c) => c.code === selectedCouponCode);
+      const canvas = document.getElementById('coupon-canvas');
+      if (!coupon || !canvas) return;
+      if (!getStoredDiscordWebhookUrl()) {
+        showToast('先に Discord Webhook URL を設定してください');
+        openDiscordSettingsModal();
+        return;
+      }
+      const btn = document.getElementById('send-coupon-discord-btn');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '送信中...';
+      try {
+        const blob = await canvasToJpegBlob(canvas, 0.9);
+        await sendCouponPassToDiscord(coupon, blob);
+        showToast('Discordにクーポン画像を送信しました！');
+      } catch (err) {
+        showToast(`Discord送信失敗: ${err.message}`);
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    });
+
+    document.getElementById('coupon-duplicate-btn').addEventListener('click', () => {
+      const coupon = couponsCache.find((c) => c.code === selectedCouponCode);
+      if (!coupon) return;
+      const customRadio = document.querySelector('input[name="coupon-code-mode"][value="custom"]');
+      if (customRadio) customRadio.checked = true;
+      document.getElementById('coupon-code-input').value = coupon.code;
+      applyPresetDataToForm(coupon);
+      document.getElementById('coupon-modal').classList.add('hidden');
+      selectedCouponCode = null;
+      showToast('フォームに読み込みました（編集して保存できます）');
+    });
+
+    document.getElementById('coupon-toggle-btn').addEventListener('click', async () => {
+      const coupon = couponsCache.find((c) => c.code === selectedCouponCode);
+      if (!coupon) return;
+      const nextEnabled = coupon.enabled === false;
+      const secret = getApiSecret();
+      if (secret) {
+        try {
+          const res = await fetch(`${getApiBaseUrl()}/api/coupons/admin`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret },
+            body: JSON.stringify({ action: 'toggle', code: coupon.code, enabled: nextEnabled }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          couponsCache = data.coupons || couponsCache;
+        } catch (err) {
+          showToast(`更新エラー: ${err.message}`);
+          return;
+        }
+      } else {
+        coupon.enabled = nextEnabled;
+      }
+      localStorage.setItem(STORAGE_KEY_COUPONS_LOCAL, JSON.stringify(couponsCache));
+      renderCouponsView();
+      showToast(nextEnabled ? 'クーポンを再開しました' : 'クーポンを停止しました');
+    });
+
+    document.getElementById('coupon-delete-btn').addEventListener('click', async () => {
+      const coupon = couponsCache.find((c) => c.code === selectedCouponCode);
+      if (!coupon) return;
+      if (!confirm(`クーポン「${coupon.code}」を削除しますか？`)) return;
+      const secret = getApiSecret();
+      if (secret) {
+        try {
+          const res = await fetch(`${getApiBaseUrl()}/api/coupons/admin?code=${encodeURIComponent(coupon.code)}`, {
+            method: 'DELETE',
+            headers: { 'X-Admin-Secret': secret },
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          couponsCache = data.coupons || couponsCache;
+        } catch (err) {
+          showToast(`削除エラー: ${err.message}`);
+          return;
+        }
+      } else {
+        couponsCache = couponsCache.filter((c) => c.code !== coupon.code);
+      }
+      localStorage.setItem(STORAGE_KEY_COUPONS_LOCAL, JSON.stringify(couponsCache));
+      document.getElementById('coupon-modal').classList.add('hidden');
+      selectedCouponCode = null;
+      renderCouponsView();
+      showToast('クーポンを削除しました');
+    });
+
+    // Init dates, Discord status, API status, Coupon presets & check session unlock
     updateDiscordBadge();
+    updateApiBadge();
+    renderPresetBars();
+    document.getElementById('coupon-code-input').value = generateCouponCodeCandidate(new Set());
+    syncCouponFormModeUI();
     document.getElementById('issue-date').value = getTodayIso();
     syncExpiryPreview();
     if (sessionStorage.getItem(SESSION_KEY_UNLOCKED) === '1') {

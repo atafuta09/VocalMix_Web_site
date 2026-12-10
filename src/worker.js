@@ -2,6 +2,8 @@ import * as uploadInit from '../functions/api/upload/init.js';
 import * as uploadComplete from '../functions/api/upload/complete.js';
 import * as siteStatus from '../functions/api/status.js';
 import * as discordInteractions from '../functions/api/discord/interactions.js';
+import * as couponsValidate from '../functions/api/coupons/validate.js';
+import * as couponsAdmin from '../functions/api/coupons/admin.js';
 import { getCommissionStatus } from '../functions/_lib/r2-presign.js';
 
 const MAINTENANCE_HTML = `<!DOCTYPE html>
@@ -173,6 +175,24 @@ export default {
       let res;
       if (request.method === 'OPTIONS') res = await uploadComplete.onRequestOptions(context);
       else if (request.method === 'POST') res = await uploadComplete.onRequestPost(context);
+      else res = new Response('Method Not Allowed', { status: 405 });
+      return applySecurityHeaders(res, false);
+    }
+
+    if (url.pathname === '/api/coupons/validate') {
+      let res;
+      if (request.method === 'OPTIONS') res = await couponsValidate.onRequestOptions(context);
+      else if (request.method === 'POST') res = await couponsValidate.onRequestPost(context);
+      else res = new Response('Method Not Allowed', { status: 405 });
+      return applySecurityHeaders(res, false);
+    }
+
+    if (url.pathname === '/api/coupons/admin') {
+      let res;
+      if (request.method === 'OPTIONS') res = await couponsAdmin.onRequestOptions(context);
+      else if (request.method === 'GET') res = await couponsAdmin.onRequestGet(context);
+      else if (request.method === 'POST') res = await couponsAdmin.onRequestPost(context);
+      else if (request.method === 'DELETE') res = await couponsAdmin.onRequestDelete(context);
       else res = new Response('Method Not Allowed', { status: 405 });
       return applySecurityHeaders(res, false);
     }

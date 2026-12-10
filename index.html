@@ -1381,6 +1381,35 @@
             </div>
           </div>
 
+          <!-- Coupon Code Input Card -->
+          <div id="estimate-coupon-card" data-edit-id="estimate-coupon-card" class="mt-6 p-5 bg-pure border border-ink rounded-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div>
+                <div class="font-mono text-xs font-bold uppercase text-ink">COUPON CODE // クーポン適用</div>
+                <div class="font-jp text-[11px] text-sub">お持ちのクーポンコードを入力して「適用」を押してください。</div>
+              </div>
+              <span id="est-coupon-badge" class="hidden px-2 py-0.5 bg-lime text-ink border border-ink font-mono text-[10px] font-extrabold rounded-sm shrink-0">APPLIED</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="est-coupon-input" autocomplete="off" spellcheck="false"
+                oninput="this.value = this.value.toUpperCase();"
+                onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyEstCoupon(); }"
+                placeholder="例：WELCOME1000 / KS-CPN-XXXX"
+                class="flex-1 px-3.5 py-2.5 bg-paper border border-ink rounded-sm font-mono text-xs font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-ink" />
+              <div class="flex gap-2 shrink-0">
+                <button type="button" id="est-coupon-apply-btn" onclick="applyEstCoupon()"
+                  class="px-5 py-2.5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                  適用
+                </button>
+                <button type="button" id="est-coupon-clear-btn" onclick="clearEstCoupon()"
+                  class="hidden px-3.5 py-2.5 bg-paper text-ink hover:bg-silver border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                  解除
+                </button>
+              </div>
+            </div>
+            <div id="est-coupon-status" class="hidden font-jp text-xs mt-2"></div>
+          </div>
+
           <!-- Total Estimate Display Card -->
           <div id="estimate-total-card" data-edit-id="estimate-total-card" class="mt-8 p-6 sm:p-8 bg-ink text-paper border border-ink rounded-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -2482,6 +2511,8 @@
     const estimateState = {
       planId: 'full',
       ticketId: '',
+      couponCode: '',
+      appliedCoupon: null,
       optionValues: {
         collab: 0,
         para: false,
@@ -3197,6 +3228,10 @@
                 orderId: resolvedOrderId,
                 uploadToken,
                 orderMode,
+                planId: estimateState.planId,
+                basePrice: summary.basePrice,
+                optionsPrice: summary.optionsPrice,
+                couponCode: summary.appliedCouponCode || '',
                 ticketId: '',
                 name,
                 contact,
@@ -3292,6 +3327,10 @@
                 orderId: resolvedOrderId,
                 uploadToken,
                 orderMode,
+                planId: estimateState.planId,
+                basePrice: summary.basePrice,
+                optionsPrice: summary.optionsPrice,
+                couponCode: summary.appliedCouponCode || '',
                 ticketId: orderMode === 'ticket_use' ? ticketId : '',
                 name,
                 contact,
@@ -3327,6 +3366,9 @@
           orderId: finalOrderId,
           orderMode,
           ticketId: orderMode === 'ticket_use' ? ticketId : '',
+          couponText: summary.appliedCouponCode
+            ? `${summary.appliedCouponCode}（${summary.appliedCouponBadge} / -¥${summary.appliedCouponDiscount.toLocaleString()}）`
+            : '',
           name,
           contact,
           song,
@@ -3344,7 +3386,7 @@
         if (err && err.name === 'AbortError') {
           showToast('送信をキャンセルしました');
         } else {
-          showToast('送信エラーが発生しました。時間をおいて再度お試しください');
+          showToast(err && err.message ? err.message : '送信エラーが発生しました。時間をおいて再度お試しください');
         }
       } finally {
         activeUploadAbortController = null;
@@ -3375,11 +3417,16 @@
         ? `<div><span class="font-bold">利用チケットID：</span><span class="font-mono font-bold">${escapeHtml(data.ticketId)}（回数券利用：残数より1回消化）</span></div>`
         : '';
 
+      const couponLineHtml = data.couponText
+        ? `<div><span class="font-bold">適用クーポン：</span><span class="font-mono font-bold">${escapeHtml(data.couponText)}</span></div>`
+        : '';
+
       const detailsHtml = `
         <div><span class="font-bold">受付番号：</span><span class="font-mono">${escapeHtml(data.orderId)}</span></div>
         <div><span class="font-bold">お名前（活動名）：</span>${escapeHtml(data.name)}</div>
         <div><span class="font-bold">ご連絡先：</span>${escapeHtml(data.contact)}</div>
         ${ticketLineHtml}
+        ${couponLineHtml}
         <div><span class="font-bold">楽曲名・URL：</span>${escapeHtml(data.song)}</div>
         <div><span class="font-bold">楽曲のBPM：</span>${escapeHtml(data.bpm)}</div>
         <div><span class="font-bold">ご希望の納期：</span>${escapeHtml(data.deadline)}</div>
@@ -3396,10 +3443,14 @@
         ? `\n■ 利用チケットID：${data.ticketId}（回数券利用：残数より1回消化）`
         : '';
 
+      const couponReceiptLine = data.couponText
+        ? `\n■ 適用クーポン：${data.couponText}`
+        : '';
+
       lastReceiptText = `【歌ってみたMIX ご依頼受付控え】
 ■ 受付番号：${data.orderId}
 ■ お名前（活動名）：${data.name}
-■ ご連絡先：${data.contact}${ticketReceiptLine}
+■ ご連絡先：${data.contact}${ticketReceiptLine}${couponReceiptLine}
 ■ 楽曲名・本家様URL：${data.song}
 ■ 楽曲のBPM：${data.bpm}
 ■ ご希望の納期：${data.deadline}
@@ -3428,6 +3479,7 @@
 
     function resetDirectOrderForm() {
       attachedAudioFiles = [];
+      clearEstCoupon(true);
       renderUploadedFilesList();
       resetTurnstileWidget();
       document.getElementById('order-receipt-screen').classList.add('hidden');
@@ -4145,21 +4197,150 @@
       recalculateEstimate();
     }
 
+    function evaluateClientCouponRule(couponRes, planId, basePrice, optionsPrice) {
+      if (!couponRes || !couponRes.couponRule) return null;
+      const rule = couponRes.couponRule;
+      const allowed = Array.isArray(rule.allowed_plans) ? rule.allowed_plans : [];
+      if (allowed.length > 0 && !allowed.includes(planId)) {
+        return { valid: false, discountAmount: 0, warning: '現在選択中のプランは適用対象外です。' };
+      }
+      const subtotal = Math.max(0, basePrice) + Math.max(0, optionsPrice);
+      const minOrder = Math.max(0, Number(rule.min_order_amount) || 0);
+      if (minOrder > 0 && subtotal < minOrder) {
+        return { valid: false, discountAmount: 0, warning: `合計 ¥${minOrder.toLocaleString()} 以上で適用されます。` };
+      }
+      const target = rule.apply_target === 'base_only' ? Math.max(0, basePrice) : subtotal;
+      if (target <= 0) {
+        return { valid: false, discountAmount: 0, warning: '割引対象の金額が ¥0 のため適用されません。' };
+      }
+      let discountAmount = 0;
+      if (rule.discount_type === 'percent') {
+        const pct = Math.min(100, Math.max(0, Number(rule.discount_value) || 0));
+        discountAmount = Math.floor((target * pct) / 100);
+        const maxDisc = Math.max(0, Number(rule.max_discount) || 0);
+        if (maxDisc > 0) discountAmount = Math.min(discountAmount, maxDisc);
+      } else {
+        discountAmount = Math.min(target, Math.max(0, Number(rule.discount_value) || 0));
+      }
+      discountAmount = Math.min(subtotal, Math.max(0, discountAmount));
+      return { valid: true, discountAmount, warning: '' };
+    }
+
+    async function applyEstCoupon() {
+      const input = document.getElementById('est-coupon-input');
+      const applyBtn = document.getElementById('est-coupon-apply-btn');
+      const statusEl = document.getElementById('est-coupon-status');
+      if (!input) return;
+      const code = input.value.trim().toUpperCase();
+      input.value = code;
+      if (!code) {
+        showToast('クーポンコードを入力してください');
+        input.focus();
+        return;
+      }
+
+      const apiBase =
+        window.location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(window.location.hostname)
+          ? PRODUCTION_API_BASE
+          : '';
+      const preSummary = computeEstimateSummary();
+
+      if (applyBtn) {
+        applyBtn.disabled = true;
+        applyBtn.textContent = '照合中...';
+      }
+      try {
+        const res = await fetch(`${apiBase}/api/coupons/validate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code,
+            planId: estimateState.planId,
+            basePrice: preSummary.basePrice,
+            optionsPrice: preSummary.optionsPrice,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.valid) {
+          estimateState.couponCode = '';
+          estimateState.appliedCoupon = null;
+          if (statusEl) {
+            statusEl.textContent = data.error || 'クーポンを適用できませんでした。';
+            statusEl.className = 'font-jp text-xs mt-2 text-red-600 font-bold';
+            statusEl.classList.remove('hidden');
+          }
+          recalculateEstimate();
+          showToast(data.error || 'クーポンを適用できませんでした');
+          return;
+        }
+        estimateState.couponCode = data.code;
+        estimateState.appliedCoupon = data;
+        recalculateEstimate();
+        showToast(`クーポン「${data.code}」を適用しました！`);
+      } catch (err) {
+        showToast('クーポン照合中に通信エラーが発生しました');
+      } finally {
+        if (applyBtn) {
+          applyBtn.disabled = false;
+          applyBtn.textContent = '適用';
+        }
+      }
+    }
+
+    function clearEstCoupon(silent = false) {
+      estimateState.couponCode = '';
+      estimateState.appliedCoupon = null;
+      const input = document.getElementById('est-coupon-input');
+      if (input) input.value = '';
+      const statusEl = document.getElementById('est-coupon-status');
+      if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.classList.add('hidden');
+      }
+      recalculateEstimate();
+      if (!silent) showToast('クーポンを解除しました');
+    }
+
     function computeEstimateSummary() {
       const specialPlan = SPECIAL_TICKET_PLANS[estimateState.planId];
       if (specialPlan && specialPlan.mode === 'ticket_purchase') {
         const optionCostsById = {};
         (currentSiteConfig.options || []).forEach((o) => { if (o) optionCostsById[o.id] = 0; });
+        const basePrice = specialPlan.price;
+        const optionsPrice = 0;
+        const breakdownParts = [`${specialPlan.shortName} ¥${specialPlan.price.toLocaleString()}`];
+
+        let appliedCouponCode = '';
+        let appliedCouponBadge = '';
+        let appliedCouponDiscount = 0;
+        let couponWarning = '';
+        if (estimateState.appliedCoupon) {
+          const check = evaluateClientCouponRule(estimateState.appliedCoupon, estimateState.planId, basePrice, optionsPrice);
+          if (check && check.valid) {
+            appliedCouponCode = estimateState.appliedCoupon.code;
+            appliedCouponBadge = estimateState.appliedCoupon.badgeText;
+            appliedCouponDiscount = check.discountAmount;
+            breakdownParts.push(`クーポン(${appliedCouponCode}) -¥${appliedCouponDiscount.toLocaleString()}`);
+          } else if (check) {
+            couponWarning = check.warning;
+          }
+        }
+
         return {
           mode: 'ticket_purchase',
-          total: specialPlan.price,
+          total: Math.max(0, basePrice - appliedCouponDiscount),
           plan: specialPlan,
-          basePrice: specialPlan.price,
+          basePrice,
+          optionsPrice,
           optionCostsById,
           selectedOptions: [],
-          breakdownParts: [`${specialPlan.shortName} ¥${specialPlan.price.toLocaleString()}`],
+          breakdownParts,
           optText: 'なし（回数券購入）',
           planText: `${specialPlan.name}（¥${specialPlan.price.toLocaleString()}）`,
+          appliedCouponCode,
+          appliedCouponBadge,
+          appliedCouponDiscount,
+          couponWarning,
         };
       }
 
@@ -4169,7 +4350,7 @@
         ? specialPlan
         : (plans.find((p) => p.id === estimateState.planId) || plans[0] || { id: 'default', name: '基本プラン', shortName: '基本プラン', price: 0 });
       const basePrice = Number(plan.price) || 0;
-      let total = basePrice;
+      let optionsPrice = 0;
 
       const selectedOptions = [];
       const breakdownParts = [
@@ -4215,10 +4396,28 @@
           }
 
           optionCostsById[opt.id] = cost;
-          total += cost;
+          optionsPrice += cost;
           if (displayText) selectedOptions.push(displayText);
         });
 
+      const subtotal = basePrice + optionsPrice;
+      let appliedCouponCode = '';
+      let appliedCouponBadge = '';
+      let appliedCouponDiscount = 0;
+      let couponWarning = '';
+      if (estimateState.appliedCoupon) {
+        const check = evaluateClientCouponRule(estimateState.appliedCoupon, estimateState.planId, basePrice, optionsPrice);
+        if (check && check.valid) {
+          appliedCouponCode = estimateState.appliedCoupon.code;
+          appliedCouponBadge = estimateState.appliedCoupon.badgeText;
+          appliedCouponDiscount = check.discountAmount;
+          breakdownParts.push(`クーポン(${appliedCouponCode}) -¥${appliedCouponDiscount.toLocaleString()}`);
+        } else if (check) {
+          couponWarning = check.warning;
+        }
+      }
+
+      const total = Math.max(0, subtotal - appliedCouponDiscount);
       const optText = selectedOptions.length > 0 ? selectedOptions.join(' ／ ') : 'なし';
       const planText = isTicketUse
         ? `${plan.name}（基本料金 ¥0）`
@@ -4228,11 +4427,16 @@
         total,
         plan,
         basePrice,
+        optionsPrice,
         optionCostsById,
         selectedOptions,
         breakdownParts,
         optText,
         planText,
+        appliedCouponCode,
+        appliedCouponBadge,
+        appliedCouponDiscount,
+        couponWarning,
       };
     }
 
@@ -4273,6 +4477,34 @@
       const breakdownEl = document.getElementById('est-breakdown-text');
       if (breakdownEl) breakdownEl.textContent = summary.breakdownParts.join(' ＋ ');
 
+      const couponBadge = document.getElementById('est-coupon-badge');
+      const couponClearBtn = document.getElementById('est-coupon-clear-btn');
+      const couponStatusEl = document.getElementById('est-coupon-status');
+      if (estimateState.appliedCoupon) {
+        if (couponClearBtn) couponClearBtn.classList.remove('hidden');
+        if (summary.couponWarning) {
+          if (couponBadge) couponBadge.classList.add('hidden');
+          if (couponStatusEl) {
+            couponStatusEl.textContent = `⚠ ${estimateState.appliedCoupon.code}: ${summary.couponWarning}`;
+            couponStatusEl.className = 'font-jp text-xs mt-2 text-amber-700 font-bold';
+            couponStatusEl.classList.remove('hidden');
+          }
+        } else {
+          if (couponBadge) {
+            couponBadge.textContent = `${summary.appliedCouponBadge} APPLIED`;
+            couponBadge.classList.remove('hidden');
+          }
+          if (couponStatusEl) {
+            couponStatusEl.textContent = `✓ クーポン「${summary.appliedCouponCode}」適用中（${estimateState.appliedCoupon.targetLabel} / -¥${summary.appliedCouponDiscount.toLocaleString()}）`;
+            couponStatusEl.className = 'font-jp text-xs mt-2 text-ink font-bold';
+            couponStatusEl.classList.remove('hidden');
+          }
+        }
+      } else {
+        if (couponBadge) couponBadge.classList.add('hidden');
+        if (couponClearBtn) couponClearBtn.classList.add('hidden');
+      }
+
       syncTemplateOutput();
     }
 
@@ -4309,6 +4541,10 @@
         ? `\n■ 利用チケットID：${ticketId}\n■ 回数券利用：残数より1回消化`
         : '';
 
+      const couponTemplateLine = summary.appliedCouponCode
+        ? `\n■ 適用クーポン：${summary.appliedCouponCode}（${summary.appliedCouponBadge} / -¥${summary.appliedCouponDiscount.toLocaleString()}）`
+        : '';
+
       const songDisplay = song === '（未記入）' && orderMode === 'ticket_purchase'
         ? '（回数券購入のみ・楽曲未定）'
         : song;
@@ -4319,7 +4555,7 @@
 ■ 楽曲名・本家様URL：${songDisplay}
 ■ 楽曲のBPM：${bpm}
 ■ ご希望の納期：${deadline}
-■ ご希望のプラン：${planText}${ticketTemplateLine}
+■ ご希望のプラン：${planText}${ticketTemplateLine}${couponTemplateLine}
 ■ キー変更の有無：${orderMode === 'ticket_purchase' ? '購入後の個別ご依頼時に指定' : keyText}
 ■ ご希望のオプション：${optText}
 ■ 概算お見積もり金額：¥${total.toLocaleString()}（税込）
