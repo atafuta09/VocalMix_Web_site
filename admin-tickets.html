@@ -811,7 +811,13 @@
         </p>
 
         <div>
-          <label for="discord-webhook-input" class="block font-bold text-xs mb-1.5">Discord Webhook URL</label>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="discord-webhook-input" class="block font-bold text-xs">🎟️ 回数券用 Discord Webhook URL</label>
+            <button type="button" id="test-discord-webhook-btn"
+              class="px-2.5 py-1 bg-pure hover:bg-lime border border-ink font-mono text-[10px] font-bold rounded-sm transition-colors">
+              回数券テスト送信
+            </button>
+          </div>
           <div class="flex gap-2">
             <input type="password" id="discord-webhook-input" autocomplete="off"
               placeholder="https://discord.com/api/webhooks/..."
@@ -823,25 +829,39 @@
           </div>
         </div>
 
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="discord-coupon-webhook-input" class="block font-bold text-xs">🏷️ クーポンサーバー用 Discord Webhook URL</label>
+            <button type="button" id="test-coupon-discord-webhook-btn"
+              class="px-2.5 py-1 bg-pure hover:bg-lime border border-ink font-mono text-[10px] font-bold rounded-sm transition-colors">
+              クーポンテスト送信
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input type="password" id="discord-coupon-webhook-input" autocomplete="off"
+              placeholder="https://discord.com/api/webhooks/...（クーポンサーバー）"
+              class="flex-1 px-3.5 py-2.5 bg-pure border border-ink rounded-sm font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ink" />
+            <button type="button" id="toggle-coupon-webhook-visibility-btn"
+              class="px-3 py-2 bg-pure border border-ink hover:bg-lime font-mono text-xs font-bold rounded-sm transition-colors shrink-0">
+              表示
+            </button>
+          </div>
+          <p class="font-jp text-[11px] text-sub mt-1">クーポンJPEG画像を送信する際はこちらの専用サーバーへ送信されます。</p>
+        </div>
+
         <label class="flex items-start gap-2.5 p-3 bg-pure border border-ink rounded-sm cursor-pointer">
           <input type="checkbox" id="discord-autosend-checkbox" class="mt-0.5 accent-ink w-4 h-4" />
           <span class="font-jp text-xs leading-relaxed">
             <strong class="block text-ink">JPEG保存時にDiscordへも自動送信する</strong>
-            <span class="text-sub">「JPEG画像を保存 ↓」を押した際、画像ダウンロードと同時にDiscordへチケット画像を送信します。</span>
+            <span class="text-sub">「JPEG画像を保存 ↓」を押した際、画像ダウンロードと同時にそれぞれのDiscordへ画像を送信します。</span>
           </span>
         </label>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ink/20">
-          <div class="flex gap-2">
-            <button type="button" id="test-discord-webhook-btn"
-              class="px-3.5 py-2 bg-pure hover:bg-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
-              テスト送信
-            </button>
-            <button type="button" id="clear-discord-webhook-btn"
-              class="px-3.5 py-2 border border-red-600 text-red-700 hover:bg-red-600 hover:text-white font-mono text-xs font-bold rounded-sm transition-colors">
-              設定クリア
-            </button>
-          </div>
+          <button type="button" id="clear-discord-webhook-btn"
+            class="px-3.5 py-2 border border-red-600 text-red-700 hover:bg-red-600 hover:text-white font-mono text-xs font-bold rounded-sm transition-colors">
+            設定クリア
+          </button>
           <button type="submit"
             class="px-5 py-2.5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-extrabold rounded-sm transition-colors">
             設定を保存
@@ -860,6 +880,7 @@
     const STORAGE_KEY_TICKETS = 'ks_short_mix_tickets_v1';
     const STORAGE_KEY_PASSCODE = 'ks_ticket_admin_passcode_v1';
     const STORAGE_KEY_DISCORD_WEBHOOK = 'ks_ticket_discord_webhook_v1';
+    const STORAGE_KEY_COUPON_DISCORD_WEBHOOK = 'ks_coupon_discord_webhook_v1';
     const STORAGE_KEY_DISCORD_AUTOSEND = 'ks_ticket_discord_autosend_v1';
     const STORAGE_KEY_API_BASE = 'ks_admin_api_base_v1';
     const STORAGE_KEY_API_SECRET = 'ks_admin_api_secret_v1';
@@ -1512,6 +1533,10 @@
       return normalizeDiscordWebhookUrl(localStorage.getItem(STORAGE_KEY_DISCORD_WEBHOOK) || '');
     }
 
+    function getStoredCouponDiscordWebhookUrl() {
+      return normalizeDiscordWebhookUrl(localStorage.getItem(STORAGE_KEY_COUPON_DISCORD_WEBHOOK) || '');
+    }
+
     function isDiscordAutoSendEnabled() {
       const val = localStorage.getItem(STORAGE_KEY_DISCORD_AUTOSEND);
       return val === null ? true : val === '1';
@@ -1520,7 +1545,7 @@
     function updateDiscordBadge() {
       const dot = document.getElementById('discord-status-dot');
       if (!dot) return;
-      const configured = Boolean(getStoredDiscordWebhookUrl());
+      const configured = Boolean(getStoredDiscordWebhookUrl() || getStoredCouponDiscordWebhookUrl());
       dot.className = configured
         ? 'w-2 h-2 rounded-full bg-lime'
         : 'w-2 h-2 rounded-full bg-paper/40';
@@ -1589,11 +1614,15 @@
     function openDiscordSettingsModal() {
       const modal = document.getElementById('discord-settings-modal');
       const input = document.getElementById('discord-webhook-input');
+      const couponInput = document.getElementById('discord-coupon-webhook-input');
       const checkbox = document.getElementById('discord-autosend-checkbox');
-      if (!modal || !input || !checkbox) return;
+      if (!modal || !input || !couponInput || !checkbox) return;
       input.value = localStorage.getItem(STORAGE_KEY_DISCORD_WEBHOOK) || '';
       input.type = 'password';
       document.getElementById('toggle-webhook-visibility-btn').textContent = '表示';
+      couponInput.value = localStorage.getItem(STORAGE_KEY_COUPON_DISCORD_WEBHOOK) || '';
+      couponInput.type = 'password';
+      document.getElementById('toggle-coupon-webhook-visibility-btn').textContent = '表示';
       checkbox.checked = isDiscordAutoSendEnabled();
       modal.classList.remove('hidden');
     }
@@ -1620,19 +1649,42 @@
       }
     });
 
+    document.getElementById('toggle-coupon-webhook-visibility-btn').addEventListener('click', () => {
+      const input = document.getElementById('discord-coupon-webhook-input');
+      const btn = document.getElementById('toggle-coupon-webhook-visibility-btn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '隠す';
+      } else {
+        input.type = 'password';
+        btn.textContent = '表示';
+      }
+    });
+
     document.getElementById('discord-settings-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const raw = document.getElementById('discord-webhook-input').value.trim();
+      const rawTicket = document.getElementById('discord-webhook-input').value.trim();
+      const rawCoupon = document.getElementById('discord-coupon-webhook-input').value.trim();
       const autoSend = document.getElementById('discord-autosend-checkbox').checked;
-      if (raw) {
-        const normalized = normalizeDiscordWebhookUrl(raw);
+      if (rawTicket) {
+        const normalized = normalizeDiscordWebhookUrl(rawTicket);
         if (!normalized) {
-          showToast('正しい Discord Webhook URL を入力してください');
+          showToast('正しい「回数券用」Discord Webhook URL を入力してください');
           return;
         }
         localStorage.setItem(STORAGE_KEY_DISCORD_WEBHOOK, normalized);
       } else {
         localStorage.removeItem(STORAGE_KEY_DISCORD_WEBHOOK);
+      }
+      if (rawCoupon) {
+        const normalizedCoupon = normalizeDiscordWebhookUrl(rawCoupon);
+        if (!normalizedCoupon) {
+          showToast('正しい「クーポンサーバー用」Discord Webhook URL を入力してください');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY_COUPON_DISCORD_WEBHOOK, normalizedCoupon);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_COUPON_DISCORD_WEBHOOK);
       }
       localStorage.setItem(STORAGE_KEY_DISCORD_AUTOSEND, autoSend ? '1' : '0');
       updateDiscordBadge();
@@ -1642,19 +1694,21 @@
 
     document.getElementById('clear-discord-webhook-btn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY_DISCORD_WEBHOOK);
+      localStorage.removeItem(STORAGE_KEY_COUPON_DISCORD_WEBHOOK);
       document.getElementById('discord-webhook-input').value = '';
+      document.getElementById('discord-coupon-webhook-input').value = '';
       updateDiscordBadge();
       showToast('Discord Webhook 設定をクリアしました');
     });
 
-    document.getElementById('test-discord-webhook-btn').addEventListener('click', async () => {
-      const raw = document.getElementById('discord-webhook-input').value.trim();
+    async function testDiscordWebhookTarget(inputId, btnId, username, msgText) {
+      const raw = document.getElementById(inputId).value.trim();
       const url = normalizeDiscordWebhookUrl(raw);
       if (!url) {
         showToast('有効な Discord Webhook URL を入力してください');
         return;
       }
-      const btn = document.getElementById('test-discord-webhook-btn');
+      const btn = document.getElementById(btnId);
       const orig = btn.textContent;
       btn.disabled = true;
       btn.textContent = '送信中...';
@@ -1662,10 +1716,7 @@
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: 'KITAGAWA-SUNAME // PASS LEDGER',
-            content: '✅ 回数券管理台帳からの Discord Webhook テスト送信に成功しました。',
-          }),
+          body: JSON.stringify({ username, content: msgText }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         showToast('Discord へのテスト送信に成功しました！');
@@ -1675,6 +1726,24 @@
         btn.disabled = false;
         btn.textContent = orig;
       }
+    }
+
+    document.getElementById('test-discord-webhook-btn').addEventListener('click', () => {
+      testDiscordWebhookTarget(
+        'discord-webhook-input',
+        'test-discord-webhook-btn',
+        'KITAGAWA-SUNAME // PASS LEDGER',
+        '✅ 回数券用 Discord Webhook のテスト送信に成功しました。'
+      );
+    });
+
+    document.getElementById('test-coupon-discord-webhook-btn').addEventListener('click', () => {
+      testDiscordWebhookTarget(
+        'discord-coupon-webhook-input',
+        'test-coupon-discord-webhook-btn',
+        'KITAGAWA-SUNAME // COUPON LEDGER',
+        '✅ クーポンサーバー用 Discord Webhook のテスト送信に成功しました。'
+      );
     });
 
     document.getElementById('download-pass-jpeg-btn').addEventListener('click', async () => {
@@ -2354,8 +2423,8 @@
       ctx.fillText(periodBadge, W - 54 - rw, 71);
 
       ctx.fillStyle = '#CCFF00';
-      ctx.font = '800 72px "Syne", "JetBrains Mono", sans-serif';
-      ctx.fillText(formatCouponDiscountLabel(coupon), 56, 200);
+      ctx.font = '800 74px "JetBrains Mono", monospace';
+      ctx.fillText(formatCouponDiscountLabel(coupon), 56, 200, W - 112);
 
       ctx.fillStyle = '#F5F5F3';
       ctx.font = '700 32px "Noto Sans JP", sans-serif';
@@ -2462,10 +2531,18 @@ Webサイトの「03 / 自動見積もり・ご依頼」内にあるクーポン
       selectedCouponCode = code;
       renderCouponModalContent(coupon);
       document.getElementById('coupon-modal').classList.remove('hidden');
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (selectedCouponCode === code) {
+            const latest = couponsCache.find((c) => c.code === code);
+            if (latest) renderCouponPassCanvas(latest);
+          }
+        });
+      }
     }
 
     async function sendCouponPassToDiscord(coupon, blob) {
-      const webhookUrl = getStoredDiscordWebhookUrl();
+      const webhookUrl = getStoredCouponDiscordWebhookUrl();
       if (!webhookUrl) return { ok: false, reason: 'unconfigured' };
       const fileName = `${coupon.code}_COUPON.jpg`;
       const payload = {
@@ -2724,10 +2801,13 @@ Webサイトの「03 / 自動見積もり・ご依頼」内にあるクーポン
         a.download = `${coupon.code}_COUPON.jpg`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        if (isDiscordAutoSendEnabled() && getStoredDiscordWebhookUrl()) {
+        const couponWebhookUrl = getStoredCouponDiscordWebhookUrl();
+        if (isDiscordAutoSendEnabled() && couponWebhookUrl) {
           btn.textContent = 'Discord送信中...';
           await sendCouponPassToDiscord(coupon, blob);
-          showToast('クーポンJPEGを保存し、Discordにも送信しました！');
+          showToast('クーポンJPEGを保存し、クーポンサーバーへも送信しました！');
+        } else if (!couponWebhookUrl) {
+          showToast('クーポンJPEGを保存しました（Discord連携でクーポンサーバーを設定できます）');
         } else {
           showToast('クーポンJPEG画像を保存しました！');
         }
@@ -2741,8 +2821,8 @@ Webサイトの「03 / 自動見積もり・ご依頼」内にあるクーポン
       const coupon = couponsCache.find((c) => c.code === selectedCouponCode);
       const canvas = document.getElementById('coupon-canvas');
       if (!coupon || !canvas) return;
-      if (!getStoredDiscordWebhookUrl()) {
-        showToast('先に Discord Webhook URL を設定してください');
+      if (!getStoredCouponDiscordWebhookUrl()) {
+        showToast('先に「クーポンサーバー用」Discord Webhook URL を設定してください');
         openDiscordSettingsModal();
         return;
       }
