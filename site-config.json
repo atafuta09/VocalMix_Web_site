@@ -254,6 +254,8 @@
   ],
   "paymentNote": "お支払いタイミング：データ内容を確認し正式なお見積もりをご案内した後、先払い（ご入金確認後に作業開始）となります。",
   "customBlocks": [],
-  "textOverrides": {},
+  "textOverrides": {
+    "estimate-options-container::div:3": "基本プラン"
+  },
   "layout": {}
 }
