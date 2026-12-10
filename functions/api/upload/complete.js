@@ -13,6 +13,7 @@ import {
 } from '../../_lib/r2-presign.js';
 
 const DOWNLOAD_EXPIRES_SECONDS = 7 * 24 * 60 * 60; // 7 days
+const TICKET_ID_REGEX = /^KS-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
 
 function formatSize(bytes) {
   const num = Number(bytes) || 0;
@@ -108,9 +109,14 @@ export async function onRequestPost(context) {
   const body = parsed.data;
 
   const orderId = sanitizeOrderId(body?.orderId);
+  const orderMode = String(body?.orderMode || 'normal').trim();
+  const ticketId = String(body?.ticketId || '').trim().toUpperCase();
   const name = String(body?.name || '').trim();
   const contact = String(body?.contact || '').trim();
-  const song = String(body?.song || '').trim();
+  const rawSong = String(body?.song || '').trim();
+  const isTicketPurchase = orderMode === 'ticket_purchase';
+  const isTicketUse = orderMode === 'ticket_use';
+  const song = rawSong || (isTicketPurchase ? '（回数券購入のみ・楽曲未定）' : '');
   const bpm = String(body?.bpm || '未記入').trim();
   const deadline = String(body?.deadline || '（ご相談希望）').trim();
   const plan = String(body?.plan || 'フルコーラス（¥10,000）').trim();
@@ -121,7 +127,15 @@ export async function onRequestPost(context) {
   const files = Array.isArray(body?.files) ? body.files : [];
   const zipFile = body?.zipFile && body.zipFile.key ? body.zipFile : null;
 
-  if (!name || !contact || !song || (files.length === 0 && !zipFile)) {
+  if (isTicketUse && !TICKET_ID_REGEX.test(ticketId)) {
+    return jsonResponse({ error: '有効な回数券チケットID（KS-YYMM-XXXX）を入力してください。' }, 400, request, env);
+  }
+
+  if (isTicketPurchase && files.length === 0 && !zipFile) {
+    if (!name || !contact) {
+      return jsonResponse({ error: 'Missing required ticket purchase fields.' }, 400, request, env);
+    }
+  } else if (!name || !contact || !song || (files.length === 0 && !zipFile)) {
     return jsonResponse({ error: 'Missing required order fields.' }, 400, request, env);
   }
 
@@ -138,7 +152,15 @@ export async function onRequestPost(context) {
 
   let fileFields = [];
 
-  if (zipFile) {
+  if (isTicketPurchase && files.length === 0 && !zipFile) {
+    fileFields = [
+      {
+        name: '添付音源',
+        value: 'なし（回数券のみご購入）',
+        inline: false,
+      },
+    ];
+  } else if (zipFile) {
     const zipKey = String(zipFile.key);
     if (!isValidOrderObjectKey(zipKey, orderId) || !allowedKeys.has(zipKey)) {
       return jsonResponse({ error: 'Unauthorized or invalid object key.' }, 403, request, env);
@@ -223,13 +245,22 @@ export async function onRequestPost(context) {
     ];
   }
 
+  const embedTitle = isTicketPurchase
+    ? `🎟️ 回数券ご購入お申し込み [${orderId}]`
+    : (isTicketUse ? `🎟️ 回数券ご利用MIXご依頼 [${orderId}]` : `🎙️ 新規MIXご依頼受付 [${orderId}]`);
+
+  const extraTicketFields = isTicketUse
+    ? [{ name: '🎟️ 利用チケットID', value: `${ticketId}（回数券 1回分消化）`, inline: false }]
+    : [];
+
   const embed = {
-    title: `🎙️ 新規MIXご依頼受付 [${orderId}]`,
+    title: embedTitle,
     color: 0xccff00,
     fields: [
       { name: 'お名前 / 活動名', value: name.slice(0, 256), inline: true },
       { name: 'ご連絡先', value: contact.slice(0, 256), inline: true },
       { name: '概算お見積もり', value: `¥${totalPrice.toLocaleString()} (税込)`, inline: true },
+      ...extraTicketFields,
       { name: '楽曲名・本家様URL', value: song.slice(0, 1000), inline: false },
       { name: '楽曲のBPM', value: bpm.slice(0, 128), inline: true },
       { name: 'ご希望の納期', value: deadline.slice(0, 256), inline: true },

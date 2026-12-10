@@ -346,7 +346,7 @@
         class="grid grid-cols-2 md:grid-cols-4 border-b border-ink font-mono text-[9px] sm:text-[11px] uppercase tracking-normal sm:tracking-wider bg-pure">
         <div class="px-2.5 py-2 sm:px-6 sm:py-3.5 border-r border-b md:border-b-0 border-ink flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <span class="text-sub shrink-0">ARCHIVE</span>
-          <span id="top-issue-label" class="font-bold truncate">ISSUE 2026</span>
+          <span id="top-issue-label" data-text-bind="brand.issueLabel" class="font-bold truncate">ISSUE 2026</span>
         </div>
         <div class="px-2.5 py-2 sm:px-6 sm:py-3.5 md:border-r border-b md:border-b-0 border-ink flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <span class="text-sub shrink-0">BASE PLAN</span>
@@ -354,7 +354,7 @@
         </div>
         <div class="px-2.5 py-2 sm:px-6 sm:py-3.5 border-r border-ink flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <span class="text-sub shrink-0">FORMAT</span>
-          <span id="top-format-spec" class="font-bold truncate">48kHz / 24bit WAV</span>
+          <span id="top-format-spec" data-text-bind="brand.formatSpec" class="font-bold truncate">48kHz / 24bit WAV</span>
         </div>
         <div class="px-2.5 py-2 sm:px-6 sm:py-3.5 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <span class="text-sub shrink-0">STATUS</span>
@@ -369,11 +369,11 @@
       <section id="hero-section" data-edit-id="hero-section" class="px-5 sm:px-12 lg:px-16 py-12 sm:py-20 lg:py-24 border-b border-ink bg-pure overflow-hidden">
         <div class="max-w-5xl">
           <div id="hero-badges" data-edit-id="hero-badges" class="inline-flex flex-wrap items-center gap-2 sm:gap-2.5 mb-6 sm:mb-8">
-            <span id="hero-badge-primary"
+            <span id="hero-badge-primary" data-text-bind="hero.badgePrimary"
               class="px-2.5 sm:px-3 py-1 bg-ink text-lime font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase rounded-sm">
               01 / EDITORIAL SOUND LOOKBOOK
             </span>
-            <span id="hero-badge-secondary"
+            <span id="hero-badge-secondary" data-text-bind="hero.badgeSecondary"
               class="px-2.5 sm:px-3 py-1 border border-ink bg-paper text-ink font-mono text-[10px] sm:text-xs font-bold tracking-wider uppercase rounded-sm">
               COMMERCIAL QUALITY MIXING
             </span>
@@ -389,11 +389,11 @@
               <span id="hero-shadow-4" class="inline-block mt-1">SOUND DESIGN</span>
             </span>
             <span id="hero-typewriter" class="block absolute inset-0" aria-hidden="true">
-              <span id="tw-seg-0"></span><br />
-              <span id="tw-seg-1"></span><span id="tw-seg-2" class="text-sub"></span><br />
-              <span id="tw-seg-3"
+              <span id="tw-seg-0" data-text-bind="hero.line1"></span><br />
+              <span id="tw-seg-1" data-text-bind="hero.line2"></span><span id="tw-seg-2" class="text-sub"></span><br />
+              <span id="tw-seg-3" data-text-bind="hero.line3Highlight"
                 class="hidden inline-block max-w-full whitespace-nowrap bg-lime px-1.5 sm:px-2.5 py-0.5 mt-1 border border-ink"></span>
-              <span id="tw-seg-4" class="hidden inline-block mt-1"></span><span id="hero-typewriter-cursor"
+              <span id="tw-seg-4" data-text-bind="hero.line4" class="hidden inline-block mt-1"></span><span id="hero-typewriter-cursor"
                 class="hero-type-cursor"></span>
             </span>
           </h1>
@@ -407,19 +407,19 @@
               <span class="text-sub font-normal mx-1">/</span>
               <span class="inline-block">ショート尺 ¥4,000</span>
             </span>
-            <span id="hero-sub-note" class="block text-sm sm:text-base text-sub mt-1.5 [font-feature-settings:'palt']">（ハモリ生成・補正込み）</span>
+            <span id="hero-sub-note" data-text-bind="hero.subNote" class="block text-sm sm:text-base text-sub mt-1.5 [font-feature-settings:'palt']">（ハモリ生成・補正込み）</span>
           </p>
 
           <!-- Primary CTA Buttons -->
           <div id="hero-cta" data-edit-id="hero-cta" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             <button type="button" onclick="navigateTo('estimate')"
               class="px-8 py-5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
-              <span id="hero-cta-primary-text">03 / 自動見積もり・依頼する</span>
+              <span id="hero-cta-primary-text" data-text-bind="hero.ctaPrimary">03 / 自動見積もり・依頼する</span>
               <span>→</span>
             </button>
             <button type="button" onclick="navigateTo('pricing')"
               class="px-8 py-5 bg-paper text-ink hover:bg-ink hover:text-paper border border-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider rounded-sm flex items-center justify-between gap-8 transition-colors">
-              <span id="hero-cta-secondary-text">02 / 料金表・ご依頼ガイド</span>
+              <span id="hero-cta-secondary-text" data-text-bind="hero.ctaSecondary">02 / 料金表・ご依頼ガイド</span>
               <span>↗</span>
             </button>
           </div>
@@ -714,6 +714,113 @@
         </div>
       </section>
 
+      <!-- SECTION A-2: ショート動画MIX＆回数券プラン -->
+      <section class="px-6 sm:px-12 lg:px-16 py-14 sm:py-16 border-b border-ink bg-pure">
+        <div class="max-w-5xl mx-auto">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b-2 border-ink">
+            <div>
+              <span
+                class="inline-block px-2.5 py-1 bg-lime text-ink border border-ink font-mono text-xs font-bold uppercase rounded-sm mb-3">
+                SECTION A-2 // SHORT MIX PASS
+              </span>
+              <h2 class="font-jp font-black text-xl sm:text-3xl">
+                ショート動画MIX＆回数券プラン
+              </h2>
+              <p class="font-jp text-sm text-sub mt-1">
+                YouTube Shorts・TikTok 等のショート尺の歌ってみた投稿をお得に継続できる専用回数券です。
+              </p>
+            </div>
+            <button type="button" onclick="selectTicketPlanAndGo('ticket_use')"
+              class="px-4 py-2.5 bg-paper hover:bg-lime text-ink border border-ink font-mono text-xs font-bold uppercase rounded-sm shrink-0 transition-colors">
+              すでに回数券をお持ちの方（利用依頼へ）→
+            </button>
+          </div>
+
+          <!-- 3 Short Mix / Ticket Cards -->
+          <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-6 bg-paper border border-ink rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between min-h-[24px] mb-2">
+                  <span class="font-mono text-xs font-bold text-sub">SINGLE // 1本</span>
+                </div>
+                <h3 class="font-jp font-black text-lg mb-1.5">ショート単発 MIX</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  ショート尺の1曲単発依頼。まずはお試しで1本ご依頼したい方向け。
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-ink">
+                <div class="font-mono font-extrabold text-2xl mb-3">
+                  ¥4,000 <span class="text-xs font-normal text-sub">(税込)</span>
+                </div>
+                <button type="button" onclick="selectTicketPlanAndGo('short')"
+                  class="w-full py-2 px-3 bg-pure hover:bg-ink hover:text-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                  単発で見積もりへ →
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 bg-paper border border-ink rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between min-h-[24px] mb-2">
+                  <span class="font-mono text-xs font-bold text-sub">PASS 05 // 5回券</span>
+                  <span class="font-mono text-[10px] font-bold bg-ink text-lime px-2 py-0.5 rounded-sm">10% OFF</span>
+                </div>
+                <h3 class="font-jp font-black text-lg mb-1.5">ショート 5回券</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  1本あたり <strong>¥3,600</strong>（合計 ¥2,000 お得）／有効期限 6ヶ月間
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-ink">
+                <div class="font-mono font-extrabold text-2xl mb-3">
+                  ¥18,000 <span class="text-xs font-normal text-sub">(税込)</span>
+                </div>
+                <button type="button" onclick="selectTicketPlanAndGo('ticket_short_5')"
+                  class="w-full py-2 px-3 bg-pure hover:bg-ink hover:text-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                  5回券を購入する →
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 bg-paper border border-ink shadow-[4px_4px_0px_#0E0E0E] rounded-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between min-h-[24px] mb-2">
+                  <span class="font-mono text-xs font-bold text-sub">PASS 10 // 10回券</span>
+                  <span class="font-mono text-[10px] font-bold bg-lime border border-ink px-2 py-0.5 rounded-sm">BEST VALUE / 20% OFF</span>
+                </div>
+                <h3 class="font-jp font-black text-lg mb-1.5">ショート 10回券</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  1本あたり <strong>¥3,200</strong>（合計 ¥8,000 お得・実質2回分無料）／有効期限 6ヶ月間
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-ink">
+                <div class="font-mono font-extrabold text-2xl mb-3">
+                  ¥32,000 <span class="text-xs font-normal text-sub">(税込)</span>
+                </div>
+                <button type="button" onclick="selectTicketPlanAndGo('ticket_short_10')"
+                  class="w-full py-2 px-3 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                  10回券を購入する →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 回数券のご利用ルール -->
+          <div class="mt-8 p-6 bg-paper border border-ink rounded-sm">
+            <div class="font-mono text-xs font-bold uppercase tracking-wider text-ink mb-3">
+              PASS RULES // 回数券のご利用ルール（注意事項）
+            </div>
+            <ul class="space-y-1.5 font-jp text-xs sm:text-sm text-sub leading-relaxed list-disc list-inside">
+              <li><strong class="text-ink">対象：</strong>ショート尺・ソロ歌唱の基本MIX（キー変更無料・修正1回まで無料込み）</li>
+              <li><strong class="text-ink">有効期限：</strong>5回券・10回券ともに発行日（ご入金確認日）より6ヶ月間</li>
+              <li><strong class="text-ink">オプション対応：</strong>コラボ（+¥8,000）・パラデータ納品（+¥3,000）・特急納品は1本ごとに差額精算で対応可能</li>
+              <li><strong class="text-ink">同時消化上限：</strong>スケジュール確保のため、同時依頼は週2本まで</li>
+              <li><strong class="text-ink">消化タイミング：</strong>データ受領・作業着手時点で1回分消化</li>
+              <li><strong class="text-ink">禁止事項：</strong>ご本人様のみ利用可能（譲渡・転売不可）。購入後の返金・払い戻し不可</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <!-- SECTION B: オプション料金 -->
       <section class="px-6 sm:px-12 lg:px-16 py-14 sm:py-16 border-b border-ink bg-pure">
         <div class="max-w-5xl mx-auto">
@@ -865,12 +972,49 @@
             </div>
           </div>
 
+          <!-- 2.5. Payment Methods -->
+          <div>
+            <span
+              class="inline-block px-2.5 py-1 bg-ink text-paper font-mono text-xs font-bold uppercase rounded-sm mb-3">
+              SECTION C-3 // PAYMENT METHODS
+            </span>
+            <h2 class="font-jp font-black text-xl sm:text-3xl mb-6">お支払い方法</h2>
+
+            <div id="pricing-payment-grid" data-edit-id="pricing-payment-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-6 bg-pure border border-ink rounded-sm">
+                <div class="flex items-center justify-between gap-2 min-h-[24px] mb-2">
+                  <span class="font-mono text-xs font-bold text-sub">METHOD 01 // CREDIT CARD</span>
+                  <span class="font-mono text-[10px] font-bold bg-lime border border-ink px-2 py-0.5 rounded-sm shrink-0 whitespace-nowrap">オンライン決済</span>
+                </div>
+                <h3 class="font-jp font-black text-lg mb-1.5">クレジットカード決済</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  データ確認後にお送りする決済リンクより、主要クレジットカードでお支払いいただけます。
+                </p>
+              </div>
+
+              <div class="p-6 bg-pure border border-ink rounded-sm">
+                <div class="flex items-center justify-between gap-2 min-h-[24px] mb-2">
+                  <span class="font-mono text-xs font-bold text-sub">METHOD 02 // PAYPAL</span>
+                  <span class="font-mono text-[10px] font-bold bg-lime border border-ink px-2 py-0.5 rounded-sm shrink-0 whitespace-nowrap">アカウント決済</span>
+                </div>
+                <h3 class="font-jp font-black text-lg mb-1.5">PayPal 決済</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed">
+                  PayPal アカウント（残高・登録カード・銀行口座）からのオンライン決済に対応しています。
+                </p>
+              </div>
+            </div>
+
+            <div id="pricing-payment-note" data-text-bind="paymentNote" class="mt-4 px-5 py-3.5 bg-pure border border-ink rounded-sm font-jp text-xs sm:text-sm text-sub">
+              お支払いタイミング：データ内容を確認し正式なお見積もりをご案内した後、先払い（ご入金確認後に作業開始）となります。
+            </div>
+          </div>
+
           <!-- 3. Terms & Notes -->
           <div id="pricing-terms-box" data-edit-id="pricing-terms-box" class="p-6 sm:p-8 bg-pure border border-ink rounded-sm">
             <h3 class="font-jp font-black text-lg mb-4">注意事項・クレジット表記</h3>
             <ul id="pricing-terms-list" class="space-y-2.5 font-jp text-sm text-sub leading-relaxed list-disc list-inside">
               <li>動画投稿時は、概要欄等にミックス担当（<strong>北川スナメ（KITAGAWA-SUNAME）</strong>）としてのクレジット表記をお願いいたします。(英語表記、日本語表記どちらでも大丈夫です。)</li>
-              <li>制作した音源はポートフォリオとしてSNSやWebサイト等で紹介させていただく場合がございます（掲載不可の場合は事前にお知らせください。）</li>
+              <li>制作した音源はポートフォリオとしてSNSやWebサイト等で紹介させていただく場合がございます。（掲載不可の場合は事前にお知らせください。）</li>
               <li>ご入金・作業開始後のキャンセルおよび返金は原則としてお受けできかねます。</li>
             </ul>
           </div>
@@ -1093,6 +1237,45 @@
                     ショート尺 <span class="block mt-0.5">(¥4,000)</span>
                   </button>
                 </div>
+
+                <!-- Short Mix Pass Quick Menu -->
+                <div class="mt-3 pt-3 border-t border-ink/20">
+                  <div class="font-mono text-[10px] font-bold text-sub uppercase mb-2">
+                    SHORT MIX PASS // 回数券メニュー
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs">
+                    <button type="button" onclick="setEstPlan('ticket_short_5')" data-est-plan="ticket_short_5"
+                      class="est-ticket-plan-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                      5回券を購入 <span class="block mt-0.5">(¥18,000 / 10%OFF)</span>
+                    </button>
+                    <button type="button" onclick="setEstPlan('ticket_short_10')" data-est-plan="ticket_short_10"
+                      class="est-ticket-plan-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                      10回券を購入 <span class="block mt-0.5">(¥32,000 / 20%OFF)</span>
+                    </button>
+                    <button type="button" onclick="setEstPlan('ticket_use')" data-est-plan="ticket_use"
+                      class="est-ticket-plan-btn py-2.5 px-2 border border-ink bg-paper text-ink hover:bg-silver rounded-sm">
+                      回数券を利用 <span class="block mt-0.5">(基本 ¥0 / 1回消化)</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Ticket ID Input (Shown when ticket_use is selected) -->
+                <div id="est-ticket-id-box" class="hidden mt-3 p-3.5 bg-paper border border-ink rounded-sm">
+                  <label for="est-ticket-id" class="block font-jp font-bold text-xs mb-1.5">
+                    利用チケットID（半角英数字） <span class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
+                  </label>
+                  <input type="text" id="est-ticket-id" maxlength="12" oninput="onTicketIdInput(this)"
+                    placeholder="KS-2612-XXXX"
+                    class="w-full px-3 py-2 bg-pure border border-ink rounded-sm font-mono font-bold text-sm uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-ink" />
+                  <div id="est-ticket-id-status" class="font-mono text-[11px] text-sub mt-1.5">
+                    例：KS-2612-A7K2（発行時のチケットIDをご入力ください）
+                  </div>
+                </div>
+
+                <!-- Ticket Purchase Notice (Shown when ticket_short_5 / ticket_short_10 is selected) -->
+                <div id="est-ticket-purchase-notice" class="hidden mt-3 p-3.5 bg-lime/25 border border-ink rounded-sm font-jp text-xs text-ink leading-relaxed">
+                  🎟️ <strong>回数券ご購入モード：</strong>購入時点で楽曲や音源データが未定の場合は、右フォームの「楽曲名」「音声データ添付」なしでそのままお申し込みいただけます。（オプション差額は1本ごとのご依頼時に精算となります）
+                </div>
               </div>
 
               <!-- Dynamic Options Container (Rendered from site-config.json) -->
@@ -1174,7 +1357,7 @@
               </div>
 
               <!-- Key Change (Free ¥0) -->
-              <div class="p-5 bg-pure border border-ink rounded-sm">
+              <div id="est-key-card" class="p-5 bg-pure border border-ink rounded-sm">
                 <div class="flex items-center justify-between mb-3">
                   <div>
                     <div class="font-bold text-base">キー変更の有無</div>
@@ -1252,7 +1435,7 @@
 
               <div class="sm:col-span-2">
                 <label for="req-song" class="block font-bold text-xs mb-1.5">
-                  楽曲名・本家様URL <span
+                  楽曲名・本家様URL <span id="req-song-badge"
                     class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
                 </label>
                 <input type="text" id="req-song" oninput="syncTemplateOutput()"
@@ -1287,11 +1470,11 @@
             </div>
 
             <!-- DRAG & DROP AUDIO FILE DROPZONE -->
-            <div>
+            <div id="audio-upload-section">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <label for="audio-file-input" class="font-jp font-bold text-xs">
                   音声データ添付（WAV / MP3 / FLAC / ZIP・複数選択可）
-                  <span class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
+                  <span id="req-audio-badge" class="font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm">必須</span>
                 </label>
                 <span class="font-mono text-[11px] text-sub">48kHz / 24bit WAV 推奨・0秒頭出し</span>
               </div>
@@ -1494,10 +1677,10 @@
   <footer class="max-w-[1400px] w-full mx-auto border-x border-b border-ink bg-ink text-paper">
     <div class="px-6 sm:px-10 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div>
-        <div id="brand-footer-name" class="font-grotesk font-bold text-sm sm:text-base tracking-tight uppercase text-lime">
+        <div id="brand-footer-name" data-text-bind="brand.studioName" class="font-grotesk font-bold text-sm sm:text-base tracking-tight uppercase text-lime">
           KITAGAWA-SUNAME // VOCAL MIX ARCHIVE
         </div>
-        <p id="brand-copyright" class="font-mono text-[11px] text-paper/60 mt-1">
+        <p id="brand-copyright" data-text-bind="brand.copyright" class="font-mono text-[11px] text-paper/60 mt-1">
           © 2026 KITAGAWA-SUNAME SOUND ENGINEERING. ALL RIGHTS RESERVED.
         </p>
       </div>
@@ -1520,6 +1703,12 @@
           class="px-3 py-1.5 bg-lime text-ink hover:bg-pure rounded-sm transition-colors">
           03 / ESTIMATE &amp; CONTACT
         </button>
+        <a id="footer-x-link" href="https://x.com/kitagawasuname" target="_blank" rel="noopener noreferrer"
+          class="px-3 py-1.5 border border-paper/40 bg-paper/10 text-paper hover:bg-lime hover:text-ink hover:border-lime rounded-sm transition-colors inline-flex items-center gap-1.5">
+          <span>𝕏</span>
+          <span id="footer-x-handle">@kitagawasuname</span>
+          <span>↗</span>
+        </a>
       </div>
     </div>
   </footer>
@@ -2237,20 +2426,66 @@
         '制作した音源はポートフォリオとしてSNSやWebサイト等で紹介させていただく場合がございます（掲載不可の場合は事前にお知らせください。）',
         'ご入金・作業開始後のキャンセルおよび返金は原則としてお受けできかねます。'
       ],
+      paymentMethods: [
+        {
+          code: 'METHOD 01 // CREDIT CARD',
+          badge: 'オンライン決済',
+          title: 'クレジットカード決済',
+          description: 'データ確認後にお送りする決済リンクより、主要クレジットカードでお支払いいただけます。'
+        },
+        {
+          code: 'METHOD 02 // PAYPAL',
+          badge: 'アカウント決済',
+          title: 'PayPal 決済',
+          description: 'PayPal アカウント（残高・登録カード・銀行口座）からのオンライン決済に対応しています。'
+        }
+      ],
+      paymentNote: 'お支払いタイミング：データ内容を確認し正式なお見積もりをご案内した後、先払い（ご入金確認後に作業開始）となります。',
       customBlocks: [],
+      textOverrides: {},
       layout: {}
     };
 
     let currentSiteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
 
+    const TICKET_ID_REGEX = /^KS-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
+    const SPECIAL_TICKET_PLANS = {
+      ticket_short_5: {
+        id: 'ticket_short_5',
+        name: 'ショート5回券を購入（10%OFF）',
+        shortName: 'ショート5回券',
+        price: 18000,
+        mode: 'ticket_purchase',
+      },
+      ticket_short_10: {
+        id: 'ticket_short_10',
+        name: 'ショート10回券を購入（20%OFF）',
+        shortName: 'ショート10回券',
+        price: 32000,
+        mode: 'ticket_purchase',
+      },
+      ticket_use: {
+        id: 'ticket_use',
+        name: '回数券を利用して依頼（ショート尺）',
+        shortName: '回数券利用（1回消化）',
+        price: 0,
+        mode: 'ticket_use',
+      },
+    };
+
     const estimateState = {
       planId: 'full',
+      ticketId: '',
       optionValues: {
         collab: 0,
         para: false,
         express: 'normal'
       }
     };
+
+    function getOrderMode() {
+      return SPECIAL_TICKET_PLANS[estimateState.planId]?.mode || 'normal';
+    }
 
     // Attached Audio Files State
     let attachedAudioFiles = [];
@@ -2818,9 +3053,24 @@
         showToast('現在新規のご依頼受付を休止しております');
         return;
       }
+      const summary = computeEstimateSummary();
+      const orderMode = summary.mode;
+      const ticketId = String(estimateState.ticketId || '').trim().toUpperCase();
+      const total = summary.total;
+      const optText = summary.optText;
+      const planText = summary.planText;
+
+      if (orderMode === 'ticket_use' && !TICKET_ID_REGEX.test(ticketId)) {
+        showToast('有効な回数券チケットID（KS-YYMM-XXXX）を入力してください');
+        const tidEl = document.getElementById('est-ticket-id');
+        if (tidEl) tidEl.focus();
+        return;
+      }
+
       const name = document.getElementById('req-name').value.trim();
       const contact = document.getElementById('req-contact').value.trim();
-      const song = document.getElementById('req-song').value.trim();
+      const rawSong = document.getElementById('req-song').value.trim();
+      const song = rawSong || (orderMode === 'ticket_purchase' ? '（回数券購入のみ・楽曲未定）' : '');
       const bpm = document.getElementById('req-bpm').value.trim() || '未記入（不明）';
       const deadline = document.getElementById('req-deadline').value.trim() || '（ご相談希望）';
       const notes = document.getElementById('req-notes').value.trim() || '特になし';
@@ -2835,12 +3085,12 @@
         document.getElementById('req-contact').focus();
         return;
       }
-      if (!song) {
+      if (orderMode !== 'ticket_purchase' && !rawSong) {
         showToast('楽曲名・本家様URLを入力してください');
         document.getElementById('req-song').focus();
         return;
       }
-      if (attachedAudioFiles.length === 0) {
+      if (orderMode !== 'ticket_purchase' && attachedAudioFiles.length === 0) {
         showToast('音声ファイル（WAV / MP3 / FLAC / ZIP）を1つ以上添付してください');
         return;
       }
@@ -2872,14 +3122,9 @@
 
       const keyMode = document.getElementById('est-key-mode').value;
       const keyVal = document.getElementById('est-key-val').value.trim();
-      const keyText = keyMode === 'あり'
-        ? `あり（${keyVal || '+● / -●'}）※無料対応`
-        : 'なし（原曲キー）';
-
-      const summary = computeEstimateSummary();
-      const total = summary.total;
-      const optText = summary.optText;
-      const planText = summary.planText;
+      const keyText = orderMode === 'ticket_purchase'
+        ? '購入後の個別ご依頼時に指定'
+        : (keyMode === 'あり' ? `あり（${keyVal || '+● / -●'}）※無料対応` : 'なし（原曲キー）');
 
       const orderId = `KS-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
 
@@ -2900,9 +3145,75 @@
         const apiBase = UPLOAD_API_BASE.replace(/\/$/, '');
         const isFileProtocol = window.location.protocol === 'file:';
         let finalOrderId = orderId;
+        const skipAudioUpload = orderMode === 'ticket_purchase' && attachedAudioFiles.length === 0;
 
         if (isFileProtocol) {
           await runDemoUploadSimulation(progressBar, progressPct, progressLabel, signal);
+        } else if (skipAudioUpload) {
+          progressLabel.textContent = 'PREPARING TICKET ORDER...';
+          progressBar.style.width = '30%';
+          progressPct.textContent = '30%';
+
+          const initRes = await fetch(`${apiBase}/api/upload/init`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({
+              orderId,
+              orderMode,
+              turnstileToken: activeTurnstileToken,
+              files: [],
+            }),
+          });
+
+          if (initRes.status === 404 || initRes.status === 405 || initRes.status === 501) {
+            showToast('API未接続環境のためデモモードで動作確認します');
+            await runDemoUploadSimulation(progressBar, progressPct, progressLabel, signal);
+          } else {
+            if (!initRes.ok) {
+              const errData = await initRes.json().catch(() => ({}));
+              throw new Error(errData.error || `Init HTTP ${initRes.status}`);
+            }
+            const initData = await initRes.json();
+            const resolvedOrderId = initData.orderId || orderId;
+            const uploadToken = initData.uploadToken || '';
+            finalOrderId = resolvedOrderId;
+
+            progressLabel.textContent = 'NOTIFYING DISCORD...';
+            progressBar.style.width = '85%';
+            progressPct.textContent = '85%';
+
+            const completeRes = await fetch(`${apiBase}/api/upload/complete`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal,
+              body: JSON.stringify({
+                orderId: resolvedOrderId,
+                uploadToken,
+                orderMode,
+                ticketId: '',
+                name,
+                contact,
+                song,
+                bpm,
+                deadline,
+                plan: planText,
+                keyText,
+                options: optText,
+                totalPrice: total,
+                notes,
+                files: [],
+              }),
+            });
+
+            if (!completeRes.ok) {
+              const errData = await completeRes.json().catch(() => ({}));
+              throw new Error(errData.error || `Complete HTTP ${completeRes.status}`);
+            }
+
+            progressBar.style.width = '100%';
+            progressPct.textContent = '100%';
+          }
         } else {
           const zipFileName = buildOrderZipFileName(name);
 
@@ -2930,6 +3241,7 @@
             signal,
             body: JSON.stringify({
               orderId,
+              orderMode,
               turnstileToken: activeTurnstileToken,
               files: [{ name: zipFileName, size: uploadBlob.size }],
             }),
@@ -2973,6 +3285,8 @@
               body: JSON.stringify({
                 orderId: resolvedOrderId,
                 uploadToken,
+                orderMode,
+                ticketId: orderMode === 'ticket_use' ? ticketId : '',
                 name,
                 contact,
                 song,
@@ -3005,6 +3319,8 @@
         // Show Receipt Screen
         showOrderReceipt({
           orderId: finalOrderId,
+          orderMode,
+          ticketId: orderMode === 'ticket_use' ? ticketId : '',
           name,
           contact,
           song,
@@ -3017,7 +3333,7 @@
           notes,
           files: attachedAudioFiles,
         });
-        showToast('ORDER & AUDIO FILES SUBMITTED!');
+        showToast(orderMode === 'ticket_purchase' ? 'TICKET ORDER SUBMITTED!' : 'ORDER & AUDIO FILES SUBMITTED!');
       } catch (err) {
         if (err && err.name === 'AbortError') {
           showToast('送信をキャンセルしました');
@@ -3045,14 +3361,19 @@
       document.getElementById('receipt-order-id').textContent = data.orderId;
       document.getElementById('receipt-total-price').textContent = `¥${data.total.toLocaleString()} (税込)`;
 
-      const fileNamesList = data.files
-        .map((f) => `${f.name} (${formatFileSizeMB(f.size)})`)
-        .join(' / ');
+      const fileNamesList = data.files.length > 0
+        ? data.files.map((f) => `${f.name} (${formatFileSizeMB(f.size)})`).join(' / ')
+        : 'なし（回数券購入）';
+
+      const ticketLineHtml = data.orderMode === 'ticket_use' && data.ticketId
+        ? `<div><span class="font-bold">利用チケットID：</span><span class="font-mono font-bold">${escapeHtml(data.ticketId)}（回数券利用：残数より1回消化）</span></div>`
+        : '';
 
       const detailsHtml = `
         <div><span class="font-bold">受付番号：</span><span class="font-mono">${escapeHtml(data.orderId)}</span></div>
         <div><span class="font-bold">お名前（活動名）：</span>${escapeHtml(data.name)}</div>
         <div><span class="font-bold">ご連絡先：</span>${escapeHtml(data.contact)}</div>
+        ${ticketLineHtml}
         <div><span class="font-bold">楽曲名・URL：</span>${escapeHtml(data.song)}</div>
         <div><span class="font-bold">楽曲のBPM：</span>${escapeHtml(data.bpm)}</div>
         <div><span class="font-bold">ご希望の納期：</span>${escapeHtml(data.deadline)}</div>
@@ -3065,10 +3386,14 @@
       `;
       document.getElementById('receipt-details-body').innerHTML = detailsHtml;
 
+      const ticketReceiptLine = data.orderMode === 'ticket_use' && data.ticketId
+        ? `\n■ 利用チケットID：${data.ticketId}（回数券利用：残数より1回消化）`
+        : '';
+
       lastReceiptText = `【歌ってみたMIX ご依頼受付控え】
 ■ 受付番号：${data.orderId}
 ■ お名前（活動名）：${data.name}
-■ ご連絡先：${data.contact}
+■ ご連絡先：${data.contact}${ticketReceiptLine}
 ■ 楽曲名・本家様URL：${data.song}
 ■ 楽曲のBPM：${data.bpm}
 ■ ご希望の納期：${data.deadline}
@@ -3232,6 +3557,8 @@
       if (!Array.isArray(cfg.exportRules)) cfg.exportRules = DEFAULT_SITE_CONFIG.exportRules;
       if (!Array.isArray(cfg.workflowSteps)) cfg.workflowSteps = DEFAULT_SITE_CONFIG.workflowSteps;
       if (!Array.isArray(cfg.terms)) cfg.terms = DEFAULT_SITE_CONFIG.terms;
+      if (!Array.isArray(cfg.paymentMethods)) cfg.paymentMethods = DEFAULT_SITE_CONFIG.paymentMethods;
+      if (typeof cfg.paymentNote !== 'string') cfg.paymentNote = DEFAULT_SITE_CONFIG.paymentNote;
       currentSiteConfig = cfg;
 
       applyThemeAndLayoutStyles(cfg);
@@ -3271,6 +3598,11 @@
         dmXLink.href = safeXUrl;
         dmXLink.textContent = `X DM (${b.xHandle || '@kitagawasuname'}) ↗`;
       }
+      const footerXLink = document.getElementById('footer-x-link');
+      if (footerXLink) {
+        footerXLink.href = safeXUrl;
+      }
+      setTxt('footer-x-handle', b.xHandle || '@kitagawasuname');
 
       const marqueeTrack = document.getElementById('top-marquee-track');
       if (marqueeTrack) {
@@ -3315,11 +3647,11 @@
       // Specs Grid (01 / TOP)
       const specsGrid = document.getElementById('top-specs-grid');
       if (specsGrid) {
-        specsGrid.innerHTML = cfg.specs.map((spec) => `
+        specsGrid.innerHTML = cfg.specs.map((spec, idx) => `
           <div class="border-t-2 border-ink pt-6">
-            <div class="font-mono text-xs font-bold text-sub mb-3">${escapeHtml(spec.code)}</div>
-            <h3 class="font-jp font-black text-xl mb-3">${escapeHtml(spec.title)}</h3>
-            <p class="font-jp text-sm text-sub leading-relaxed">${escapeHtml(spec.description)}</p>
+            <div class="font-mono text-xs font-bold text-sub mb-3" data-text-bind="specs.${idx}.code">${escapeHtml(spec.code)}</div>
+            <h3 class="font-jp font-black text-xl mb-3" data-text-bind="specs.${idx}.title">${escapeHtml(spec.title)}</h3>
+            <p class="font-jp text-sm text-sub leading-relaxed" data-text-bind="specs.${idx}.description">${escapeHtml(spec.description)}</p>
           </div>
         `).join('');
       }
@@ -3335,17 +3667,17 @@
             ? 'p-6 bg-pure border border-ink shadow-[4px_4px_0px_#0E0E0E] rounded-sm flex flex-col justify-between'
             : 'p-6 bg-pure border border-ink rounded-sm flex flex-col justify-between';
           const badgeHtml = plan.badge
-            ? `<span class="font-mono text-[10px] font-bold bg-lime border border-ink px-2 py-0.5 rounded-sm">${escapeHtml(plan.badge)}</span>`
+            ? `<span class="font-mono text-[10px] font-bold bg-lime border border-ink px-2 py-0.5 rounded-sm" data-text-bind="plans.${idx}.badge">${escapeHtml(plan.badge)}</span>`
             : '';
           return `
             <div class="${cardClass}">
               <div>
                 <div class="flex items-center justify-between min-h-[24px] mb-2">
-                  <span class="font-mono text-xs font-bold text-sub">${escapeHtml(plan.code || `PLAN 0${idx + 1}`)}</span>
+                  <span class="font-mono text-xs font-bold text-sub" data-text-bind="plans.${idx}.code">${escapeHtml(plan.code || `PLAN 0${idx + 1}`)}</span>
                   ${badgeHtml}
                 </div>
-                <h3 class="font-jp font-black text-lg mb-1.5">${escapeHtml(plan.name)}</h3>
-                <p class="font-jp text-xs text-sub leading-relaxed">${escapeHtml(plan.description)}</p>
+                <h3 class="font-jp font-black text-lg mb-1.5" data-text-bind="plans.${idx}.name">${escapeHtml(plan.name)}</h3>
+                <p class="font-jp text-xs text-sub leading-relaxed" data-text-bind="plans.${idx}.description">${escapeHtml(plan.description)}</p>
               </div>
               <div class="mt-5 pt-3 border-t border-ink font-mono font-extrabold text-2xl">
                 ¥${(Number(plan.price) || 0).toLocaleString()} <span class="text-xs font-normal text-sub">(税込)</span>
@@ -3362,9 +3694,9 @@
           <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-center gap-3">
               <span class="font-mono text-xs font-bold bg-ink text-paper px-2 py-0.5 rounded-sm">${String(idx + 1).padStart(2, '0')}</span>
-              <span class="font-jp font-bold text-base">${escapeHtml(item.title)}</span>
+              <span class="font-jp font-bold text-base" data-text-bind="includedItems.${idx}.title">${escapeHtml(item.title)}</span>
             </div>
-            <span class="font-jp text-sm text-sub">${escapeHtml(item.description)}</span>
+            <span class="font-jp text-sm text-sub" data-text-bind="includedItems.${idx}.description">${escapeHtml(item.description)}</span>
           </div>
         `).join('');
       }
@@ -3373,32 +3705,35 @@
       const activeOptions = cfg.options.filter((o) => o && o.enabled !== false);
       const pricingOptionsGrid = document.getElementById('pricing-options-grid');
       if (pricingOptionsGrid) {
-        pricingOptionsGrid.innerHTML = activeOptions.map((opt, idx) => `
+        pricingOptionsGrid.innerHTML = cfg.options.map((opt, idx) => {
+          if (!opt || opt.enabled === false) return '';
+          return `
           <div class="border border-ink bg-paper p-7 rounded-sm flex flex-col justify-between">
             <div>
-              <div class="font-mono text-xs font-bold text-sub mb-2">${escapeHtml(opt.code || `OPTION ${String(idx + 1).padStart(2, '0')}`)}</div>
-              <h3 class="font-jp font-black text-lg mb-2">${escapeHtml(opt.name)}</h3>
-              <p class="font-jp text-sm text-sub leading-relaxed">${escapeHtml(opt.pricingDescription || opt.simulatorSubtitle || '')}</p>
+              <div class="font-mono text-xs font-bold text-sub mb-2" data-text-bind="options.${idx}.code">${escapeHtml(opt.code || `OPTION ${String(idx + 1).padStart(2, '0')}`)}</div>
+              <h3 class="font-jp font-black text-lg mb-2" data-text-bind="options.${idx}.name">${escapeHtml(opt.name)}</h3>
+              <p class="font-jp text-sm text-sub leading-relaxed" data-text-bind="options.${idx}.pricingDescription">${escapeHtml(opt.pricingDescription || opt.simulatorSubtitle || '')}</p>
             </div>
             <div class="mt-6 pt-4 border-t border-ink font-mono font-extrabold text-2xl">
               ${formatPricingOptionCost(opt)}
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       // 02 / PRICING: Export Rules
       const exportGrid = document.getElementById('pricing-export-grid');
       if (exportGrid) {
-        exportGrid.innerHTML = cfg.exportRules.map((rule) => {
+        exportGrid.innerHTML = cfg.exportRules.map((rule, idx) => {
           const wideClass = rule.wide ? ' sm:col-span-2' : '';
           const bgClass = rule.highlight ? ' bg-lime/20' : ' bg-pure';
           const codeColor = rule.highlight ? 'text-ink' : 'text-sub';
           return `
             <div class="p-5${bgClass} border border-ink rounded-sm${wideClass}">
-              <div class="font-mono text-xs font-bold ${codeColor}">${escapeHtml(rule.code)}</div>
-              <div class="font-jp font-bold text-base mt-1">${escapeHtml(rule.title)}</div>
-              <p class="font-jp text-xs text-sub mt-1.5">${escapeHtml(rule.description)}</p>
+              <div class="font-mono text-xs font-bold ${codeColor}" data-text-bind="exportRules.${idx}.code">${escapeHtml(rule.code)}</div>
+              <div class="font-jp font-bold text-base mt-1" data-text-bind="exportRules.${idx}.title">${escapeHtml(rule.title)}</div>
+              <p class="font-jp text-xs text-sub mt-1.5" data-text-bind="exportRules.${idx}.description">${escapeHtml(rule.description)}</p>
             </div>
           `;
         }).join('');
@@ -3407,29 +3742,60 @@
       // 02 / PRICING: Workflow Steps
       const stepsGrid = document.getElementById('pricing-steps-grid');
       if (stepsGrid) {
-        stepsGrid.innerHTML = cfg.workflowSteps.map((st) => {
+        stepsGrid.innerHTML = cfg.workflowSteps.map((st, idx) => {
           const badgeCls = st.style === 'lime'
             ? 'bg-lime text-ink'
             : (st.style === 'ink' ? 'bg-ink text-lime' : 'bg-paper text-ink');
           return `
             <div class="p-6 bg-pure border border-ink rounded-sm">
-              <div class="font-mono text-xs font-bold ${badgeCls} inline-block px-2 py-0.5 border border-ink mb-3">${escapeHtml(st.stepLabel)}</div>
-              <h3 class="font-jp font-bold text-base mb-2">${escapeHtml(st.title)}</h3>
-              <p class="font-jp text-xs text-sub leading-relaxed">${escapeHtml(st.description)}</p>
+              <div class="font-mono text-xs font-bold ${badgeCls} inline-block px-2 py-0.5 border border-ink mb-3" data-text-bind="workflowSteps.${idx}.stepLabel">${escapeHtml(st.stepLabel)}</div>
+              <h3 class="font-jp font-bold text-base mb-2" data-text-bind="workflowSteps.${idx}.title">${escapeHtml(st.title)}</h3>
+              <p class="font-jp text-xs text-sub leading-relaxed" data-text-bind="workflowSteps.${idx}.description">${escapeHtml(st.description)}</p>
             </div>
           `;
         }).join('');
       }
 
       // Terms (Sync both PRICING & ESTIMATE)
-      const termsHtml = cfg.terms.map((t) => `<li>${escapeHtml(t)}</li>`).join('');
+      const termsHtml = cfg.terms.map((t, idx) => `<li data-text-bind="terms.${idx}">${escapeHtml(t)}</li>`).join('');
       const pricingTermsList = document.getElementById('pricing-terms-list');
       if (pricingTermsList) pricingTermsList.innerHTML = termsHtml;
       const estimateTermsList = document.getElementById('estimate-terms-list');
       if (estimateTermsList) estimateTermsList.innerHTML = termsHtml;
 
+      // 02 / PRICING: Payment Methods
+      const paymentGrid = document.getElementById('pricing-payment-grid');
+      if (paymentGrid) {
+        paymentGrid.innerHTML = cfg.paymentMethods.map((pm, idx) => {
+          const badgeHtml = pm.badge
+            ? `<span class="font-mono text-[10px] font-bold bg-lime border border-ink px-2 py-0.5 rounded-sm shrink-0 whitespace-nowrap" data-text-bind="paymentMethods.${idx}.badge">${escapeHtml(pm.badge)}</span>`
+            : '';
+          return `
+            <div class="p-6 bg-pure border border-ink rounded-sm">
+              <div class="flex items-center justify-between gap-2 min-h-[24px] mb-2">
+                <span class="font-mono text-xs font-bold text-sub" data-text-bind="paymentMethods.${idx}.code">${escapeHtml(pm.code || `METHOD 0${idx + 1}`)}</span>
+                ${badgeHtml}
+              </div>
+              <h3 class="font-jp font-black text-lg mb-1.5" data-text-bind="paymentMethods.${idx}.title">${escapeHtml(pm.title)}</h3>
+              <p class="font-jp text-xs text-sub leading-relaxed" data-text-bind="paymentMethods.${idx}.description">${escapeHtml(pm.description)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+      const paymentNoteEl = document.getElementById('pricing-payment-note');
+      if (paymentNoteEl) {
+        const noteTxt = String(cfg.paymentNote || '').trim();
+        if (noteTxt) {
+          paymentNoteEl.textContent = noteTxt;
+          paymentNoteEl.classList.remove('hidden');
+        } else {
+          paymentNoteEl.textContent = '';
+          paymentNoteEl.classList.add('hidden');
+        }
+      }
+
       // 03 / ESTIMATE: Render Plan Buttons & Dynamic Options
-      if (!plans.some((p) => p.id === estimateState.planId)) {
+      if (!plans.some((p) => p.id === estimateState.planId) && !SPECIAL_TICKET_PLANS[estimateState.planId]) {
         estimateState.planId = plans[0].id;
       }
       renderEstPlanButtons(plans);
@@ -3439,6 +3805,60 @@
 
       // Custom HTML Slots per page
       renderCustomHtmlSlots(Array.isArray(cfg.customBlocks) ? cfg.customBlocks : []);
+
+      // Static text overrides
+      applyTextOverrides(cfg.textOverrides);
+    }
+
+    const EXCLUDED_STATIC_TEXT_IDS = new Set([
+      'top-status-text', 'top-base-plan-badge', 'mobile-base-plan-text',
+      'mobile-commission-status', 'mobile-active-indicator',
+      'est-total-amount', 'est-base-price', 'est-breakdown-text',
+      'receipt-order-id', 'receipt-total-price', 'receipt-details-body',
+      'toast-message', 'upload-summary-count', 'upload-summary-size',
+      'upload-progress-label', 'upload-progress-percent'
+    ]);
+
+    function isStaticTextEditableEl(el) {
+      if (!el || el.nodeType !== 1) return false;
+      if (el.closest('#editor-canvas-overlay, #est-dynamic-options, #est-plans-buttons, #receipt-details-body, #top-marquee-track, #hero-typewriter, [aria-hidden="true"]')) {
+        return false;
+      }
+      if (el.id && EXCLUDED_STATIC_TEXT_IDS.has(el.id)) return false;
+      if (el.id && el.id.startsWith('est-opt-price-')) return false;
+      if (el.children.length > 0) return false;
+      return Boolean((el.textContent || '').trim());
+    }
+
+    function getStaticTextKey(el) {
+      if (!el) return '';
+      if (el.id) return `id:${el.id}`;
+      const anchor = el.closest('[id]');
+      const anchorId = anchor ? anchor.id : 'body';
+      const root = anchor || document.body;
+      const tag = el.tagName.toLowerCase();
+      const list = Array.from(root.querySelectorAll(tag));
+      const idx = list.indexOf(el);
+      if (idx === -1) return '';
+      return `${anchorId}::${tag}:${idx}`;
+    }
+
+    function applyTextOverrides(overrides) {
+      const map = overrides && typeof overrides === 'object' ? overrides : {};
+      document.querySelectorAll('h1, h2, h3, h4, p, span, li, div').forEach((el) => {
+        if (el.dataset.textBind) return;
+        if (!isStaticTextEditableEl(el)) return;
+        const key = getStaticTextKey(el);
+        if (!key) return;
+        if (el.dataset.origText === undefined) {
+          el.dataset.origText = el.textContent;
+        }
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+          el.textContent = map[key];
+        } else if (el.dataset.origText !== undefined && el.textContent !== el.dataset.origText) {
+          el.textContent = el.dataset.origText;
+        }
+      });
     }
 
     function sanitizeCustomBlockHtml(raw) {
@@ -3484,24 +3904,107 @@
 
     function renderEstPlanButtons(plans) {
       const container = document.getElementById('est-plans-buttons');
-      if (!container) return;
-      container.innerHTML = plans.map((plan) => {
-        const isActive = plan.id === estimateState.planId;
-        const btnCls = isActive
-          ? 'bg-ink text-lime font-bold'
-          : 'bg-paper text-ink hover:bg-silver';
-        return `
-          <button type="button" data-est-plan="${escapeHtml(plan.id)}"
-            class="est-plan-btn py-2.5 px-2 border border-ink ${btnCls} rounded-sm">
-            ${escapeHtml(plan.shortName || plan.name)} <span class="block mt-0.5">(¥${(Number(plan.price) || 0).toLocaleString()})</span>
-          </button>
-        `;
-      }).join('');
-      container.querySelectorAll('.est-plan-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setEstPlan(btn.getAttribute('data-est-plan'));
+      if (container) {
+        container.innerHTML = plans.map((plan) => {
+          const isActive = plan.id === estimateState.planId;
+          const btnCls = isActive
+            ? 'bg-ink text-lime font-bold'
+            : 'bg-paper text-ink hover:bg-silver';
+          return `
+            <button type="button" data-est-plan="${escapeHtml(plan.id)}"
+              class="est-plan-btn py-2.5 px-2 border border-ink ${btnCls} rounded-sm">
+              ${escapeHtml(plan.shortName || plan.name)} <span class="block mt-0.5">(¥${(Number(plan.price) || 0).toLocaleString()})</span>
+            </button>
+          `;
+        }).join('');
+        container.querySelectorAll('.est-plan-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setEstPlan(btn.getAttribute('data-est-plan'));
+          });
         });
+      }
+      document.querySelectorAll('.est-ticket-plan-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-est-plan');
+        if (key === estimateState.planId) {
+          btn.classList.add('bg-ink', 'text-lime', 'font-bold');
+          btn.classList.remove('bg-paper', 'text-ink', 'hover:bg-silver');
+        } else {
+          btn.classList.remove('bg-ink', 'text-lime', 'font-bold');
+          btn.classList.add('bg-paper', 'text-ink', 'hover:bg-silver');
+        }
       });
+      updateTicketModeUi();
+    }
+
+    function updateTicketModeUi() {
+      const mode = getOrderMode();
+      const ticketBox = document.getElementById('est-ticket-id-box');
+      const purchaseNotice = document.getElementById('est-ticket-purchase-notice');
+      const dynOptionsEl = document.getElementById('est-dynamic-options');
+      const keyCardEl = document.getElementById('est-key-card');
+      const songBadgeEl = document.getElementById('req-song-badge');
+      const audioBadgeEl = document.getElementById('req-audio-badge');
+      const submitBtnEl = document.getElementById('submit-direct-order-btn');
+
+      if (ticketBox) ticketBox.classList.toggle('hidden', mode !== 'ticket_use');
+      if (purchaseNotice) purchaseNotice.classList.toggle('hidden', mode !== 'ticket_purchase');
+      if (dynOptionsEl) dynOptionsEl.classList.toggle('hidden', mode === 'ticket_purchase');
+      if (keyCardEl) keyCardEl.classList.toggle('hidden', mode === 'ticket_purchase');
+
+      const setOptionalBadge = (el, isOptional) => {
+        if (!el) return;
+        if (isOptional) {
+          el.textContent = '任意（購入時は不要）';
+          el.className = 'font-mono text-[10px] bg-silver text-ink border border-ink px-1.5 py-0.5 ml-1 rounded-sm';
+        } else {
+          el.textContent = '必須';
+          el.className = 'font-mono text-[10px] bg-ink text-lime px-1.5 py-0.5 ml-1 rounded-sm';
+        }
+      };
+      setOptionalBadge(songBadgeEl, mode === 'ticket_purchase');
+      setOptionalBadge(audioBadgeEl, mode === 'ticket_purchase');
+
+      if (submitBtnEl && commissionStatus !== 'closed') {
+        if (mode === 'ticket_purchase') {
+          submitBtnEl.innerHTML = '<span>回数券の購入を申し込む（SUBMIT TICKET ORDER）</span><span>→</span>';
+        } else if (mode === 'ticket_use') {
+          submitBtnEl.innerHTML = '<span>回数券を利用してご依頼を送信する（SUBMIT WITH PASS）</span><span>→</span>';
+        } else {
+          submitBtnEl.innerHTML = '<span>音源をアップロードしてご依頼を送信する（SUBMIT ORDER）</span><span>→</span>';
+        }
+      }
+    }
+
+    function selectTicketPlanAndGo(planId) {
+      navigateTo('estimate');
+      setEstPlan(planId);
+      if (planId === 'ticket_use') {
+        setTimeout(() => {
+          const el = document.getElementById('est-ticket-id');
+          if (el) el.focus();
+        }, 120);
+      }
+    }
+
+    function onTicketIdInput(inputEl) {
+      if (!inputEl) return;
+      const upper = inputEl.value.toUpperCase();
+      if (inputEl.value !== upper) inputEl.value = upper;
+      estimateState.ticketId = upper.trim();
+      const statusEl = document.getElementById('est-ticket-id-status');
+      if (statusEl) {
+        if (!estimateState.ticketId) {
+          statusEl.textContent = '例：KS-2612-A7K2（発行時のチケットIDをご入力ください）';
+          statusEl.className = 'font-mono text-[11px] text-sub mt-1.5';
+        } else if (TICKET_ID_REGEX.test(estimateState.ticketId)) {
+          statusEl.textContent = '✓ チケットID形式 OK';
+          statusEl.className = 'font-mono text-[11px] text-ink font-bold mt-1.5';
+        } else {
+          statusEl.textContent = '⚠ KS-YYMM-XXXX 形式（紛らわしい英数字 O/I/L/0/1 除く）で入力してください';
+          statusEl.className = 'font-mono text-[11px] text-red-600 font-bold mt-1.5';
+        }
+      }
+      syncTemplateOutput();
     }
 
     function renderEstDynamicOptions(activeOptions) {
@@ -3613,13 +4116,37 @@
     }
 
     function computeEstimateSummary() {
+      const specialPlan = SPECIAL_TICKET_PLANS[estimateState.planId];
+      if (specialPlan && specialPlan.mode === 'ticket_purchase') {
+        const optionCostsById = {};
+        (currentSiteConfig.options || []).forEach((o) => { if (o) optionCostsById[o.id] = 0; });
+        return {
+          mode: 'ticket_purchase',
+          total: specialPlan.price,
+          plan: specialPlan,
+          basePrice: specialPlan.price,
+          optionCostsById,
+          selectedOptions: [],
+          breakdownParts: [`${specialPlan.shortName} ¥${specialPlan.price.toLocaleString()}`],
+          optText: 'なし（回数券購入）',
+          planText: `${specialPlan.name}（¥${specialPlan.price.toLocaleString()}）`,
+        };
+      }
+
       const plans = currentSiteConfig.plans || [];
-      const plan = plans.find((p) => p.id === estimateState.planId) || plans[0] || { id: 'default', name: '基本プラン', shortName: '基本プラン', price: 0 };
+      const isTicketUse = Boolean(specialPlan && specialPlan.mode === 'ticket_use');
+      const plan = isTicketUse
+        ? specialPlan
+        : (plans.find((p) => p.id === estimateState.planId) || plans[0] || { id: 'default', name: '基本プラン', shortName: '基本プラン', price: 0 });
       const basePrice = Number(plan.price) || 0;
       let total = basePrice;
 
       const selectedOptions = [];
-      const breakdownParts = [`${plan.shortName || plan.name} ¥${basePrice.toLocaleString()}`];
+      const breakdownParts = [
+        isTicketUse
+          ? '基本料金 ¥0（回数券 1回分消化）'
+          : `${plan.shortName || plan.name} ¥${basePrice.toLocaleString()}`
+      ];
       const optionCostsById = {};
 
       (currentSiteConfig.options || [])
@@ -3663,8 +4190,20 @@
         });
 
       const optText = selectedOptions.length > 0 ? selectedOptions.join(' ／ ') : 'なし';
-      const planText = `${plan.name}（¥${basePrice.toLocaleString()}）`;
-      return { total, plan, basePrice, optionCostsById, selectedOptions, breakdownParts, optText, planText };
+      const planText = isTicketUse
+        ? `${plan.name}（基本料金 ¥0）`
+        : `${plan.name}（¥${basePrice.toLocaleString()}）`;
+      return {
+        mode: isTicketUse ? 'ticket_use' : 'normal',
+        total,
+        plan,
+        basePrice,
+        optionCostsById,
+        selectedOptions,
+        breakdownParts,
+        optText,
+        planText,
+      };
     }
 
     function toggleEstKeyInput() {
@@ -3687,7 +4226,11 @@
       const summary = computeEstimateSummary();
 
       const basePriceEl = document.getElementById('est-base-price');
-      if (basePriceEl) basePriceEl.textContent = `¥${summary.basePrice.toLocaleString()}`;
+      if (basePriceEl) {
+        basePriceEl.textContent = summary.mode === 'ticket_use'
+          ? '¥0（回数券 1回分消化）'
+          : `¥${summary.basePrice.toLocaleString()}`;
+      }
 
       Object.entries(summary.optionCostsById).forEach(([optId, cost]) => {
         const el = document.getElementById(`est-opt-price-${optId}`);
@@ -3720,22 +4263,34 @@
         : 'なし（原曲キー）';
 
       const summary = computeEstimateSummary();
+      const orderMode = summary.mode;
+      const ticketId = String(estimateState.ticketId || '').trim().toUpperCase() || '（未記入）';
       const total = summary.total;
       const optText = summary.optText;
       const planText = summary.planText;
 
-      const attachedInfo = attachedAudioFiles.length > 0
-        ? `${attachedAudioFiles.length}ファイル選択済（${attachedAudioFiles.map((f) => f.name).join(', ')}）`
-        : 'これから用意 / 事前相談';
+      const attachedInfo = orderMode === 'ticket_purchase'
+        ? '不要（回数券ご購入）'
+        : (attachedAudioFiles.length > 0
+          ? `${attachedAudioFiles.length}ファイル選択済（${attachedAudioFiles.map((f) => f.name).join(', ')}）`
+          : 'これから用意 / 事前相談');
+
+      const ticketTemplateLine = orderMode === 'ticket_use'
+        ? `\n■ 利用チケットID：${ticketId}\n■ 回数券利用：残数より1回消化`
+        : '';
+
+      const songDisplay = song === '（未記入）' && orderMode === 'ticket_purchase'
+        ? '（回数券購入のみ・楽曲未定）'
+        : song;
 
       const template = `【歌ってみたMIX ご依頼・事前相談】
 ■ お名前（活動名）：${name}
 ■ ご連絡先：${contact}
-■ 楽曲名・本家様URL：${song}
+■ 楽曲名・本家様URL：${songDisplay}
 ■ 楽曲のBPM：${bpm}
 ■ ご希望の納期：${deadline}
-■ ご希望のプラン：${planText}
-■ キー変更の有無：${keyText}
+■ ご希望のプラン：${planText}${ticketTemplateLine}
+■ キー変更の有無：${orderMode === 'ticket_purchase' ? '購入後の個別ご依頼時に指定' : keyText}
 ■ ご希望のオプション：${optText}
 ■ 概算お見積もり金額：¥${total.toLocaleString()}（税込）
 ■ 音源データ状況：${attachedInfo}
@@ -3766,12 +4321,15 @@ ${notes}`;
       if (!IS_EDITOR_MODE) return;
 
       const uiState = {
+        mode: 'select', // 'select' | 'text' | 'interact'
         selectMode: true,
         gridSize: 0,
         showColumns: false,
         snapToGrid: true,
         selectedId: null,
         hoveredId: null,
+        hoveredTextEl: null,
+        editingEl: null,
       };
 
       const overlayRoot = document.createElement('div');
@@ -3795,6 +4353,13 @@ ${notes}`;
       hoverLabel.style.cssText = 'position:absolute;top:-20px;left:-1px;background:#3B82F6;color:#fff;font-family:monospace;font-size:10px;font-weight:700;padding:1px 6px;border-radius:2px;white-space:nowrap;';
       hoverBox.appendChild(hoverLabel);
 
+      const textHoverBox = document.createElement('div');
+      textHoverBox.style.cssText = 'position:fixed;border:1.5px dashed #84cc16;background:rgba(204,255,0,0.14);pointer-events:none;display:none;z-index:9993;';
+      const textHoverLabel = document.createElement('div');
+      textHoverLabel.style.cssText = 'position:absolute;top:-20px;left:-1px;background:#0E0E0E;color:#CCFF00;font-family:sans-serif;font-size:10px;font-weight:700;padding:1px 6px;border-radius:2px;white-space:nowrap;';
+      textHoverLabel.textContent = '✎ クリックで文字編集';
+      textHoverBox.appendChild(textHoverLabel);
+
       const selectBox = document.createElement('div');
       selectBox.style.cssText = 'position:fixed;border:2px solid #2563EB;pointer-events:none;display:none;z-index:9992;box-shadow:0 0 0 1px rgba(255,255,255,0.8);';
 
@@ -3817,6 +4382,7 @@ ${notes}`;
       overlayRoot.appendChild(gridLayer);
       overlayRoot.appendChild(colsLayer);
       overlayRoot.appendChild(hoverBox);
+      overlayRoot.appendChild(textHoverBox);
       overlayRoot.appendChild(selectBox);
       document.body.appendChild(overlayRoot);
 
@@ -3832,8 +4398,128 @@ ${notes}`;
         colsLayer.style.display = uiState.showColumns ? 'grid' : 'none';
       }
 
+      function findEditableTextTarget(startNode) {
+        let el = startNode && startNode.nodeType === 3 ? startNode.parentElement : startNode;
+        if (!el || !el.closest) return null;
+        if (el.closest('#editor-canvas-overlay, header, #mobile-menu')) return null;
+        if (['INPUT', 'TEXTAREA', 'SELECT', 'OPTION'].includes(el.tagName)) return null;
+        const bound = el.closest('[data-text-bind]');
+        if (bound) return bound;
+        let cur = el;
+        for (let depth = 0; cur && depth < 4; depth++) {
+          if (isStaticTextEditableEl(cur)) return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      function startInlineTextEditing(el) {
+        if (!el || uiState.editingEl === el) return;
+        if (uiState.editingEl) uiState.editingEl.blur();
+
+        uiState.editingEl = el;
+        textHoverBox.style.display = 'none';
+        hoverBox.style.display = 'none';
+        selectBox.style.display = 'none';
+
+        const prevText = el.textContent;
+        const prevOutline = el.style.outline;
+        const prevBg = el.style.backgroundColor;
+        const prevCursor = el.style.cursor;
+        let isComposing = false;
+        let cancelled = false;
+
+        el.contentEditable = 'true';
+        el.style.outline = '2px solid #84cc16';
+        el.style.outlineOffset = '2px';
+        el.style.cursor = 'text';
+        el.focus();
+
+        const onCompStart = () => { isComposing = true; };
+        const onCompEnd = () => { isComposing = false; };
+        const onKeyDown = (ev) => {
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            cancelled = true;
+            el.textContent = prevText;
+            el.blur();
+          } else if (ev.key === 'Enter' && !isComposing && !ev.shiftKey) {
+            const tag = el.tagName.toLowerCase();
+            if (tag !== 'p' && tag !== 'li') {
+              ev.preventDefault();
+              el.blur();
+            }
+          }
+        };
+        const onBlur = () => {
+          el.removeEventListener('compositionstart', onCompStart);
+          el.removeEventListener('compositionend', onCompEnd);
+          el.removeEventListener('keydown', onKeyDown);
+          el.removeEventListener('blur', onBlur);
+          el.removeAttribute('contenteditable');
+          el.style.outline = prevOutline;
+          el.style.backgroundColor = prevBg;
+          el.style.cursor = prevCursor;
+          if (uiState.editingEl === el) uiState.editingEl = null;
+
+          if (!cancelled) {
+            const nextVal = el.textContent.trim();
+            if (nextVal !== prevText.trim()) {
+              if (el.dataset.textBind) {
+                window.parent.postMessage({
+                  type: 'INLINE_TEXT_COMMIT',
+                  bind: el.dataset.textBind,
+                  value: nextVal,
+                }, '*');
+              } else {
+                const key = getStaticTextKey(el);
+                if (key) {
+                  window.parent.postMessage({
+                    type: 'INLINE_STATIC_TEXT_COMMIT',
+                    key,
+                    value: nextVal,
+                  }, '*');
+                }
+              }
+            } else {
+              el.textContent = prevText;
+            }
+          }
+          requestAnimationFrame(syncOverlayPositions);
+        };
+
+        el.addEventListener('compositionstart', onCompStart);
+        el.addEventListener('compositionend', onCompEnd);
+        el.addEventListener('keydown', onKeyDown);
+        el.addEventListener('blur', onBlur);
+      }
+
       function syncOverlayPositions() {
-        if (!uiState.selectMode) {
+        if (uiState.editingEl) {
+          hoverBox.style.display = 'none';
+          textHoverBox.style.display = 'none';
+          selectBox.style.display = 'none';
+          return;
+        }
+        if (uiState.mode === 'text') {
+          hoverBox.style.display = 'none';
+          selectBox.style.display = 'none';
+          if (uiState.hoveredTextEl && uiState.hoveredTextEl.offsetParent !== null) {
+            const r = uiState.hoveredTextEl.getBoundingClientRect();
+            textHoverBox.style.display = 'block';
+            textHoverBox.style.left = `${r.left - 2}px`;
+            textHoverBox.style.top = `${r.top - 2}px`;
+            textHoverBox.style.width = `${r.width + 4}px`;
+            textHoverBox.style.height = `${r.height + 4}px`;
+            textHoverLabel.style.top = r.top < 26 ? '2px' : '-20px';
+          } else {
+            textHoverBox.style.display = 'none';
+          }
+          return;
+        }
+
+        textHoverBox.style.display = 'none';
+        if (uiState.mode !== 'select') {
           hoverBox.style.display = 'none';
           selectBox.style.display = 'none';
           return;
@@ -3877,7 +4563,16 @@ ${notes}`;
       window.addEventListener('resize', syncOverlayPositions, { passive: true });
 
       document.addEventListener('mousemove', (e) => {
-        if (!uiState.selectMode) return;
+        if (uiState.editingEl) return;
+        if (uiState.mode === 'text') {
+          const nextTextEl = findEditableTextTarget(e.target);
+          if (nextTextEl !== uiState.hoveredTextEl) {
+            uiState.hoveredTextEl = nextTextEl;
+            syncOverlayPositions();
+          }
+          return;
+        }
+        if (uiState.mode !== 'select') return;
         const target = e.target?.closest ? e.target.closest('[data-edit-id]') : null;
         const nextId = target ? target.getAttribute('data-edit-id') : null;
         if (nextId !== uiState.hoveredId) {
@@ -3887,7 +4582,21 @@ ${notes}`;
       });
 
       document.addEventListener('click', (e) => {
-        if (!uiState.selectMode) return;
+        if (uiState.editingEl && !uiState.editingEl.contains(e.target)) {
+          uiState.editingEl.blur();
+          return;
+        }
+        if (uiState.editingEl) return;
+        if (uiState.mode === 'text') {
+          const textTarget = findEditableTextTarget(e.target);
+          if (textTarget) {
+            e.preventDefault();
+            e.stopPropagation();
+            startInlineTextEditing(textTarget);
+          }
+          return;
+        }
+        if (uiState.mode !== 'select') return;
         if (e.target === dragHandle) return;
         const target = e.target?.closest ? e.target.closest('[data-edit-id]') : null;
         if (target) {
@@ -3897,6 +4606,16 @@ ${notes}`;
           uiState.selectedId = editId;
           syncOverlayPositions();
           window.parent.postMessage({ type: 'ELEMENT_SELECTED', editId }, '*');
+        }
+      }, true);
+
+      document.addEventListener('dblclick', (e) => {
+        if (uiState.mode !== 'select' || uiState.editingEl) return;
+        const textTarget = findEditableTextTarget(e.target);
+        if (textTarget) {
+          e.preventDefault();
+          e.stopPropagation();
+          startInlineTextEditing(textTarget);
         }
       }, true);
 
@@ -3965,6 +4684,7 @@ ${notes}`;
           navigateTo(msg.page, false);
           requestAnimationFrame(syncOverlayPositions);
         } else if (msg.type === 'SET_EDITOR_UI') {
+          if (typeof msg.mode === 'string') uiState.mode = msg.mode;
           if (typeof msg.selectMode === 'boolean') uiState.selectMode = msg.selectMode;
           if (typeof msg.gridSize === 'number') uiState.gridSize = msg.gridSize;
           if (typeof msg.showColumns === 'boolean') uiState.showColumns = msg.showColumns;

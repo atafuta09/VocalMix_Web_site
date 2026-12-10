@@ -474,7 +474,10 @@
         </select>
         <button type="button" id="toggle-cols-btn" class="btn">12列ガイド</button>
         <button type="button" id="toggle-snap-btn" class="btn active">8pxスナップ</button>
-        <button type="button" id="toggle-select-mode-btn" class="btn blue-active">選択＆移動モード</button>
+        <div class="divider-v"></div>
+        <button type="button" class="btn mode-btn blue-active" data-mode="select">選択＆移動</button>
+        <button type="button" class="btn mode-btn" data-mode="text">✏️ 文字直接編集</button>
+        <button type="button" class="btn mode-btn" data-mode="interact">👆 操作</button>
       </div>
 
       <div class="topbar-group">
@@ -508,7 +511,7 @@
       <main class="canvas-stage" id="canvas-stage">
         <div class="artboard-meta">
           <span id="artboard-info-text">プレビュー: PC 1280px ／ ズーム 85%</span>
-          <span>💡 プレビュー上の要素をクリックして選択 → 上部の「✥ ドラッグで位置調整」で移動できます</span>
+          <span>💡 ダブルクリック、または上部の「✏️ 文字直接編集」から画面上の文字を直接書き換えできます</span>
         </div>
         <div id="artboard-wrap" class="artboard-frame-wrap" style="width:1280px;height:960px;transform:scale(0.85);">
           <iframe id="preview-frame" src="./index.html?editor=1" title="Site Visual Preview"></iframe>
@@ -517,9 +520,12 @@
 
       <!-- RIGHT PANEL: CANVA/PHOTOSHOP LAYOUT & TYPOGRAPHY INSPECTOR -->
       <aside class="panel panel-right">
-        <div style="padding:10px 12px;border-bottom:1px solid var(--border-ui);background:#16161b;display:flex;align-items:center;justify-content:space-between;">
-          <strong style="font-size:12px;">📐 レイアウト・グリッド調整</strong>
-          <button type="button" id="reset-all-layout-btn" class="btn btn-sm btn-danger">全位置リセット</button>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--border-ui);background:#16161b;display:flex;align-items:center;justify-content:space-between;gap:4px;">
+          <strong style="font-size:12px;">📐 レイアウト・グリッド</strong>
+          <div style="display:flex;gap:4px;">
+            <button type="button" id="reset-all-text-btn" class="btn btn-sm">文字戻す</button>
+            <button type="button" id="reset-all-layout-btn" class="btn btn-sm btn-danger">位置戻す</button>
+          </div>
         </div>
         <div id="right-panel-body" class="panel-body" style="padding:0;"></div>
       </aside>
@@ -567,6 +573,7 @@
       { id: 'pricing-options-grid', page: 'pricing', label: '02 PRICING / オプションカード (Grid)', isGrid: true },
       { id: 'pricing-export-grid', page: 'pricing', label: '02 PRICING / 書き出しルール (Grid)', isGrid: true },
       { id: 'pricing-steps-grid', page: 'pricing', label: '02 PRICING / 納品ステップ (Grid)', isGrid: true },
+      { id: 'pricing-payment-grid', page: 'pricing', label: '02 PRICING / お支払い方法 (Grid)', isGrid: true },
       { id: 'pricing-terms-box', page: 'pricing', label: '02 PRICING / 注意事項ボックス', isGrid: false },
       { id: 'custom-slot-pricing', page: 'pricing', label: '02 PRICING / カスタムHTML枠', isGrid: false },
       { id: 'estimate-step1-header', page: 'estimate', label: '03 ESTIMATE / STEP 1 ヘッダー', isGrid: false },
@@ -589,6 +596,7 @@
       gridSize: 8,
       showColumns: false,
       snapToGrid: true,
+      mode: 'select',
       selectMode: true,
       selectedEditId: 'hero-title',
       dirty: false,
@@ -670,6 +678,7 @@
     function sendEditorUiToPreview(scrollIntoView = false) {
       postToPreview({
         type: 'SET_EDITOR_UI',
+        mode: state.mode,
         selectMode: state.selectMode,
         gridSize: state.gridSize,
         showColumns: state.showColumns,
@@ -946,6 +955,30 @@
                 </div>
               `).join('')}
               <button type="button" class="btn btn-sm" style="width:100%;" data-act="add-step">+ ステップを追加</button>
+            </div>
+          </details>
+
+          <details class="acc" open>
+            <summary><span>お支払い方法（${(cfg.paymentMethods || []).length}件）</span><span>▼</span></summary>
+            <div class="acc-body">
+              ${(cfg.paymentMethods || []).map((pm, idx) => `
+                <div class="sub-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                    <input type="text" style="width:180px;" data-bind="paymentMethods.${idx}.code" value="${escapeHtml(pm.code || '')}" placeholder="METHOD 01" />
+                    <button type="button" class="btn btn-sm btn-danger" data-act="del-pay" data-idx="${idx}">削除</button>
+                  </div>
+                  <div class="row-2 field">
+                    <input type="text" data-bind="paymentMethods.${idx}.title" value="${escapeHtml(pm.title || '')}" placeholder="決済方法名" />
+                    <input type="text" data-bind="paymentMethods.${idx}.badge" value="${escapeHtml(pm.badge || '')}" placeholder="バッジ（例: オンライン決済）" />
+                  </div>
+                  <div class="field"><textarea data-bind="paymentMethods.${idx}.description">${escapeHtml(pm.description || '')}</textarea></div>
+                </div>
+              `).join('')}
+              <button type="button" class="btn btn-sm" style="width:100%;margin-bottom:8px;" data-act="add-pay">+ お支払い方法を追加</button>
+              <div class="field">
+                <label>お支払い補足（支払いタイミング等）</label>
+                <textarea data-bind="paymentNote">${escapeHtml(cfg.paymentNote || '')}</textarea>
+              </div>
             </div>
           </details>
 
@@ -1414,6 +1447,16 @@
       } else if (act === 'del-term') {
         state.config.terms.splice(idx, 1);
         commitChange(true, true);
+      } else if (act === 'add-pay') {
+        if (!Array.isArray(state.config.paymentMethods)) state.config.paymentMethods = [];
+        const num = String(state.config.paymentMethods.length + 1).padStart(2, '0');
+        state.config.paymentMethods.push({ code: `METHOD ${num}`, badge: '対応決済', title: '新しいお支払い方法', description: '説明文を入力してください。' });
+        commitChange(true, true);
+      } else if (act === 'del-pay') {
+        if (Array.isArray(state.config.paymentMethods)) {
+          state.config.paymentMethods.splice(idx, 1);
+          commitChange(true, true);
+        }
       } else if (act === 'add-cblock') {
         if (!Array.isArray(state.config.customBlocks)) state.config.customBlocks = [];
         const preset = btn.dataset.preset;
@@ -1545,6 +1588,13 @@
       }
     });
 
+    document.getElementById('reset-all-text-btn').addEventListener('click', () => {
+      state.config.textOverrides = {};
+      commitChange(false, true);
+      sendEditorUiToPreview(false);
+      showToast('直接編集した固定文字を元の状態に戻しました');
+    });
+
     document.getElementById('reset-all-layout-btn').addEventListener('click', () => {
       state.config.layout = {};
       commitChange(false, true);
@@ -1599,11 +1649,18 @@
       sendEditorUiToPreview(false);
     });
 
-    document.getElementById('toggle-select-mode-btn').addEventListener('click', (e) => {
-      state.selectMode = !state.selectMode;
-      e.target.classList.toggle('blue-active', state.selectMode);
-      e.target.textContent = state.selectMode ? '選択＆移動モード' : 'プレビュー操作モード';
-      sendEditorUiToPreview(false);
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        state.selectMode = state.mode === 'select';
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          b.classList.remove('blue-active', 'active');
+          if (b === btn) {
+            b.classList.add(state.mode === 'select' ? 'blue-active' : 'active');
+          }
+        });
+        sendEditorUiToPreview(false);
+      });
     });
 
     function undo() {
@@ -1951,6 +2008,17 @@
         updateStatusPill();
         pushHistory(state.config);
         renderRightInspector();
+      } else if (msg.type === 'INLINE_TEXT_COMMIT' && msg.bind) {
+        setByPath(state.config, msg.bind, msg.value);
+        commitChange(true, true);
+        showToast('文字を更新しました');
+      } else if (msg.type === 'INLINE_STATIC_TEXT_COMMIT' && msg.key) {
+        if (!state.config.textOverrides || typeof state.config.textOverrides !== 'object') {
+          state.config.textOverrides = {};
+        }
+        state.config.textOverrides[msg.key] = msg.value;
+        commitChange(false, true);
+        showToast('画面上の文字を更新しました');
       }
     });
 
@@ -1984,7 +2052,10 @@
           exportRules: [],
           workflowSteps: [],
           terms: [],
+          paymentMethods: [],
+          paymentNote: '',
           customBlocks: [],
+          textOverrides: {},
           layout: {},
         };
       }

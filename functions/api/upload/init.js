@@ -67,7 +67,19 @@ export async function onRequestPost(context) {
     }
   }
 
+  const orderMode = String(body?.orderMode || 'normal').trim();
   const files = Array.isArray(body?.files) ? body.files : [];
+  const orderId = sanitizeOrderId(body?.orderId);
+
+  if (orderMode === 'ticket_purchase' && files.length === 0) {
+    const uploadToken = await createUploadToken(env, {
+      orderId,
+      keys: [],
+      ttlSeconds: 1800,
+    });
+    return jsonResponse({ orderId, uploads: [], uploadToken }, 200, request, env);
+  }
+
   if (files.length === 0) {
     return jsonResponse({ error: 'At least one file is required.' }, 400, request, env);
   }
@@ -92,7 +104,6 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: 'Total upload size exceeds 1 GB limit.' }, 400, request, env);
   }
 
-  const orderId = sanitizeOrderId(body?.orderId);
   const year = new Date().getUTCFullYear();
   const isSingleZip = files.length === 1 && getExtension(files[0].name) === 'zip';
 
