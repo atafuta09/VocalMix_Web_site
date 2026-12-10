@@ -147,7 +147,7 @@
       "choices": [
         {
           "id": "normal",
-          "label": "通常 7〜10日",
+          "label": "通常 5〜10日",
           "price": 0
         },
         {
@@ -216,7 +216,7 @@
     {
       "stepLabel": "STEP 03",
       "title": "仮MIX提出・確認",
-      "description": "7〜10日程度で仮MIXを提出します。修正点があればお申し付けください（1回まで無料）。",
+      "description": "ご要望の納期で仮MIXを提出します。修正点があればお申し付けください（1回まで無料）。",
       "style": "paper"
     },
     {
