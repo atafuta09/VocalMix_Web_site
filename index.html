@@ -812,7 +812,7 @@
             <ul class="space-y-1.5 font-jp text-xs sm:text-sm text-sub leading-relaxed list-disc list-inside">
               <li><strong class="text-ink">対象：</strong>ショート尺・ソロ歌唱の基本MIX（キー変更無料・修正1回まで無料込み）</li>
               <li><strong class="text-ink">有効期限：</strong>5回券・10回券ともに発行日（ご入金確認日）より6ヶ月間</li>
-              <li><strong class="text-ink">オプション対応：</strong>コラボ・パラデータ納品（+¥3,000）・特急納品は1本ごとに差額精算で対応可能</li>
+              <li><strong class="text-ink">オプション対応：</strong>コラボ（+¥1,500/名）・パラデータ納品（+¥3,000）・特急納品は1本ごとに差額精算で対応可能</li>
               <li><strong class="text-ink">同時消化上限：</strong>スケジュール確保のため、同時依頼は週2本まで</li>
               <li><strong class="text-ink">消化タイミング：</strong>データ受領・作業着手時点で1回分消化</li>
               <li><strong class="text-ink">禁止事項：</strong>ご本人様のみ利用可能（譲渡・転売不可）。購入後の返金・払い戻し不可</li>
@@ -843,6 +843,7 @@
               </div>
               <div class="mt-6 pt-4 border-t border-ink font-mono font-extrabold text-2xl">
                 ＋¥8,000 <span class="text-xs font-normal text-sub">/ 1名追加ごと</span>
+                <div class="text-xs font-bold text-sub mt-1">ワンコーラス ＋¥3,000 / ショート尺 ＋¥1,500</div>
               </div>
             </div>
 
@@ -851,7 +852,7 @@
                 <div class="font-mono text-xs font-bold text-sub mb-2">OPTION 02</div>
                 <h3 class="font-jp font-black text-lg mb-2">パラデータ納品</h3>
                 <p class="font-jp text-sm text-sub leading-relaxed">
-                  処理済みボーカルのみ／オケのみ等の個別トラック書き出し納品に対応します。
+                  処理済みボーカルのみ等の個別トラック書き出し納品に対応します。
                 </p>
               </div>
               <div class="mt-6 pt-4 border-t border-ink font-mono font-extrabold text-2xl">
@@ -1286,7 +1287,7 @@
                 <div class="flex items-center justify-between mb-3">
                   <div>
                     <div class="font-bold text-base">コラボ・複数人歌唱人数</div>
-                    <div class="text-xs text-sub">1名追加ごとに ＋¥8,000</div>
+                    <div class="text-xs text-sub">1名追加ごとに ＋¥8,000（ワンコーラス ＋¥3,000 / ショート尺 ＋¥1,500）</div>
                   </div>
                   <span id="est-collab-price" class="font-mono font-bold text-sm text-ink">¥0</span>
                 </div>
@@ -1315,7 +1316,7 @@
                 <div class="flex items-center justify-between mb-3">
                   <div>
                     <div class="font-bold text-base">パラデータ納品</div>
-                    <div class="text-xs text-sub">ボーカルのみ／オケのみ等の個別書き出し</div>
+                    <div class="text-xs text-sub">ボーカルのみ等の個別書き出し</div>
                   </div>
                   <span id="est-para-price" class="font-mono font-bold text-sm">¥0</span>
                 </div>
@@ -2390,13 +2391,15 @@
         {
           id: 'collab', enabled: true, type: 'counter', code: 'OPTION 01', name: 'コラボ・複数人歌唱',
           pricingDescription: 'デュエットや合唱など、歌唱メンバー1名追加ごとに加算されます。',
-          simulatorTitle: 'コラボ・複数人歌唱人数', simulatorSubtitle: '1名追加ごとに ＋¥8,000',
-          unitPrice: 8000, unitLabel: '名', min: 0, max: 3, zeroLabel: '0名 (ソロ ¥0)', priceSuffix: '/ 1名追加ごと'
+          simulatorTitle: 'コラボ・複数人歌唱人数', simulatorSubtitle: '1名追加ごとに ＋¥8,000（ワンコーラス ＋¥3,000 / ショート尺 ＋¥1,500）',
+          unitPrice: 8000,
+          unitPriceByPlan: { full: 8000, one_chorus: 3000, short: 1500, ticket_use: 1500 },
+          unitLabel: '名', min: 0, max: 3, zeroLabel: '0名 (ソロ ¥0)', priceSuffix: '/ 1名追加ごと'
         },
         {
           id: 'para', enabled: true, type: 'toggle', code: 'OPTION 02', name: 'パラデータ納品',
-          pricingDescription: '処理済みボーカルのみ／オケのみ等の個別トラック書き出し納品に対応します。',
-          simulatorTitle: 'パラデータ納品', simulatorSubtitle: 'ボーカルのみ／オケのみ等の個別書き出し',
+          pricingDescription: '処理済みボーカルのみ等の個別トラック書き出し納品に対応します。',
+          simulatorTitle: 'パラデータ納品', simulatorSubtitle: 'ボーカルのみ等の個別書き出し',
           price: 3000, offLabel: 'なし (¥0)', onLabel: 'あり (+¥3,000)'
         },
         {
@@ -3528,11 +3531,30 @@
       return /^https?:\/\//i.test(trimmed) ? trimmed : fallback;
     }
 
+    function resolveOptionUnitPrice(opt, planId) {
+      if (opt && opt.unitPriceByPlan && typeof opt.unitPriceByPlan === 'object') {
+        const mapped = Number(opt.unitPriceByPlan[planId]);
+        if (Number.isFinite(mapped)) return mapped;
+      }
+      return Number(opt && opt.unitPrice) || 0;
+    }
+
     function formatPricingOptionCost(opt) {
       if (opt.type === 'counter') {
         const unitPrice = Number(opt.unitPrice) || 0;
         const suffix = opt.priceSuffix ? ` <span class="text-xs font-normal text-sub">${escapeHtml(opt.priceSuffix)}</span>` : '';
-        return `＋¥${unitPrice.toLocaleString()}${suffix}`;
+        let planSubHtml = '';
+        if (opt.unitPriceByPlan && typeof opt.unitPriceByPlan === 'object') {
+          const oneChorusPrice = Number(opt.unitPriceByPlan.one_chorus);
+          const shortPrice = Number(opt.unitPriceByPlan.short);
+          const parts = [];
+          if (Number.isFinite(oneChorusPrice)) parts.push(`ワンコーラス ＋¥${oneChorusPrice.toLocaleString()}`);
+          if (Number.isFinite(shortPrice)) parts.push(`ショート尺 ＋¥${shortPrice.toLocaleString()}`);
+          if (parts.length > 0) {
+            planSubHtml = `<div class="text-xs font-bold text-sub mt-1">${escapeHtml(parts.join(' / '))}</div>`;
+          }
+        }
+        return `＋¥${unitPrice.toLocaleString()}${suffix}${planSubHtml}`;
       }
       if (opt.type === 'toggle') {
         const price = Number(opt.price) || 0;
@@ -4016,11 +4038,15 @@
       container.innerHTML = activeOptions.map((opt) => {
         const safeId = escapeHtml(opt.id);
         let controlsHtml = '';
+        let dynamicSubtitle = opt.simulatorSubtitle || opt.pricingDescription || '';
         if (opt.type === 'counter') {
           const min = Number.isFinite(Number(opt.min)) ? Number(opt.min) : 0;
           const max = Number.isFinite(Number(opt.max)) ? Math.max(min, Number(opt.max)) : 3;
-          const unitPrice = Number(opt.unitPrice) || 0;
+          const unitPrice = resolveOptionUnitPrice(opt, estimateState.planId);
           const unitLabel = opt.unitLabel || '';
+          if (opt.unitPriceByPlan && typeof opt.unitPriceByPlan === 'object') {
+            dynamicSubtitle = `選択中プラン: 1${unitLabel}追加ごとに ＋¥${unitPrice.toLocaleString()}`;
+          }
           const curVal = Number(estimateState.optionValues[opt.id] ?? min);
           const btns = [];
           for (let v = min; v <= max; v++) {
@@ -4082,7 +4108,7 @@
             <div class="flex items-center justify-between mb-3">
               <div>
                 <div class="font-bold text-base">${escapeHtml(opt.simulatorTitle || opt.name)}</div>
-                <div class="text-xs text-sub">${escapeHtml(opt.simulatorSubtitle || opt.pricingDescription || '')}</div>
+                <div class="text-xs text-sub">${escapeHtml(dynamicSubtitle)}</div>
               </div>
               <span id="est-opt-price-${safeId}" class="font-mono font-bold text-sm text-ink">¥0</span>
             </div>
@@ -4101,6 +4127,7 @@
     function setEstPlan(planId) {
       estimateState.planId = planId;
       renderEstPlanButtons(currentSiteConfig.plans || []);
+      renderEstDynamicOptions((currentSiteConfig.options || []).filter((o) => o && o.enabled !== false));
       recalculateEstimate();
     }
 
@@ -4163,7 +4190,7 @@
             const min = Number.isFinite(Number(opt.min)) ? Number(opt.min) : 0;
             const count = Number.isFinite(Number(val)) ? Number(val) : min;
             const deltaCount = Math.max(0, count - min);
-            cost = deltaCount * (Number(opt.unitPrice) || 0);
+            cost = deltaCount * resolveOptionUnitPrice(opt, estimateState.planId);
             if (deltaCount > 0) {
               const unit = opt.unitLabel || '';
               displayText = `${opt.name}（+${deltaCount}${unit}）`;
