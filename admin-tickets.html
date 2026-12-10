@@ -96,6 +96,11 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0 font-mono text-xs font-bold">
+          <button type="button" id="discord-settings-btn"
+            class="px-3 py-1.5 border border-paper/30 hover:border-lime hover:text-lime rounded-sm transition-colors flex items-center gap-1.5">
+            <span id="discord-status-dot" class="w-2 h-2 rounded-full bg-paper/40"></span>
+            <span>Discord連携</span>
+          </button>
           <button type="button" id="export-json-btn"
             class="px-3 py-1.5 border border-paper/30 hover:border-lime hover:text-lime rounded-sm transition-colors">
             JSON書出
@@ -273,6 +278,10 @@
                 class="px-3 py-1.5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
                 JPEG画像を保存 ↓
               </button>
+              <button type="button" id="send-pass-discord-btn"
+                class="px-3 py-1.5 bg-pure text-ink hover:bg-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+                Discordへ送信 ↗
+              </button>
             </div>
           </div>
           <canvas id="pass-canvas" width="1200" height="630" class="w-full h-auto border border-ink rounded-sm block bg-ink"></canvas>
@@ -359,6 +368,66 @@
     </div>
   </div>
 
+  <!-- DISCORD WEBHOOK SETTINGS MODAL -->
+  <div id="discord-settings-modal" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-paper border border-ink shadow-[10px_10px_0px_#CCFF00] rounded-sm overflow-hidden">
+      <div class="bg-ink text-paper px-6 py-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] text-lime uppercase font-bold">DISCORD INTEGRATION</div>
+          <h2 class="font-jp font-bold text-sm sm:text-base">Discord Webhook 連携設定</h2>
+        </div>
+        <button type="button" id="close-discord-modal-btn"
+          class="px-3 py-1 border border-paper/40 hover:bg-lime hover:text-ink hover:border-lime font-mono text-xs font-bold rounded-sm transition-colors">
+          CLOSE [✕]
+        </button>
+      </div>
+
+      <form id="discord-settings-form" class="p-6 space-y-5">
+        <p class="font-jp text-xs text-sub leading-relaxed">
+          ここで設定した Discord Webhook URL は<strong class="text-ink">このブラウザ内（localStorage）のみ</strong>に保存され、Git や外部には送信されません。
+        </p>
+
+        <div>
+          <label for="discord-webhook-input" class="block font-bold text-xs mb-1.5">Discord Webhook URL</label>
+          <div class="flex gap-2">
+            <input type="password" id="discord-webhook-input" autocomplete="off"
+              placeholder="https://discord.com/api/webhooks/..."
+              class="flex-1 px-3.5 py-2.5 bg-pure border border-ink rounded-sm font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ink" />
+            <button type="button" id="toggle-webhook-visibility-btn"
+              class="px-3 py-2 bg-pure border border-ink hover:bg-lime font-mono text-xs font-bold rounded-sm transition-colors shrink-0">
+              表示
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-start gap-2.5 p-3 bg-pure border border-ink rounded-sm cursor-pointer">
+          <input type="checkbox" id="discord-autosend-checkbox" class="mt-0.5 accent-ink w-4 h-4" />
+          <span class="font-jp text-xs leading-relaxed">
+            <strong class="block text-ink">JPEG保存時にDiscordへも自動送信する</strong>
+            <span class="text-sub">「JPEG画像を保存 ↓」を押した際、画像ダウンロードと同時にDiscordへチケット画像を送信します。</span>
+          </span>
+        </label>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ink/20">
+          <div class="flex gap-2">
+            <button type="button" id="test-discord-webhook-btn"
+              class="px-3.5 py-2 bg-pure hover:bg-lime border border-ink font-mono text-xs font-bold rounded-sm transition-colors">
+              テスト送信
+            </button>
+            <button type="button" id="clear-discord-webhook-btn"
+              class="px-3.5 py-2 border border-red-600 text-red-700 hover:bg-red-600 hover:text-white font-mono text-xs font-bold rounded-sm transition-colors">
+              設定クリア
+            </button>
+          </div>
+          <button type="submit"
+            class="px-5 py-2.5 bg-ink text-lime hover:bg-lime hover:text-ink border border-ink font-mono text-xs font-extrabold rounded-sm transition-colors">
+            設定を保存
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. CONSTANTS & REPOSITORY ABSTRACTION (Swappable for GAS / Cloudflare API)
@@ -367,6 +436,8 @@
     const TICKET_ID_REGEX = /^KS-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
     const STORAGE_KEY_TICKETS = 'ks_short_mix_tickets_v1';
     const STORAGE_KEY_PASSCODE = 'ks_ticket_admin_passcode_v1';
+    const STORAGE_KEY_DISCORD_WEBHOOK = 'ks_ticket_discord_webhook_v1';
+    const STORAGE_KEY_DISCORD_AUTOSEND = 'ks_ticket_discord_autosend_v1';
     const SESSION_KEY_UNLOCKED = 'ks_ticket_admin_unlocked_v1';
     const DEFAULT_PASSCODE = '2026';
 
@@ -997,16 +1068,252 @@
       if (val) copyToClipboard(val, '残数報告テンプレートをコピーしました！');
     });
 
-    document.getElementById('download-pass-jpeg-btn').addEventListener('click', () => {
+    // =========================================================================
+    // 5.5 DISCORD WEBHOOK HELPERS (Browser Local Only)
+    // =========================================================================
+    function normalizeDiscordWebhookUrl(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return '';
+      const m = /^https:\/\/(?:(?:ptb|canary)\.)?(?:discord\.com|discordapp\.com)\/api\/webhooks\/(\d+)\/([A-Za-z0-9_-]+)\/?$/i.exec(trimmed);
+      if (!m) return '';
+      return `https://discord.com/api/webhooks/${m[1]}/${m[2]}`;
+    }
+
+    function getStoredDiscordWebhookUrl() {
+      return normalizeDiscordWebhookUrl(localStorage.getItem(STORAGE_KEY_DISCORD_WEBHOOK) || '');
+    }
+
+    function isDiscordAutoSendEnabled() {
+      const val = localStorage.getItem(STORAGE_KEY_DISCORD_AUTOSEND);
+      return val === null ? true : val === '1';
+    }
+
+    function updateDiscordBadge() {
+      const dot = document.getElementById('discord-status-dot');
+      if (!dot) return;
+      const configured = Boolean(getStoredDiscordWebhookUrl());
+      dot.className = configured
+        ? 'w-2 h-2 rounded-full bg-lime'
+        : 'w-2 h-2 rounded-full bg-paper/40';
+    }
+
+    function canvasToJpegBlob(canvas, quality = 0.9) {
+      return new Promise((resolve, reject) => {
+        if (!canvas || typeof canvas.toBlob !== 'function') {
+          reject(new Error('Canvas JPEG変換に非対応のブラウザです'));
+          return;
+        }
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            reject(new Error('JPEGデータの生成に失敗しました'));
+            return;
+          }
+          resolve(blob);
+        }, 'image/jpeg', quality);
+      });
+    }
+
+    async function sendTicketPassToDiscord(ticket, blob) {
+      const webhookUrl = getStoredDiscordWebhookUrl();
+      if (!webhookUrl) {
+        return { ok: false, reason: 'unconfigured', error: 'Webhook URLが未設定です' };
+      }
+
+      const fileName = `${ticket.ticket_id}_PASS.jpg`;
+      const payload = {
+        username: 'KITAGAWA-SUNAME // PASS LEDGER',
+        embeds: [
+          {
+            title: `🎫 回数券チケット発行・更新 // ${ticket.ticket_id}`,
+            color: 0xccff00,
+            fields: [
+              { name: '依頼者', value: ticket.client_name || '-', inline: true },
+              { name: 'プラン', value: ticket.plan_label || `${ticket.total_count}回券`, inline: true },
+              { name: '残数', value: `${ticket.remaining_count} / ${ticket.total_count}回`, inline: true },
+              { name: '発行日', value: ticket.issued_at || '-', inline: true },
+              { name: '有効期限', value: ticket.expires_at || '-', inline: true },
+              { name: '連絡先', value: ticket.client_contact || '-', inline: true },
+            ],
+            image: { url: `attachment://${fileName}` },
+            footer: { text: 'KITAGAWA-SUNAME SHORT MIX PASS' },
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      };
+
+      const formData = new FormData();
+      formData.append('payload_json', JSON.stringify(payload));
+      formData.append('files[0]', blob, fileName);
+
+      const res = await fetch(webhookUrl, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        throw new Error(`Discord HTTP ${res.status}${text ? ': ' + text.slice(0, 120) : ''}`);
+      }
+      return { ok: true };
+    }
+
+    function openDiscordSettingsModal() {
+      const modal = document.getElementById('discord-settings-modal');
+      const input = document.getElementById('discord-webhook-input');
+      const checkbox = document.getElementById('discord-autosend-checkbox');
+      if (!modal || !input || !checkbox) return;
+      input.value = localStorage.getItem(STORAGE_KEY_DISCORD_WEBHOOK) || '';
+      input.type = 'password';
+      document.getElementById('toggle-webhook-visibility-btn').textContent = '表示';
+      checkbox.checked = isDiscordAutoSendEnabled();
+      modal.classList.remove('hidden');
+    }
+
+    document.getElementById('discord-settings-btn').addEventListener('click', openDiscordSettingsModal);
+    document.getElementById('close-discord-modal-btn').addEventListener('click', () => {
+      document.getElementById('discord-settings-modal').classList.add('hidden');
+    });
+    document.getElementById('discord-settings-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'discord-settings-modal') {
+        e.target.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('toggle-webhook-visibility-btn').addEventListener('click', () => {
+      const input = document.getElementById('discord-webhook-input');
+      const btn = document.getElementById('toggle-webhook-visibility-btn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '隠す';
+      } else {
+        input.type = 'password';
+        btn.textContent = '表示';
+      }
+    });
+
+    document.getElementById('discord-settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('discord-webhook-input').value.trim();
+      const autoSend = document.getElementById('discord-autosend-checkbox').checked;
+      if (raw) {
+        const normalized = normalizeDiscordWebhookUrl(raw);
+        if (!normalized) {
+          showToast('正しい Discord Webhook URL を入力してください');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY_DISCORD_WEBHOOK, normalized);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_DISCORD_WEBHOOK);
+      }
+      localStorage.setItem(STORAGE_KEY_DISCORD_AUTOSEND, autoSend ? '1' : '0');
+      updateDiscordBadge();
+      document.getElementById('discord-settings-modal').classList.add('hidden');
+      showToast('Discord連携設定を保存しました');
+    });
+
+    document.getElementById('clear-discord-webhook-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY_DISCORD_WEBHOOK);
+      document.getElementById('discord-webhook-input').value = '';
+      updateDiscordBadge();
+      showToast('Discord Webhook 設定をクリアしました');
+    });
+
+    document.getElementById('test-discord-webhook-btn').addEventListener('click', async () => {
+      const raw = document.getElementById('discord-webhook-input').value.trim();
+      const url = normalizeDiscordWebhookUrl(raw);
+      if (!url) {
+        showToast('有効な Discord Webhook URL を入力してください');
+        return;
+      }
+      const btn = document.getElementById('test-discord-webhook-btn');
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '送信中...';
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: 'KITAGAWA-SUNAME // PASS LEDGER',
+            content: '✅ 回数券管理台帳からの Discord Webhook テスト送信に成功しました。',
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast('Discord へのテスト送信に成功しました！');
+      } catch (err) {
+        showToast(`テスト送信失敗: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+
+    document.getElementById('download-pass-jpeg-btn').addEventListener('click', async () => {
       const ticket = ticketsCache.find((t) => t.ticket_id === selectedTicketId);
       const canvas = document.getElementById('pass-canvas');
       if (!ticket || !canvas) return;
-      const url = canvas.toDataURL('image/jpeg', 0.9);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${ticket.ticket_id}_PASS.jpg`;
-      a.click();
-      showToast('デジタル回数券JPEGを保存しました！');
+
+      const btn = document.getElementById('download-pass-jpeg-btn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '処理中...';
+
+      try {
+        const blob = await canvasToJpegBlob(canvas, 0.9);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${ticket.ticket_id}_PASS.jpg`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        const webhookUrl = getStoredDiscordWebhookUrl();
+        if (isDiscordAutoSendEnabled() && webhookUrl) {
+          btn.textContent = 'Discord送信中...';
+          try {
+            await sendTicketPassToDiscord(ticket, blob);
+            showToast('JPEGを保存し、Discordにもチケット画像を送信しました！');
+          } catch (discordErr) {
+            showToast(`JPEGは保存しましたがDiscord送信に失敗: ${discordErr.message}`);
+          }
+        } else if (!webhookUrl) {
+          showToast('JPEGを保存しました（Discord送信は右上の「Discord連携」で設定できます）');
+        } else {
+          showToast('デジタル回数券JPEGを保存しました！');
+        }
+      } catch (err) {
+        showToast(`JPEG保存エラー: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    });
+
+    document.getElementById('send-pass-discord-btn').addEventListener('click', async () => {
+      const ticket = ticketsCache.find((t) => t.ticket_id === selectedTicketId);
+      const canvas = document.getElementById('pass-canvas');
+      if (!ticket || !canvas) return;
+
+      if (!getStoredDiscordWebhookUrl()) {
+        showToast('先に Discord Webhook URL を設定してください');
+        openDiscordSettingsModal();
+        return;
+      }
+
+      const btn = document.getElementById('send-pass-discord-btn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '送信中...';
+      try {
+        const blob = await canvasToJpegBlob(canvas, 0.9);
+        await sendTicketPassToDiscord(ticket, blob);
+        showToast('Discordにチケット画像を送信しました！');
+      } catch (err) {
+        showToast(`Discord送信失敗: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
     });
 
     document.getElementById('consume-form').addEventListener('submit', async (e) => {
@@ -1101,7 +1408,8 @@
       }
     });
 
-    // Init dates & check session unlock
+    // Init dates, Discord status & check session unlock
+    updateDiscordBadge();
     document.getElementById('issue-date').value = getTodayIso();
     syncExpiryPreview();
     if (sessionStorage.getItem(SESSION_KEY_UNLOCKED) === '1') {
